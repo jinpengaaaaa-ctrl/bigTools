@@ -1,0 +1,779 @@
+增加售后系统与供货端
+一、开发目标
+我想在现有卡网/虚拟商品交易平台中新增两大模块：
+1. 用户端售后处理系统
+2. 供货端 / 供应商端系统
+这些功能主要围绕“卡密类商品”的售后、库存补货、供货人管理、库存归属追踪和问题卡密通知展开。
+请尽量复用项目中已有的用户、订单、商品、卡密、后台权限、通知、日志、配置等能力。
+如果已有类似功能，请在原有功能上扩展，不要重复造一套孤立系统。
+二、重要原则
+1. 不能破坏现有功能
+开发前请先：
+• 检查现有订单流程
+• 检查卡密发货流程
+• 检查商品库存逻辑
+• 检查支付成功后的自动发货逻辑
+• 检查后台管理权限
+• 检查是否已有售后、工单、通知、消息或客服相关模块
+新增功能不能影响现有下单、支付、自动发货、库存扣减、订单查询和后台管理。
+2. 先规划，再改代码
+在真正修改代码前，请先输出：
+• 当前仓库结构分析
+• 需要修改的文件列表
+• 需要新增的数据库表或字段
+• 需要新增/修改的接口列表
+• 需要新增的页面列表
+• 风险点
+• 实施步骤
+得到确认后再开始开发。
+3. 数据安全优先
+卡密属于敏感数据，开发时必须注意：
+• 不要在日志中打印完整卡密
+• 页面展示卡密时默认脱敏，例如只显示前 4 位和后 4 位
+• 售后匹配卡密时可以在后端精确匹配，但前端不应泄露无关卡密
+• 供货端不能查看其他供货人的卡密
+• 供货端不能查看用户隐私信息，除非后台明确授权
+• 所有新增接口必须做权限校验
+• 所有写操作必须记录操作日志
+• 防止越权访问，例如 supplier A 访问 supplier B 的数据
+4. 合法合规
+该平台只用于销售合法虚拟商品，例如软件授权码、课程兑换码、会员兑换码、数字服务凭证等。
+不要设计、实现或优化任何用于盗号、黑灰产、绕过实名、绕过平台规则、盗版传播或违法交易的功能。
+三、新增模块一：用户端售后处理系统
+3.1 售后入口
+在用户端增加“我要售后”入口。
+入口可以出现在：
+• 订单详情页
+• 订单查询结果页
+• 用户中心的历史订单页
+• 商品详情页的售后说明入口
+如果当前系统支持游客订单查询，也要兼容游客售后。
+3.2 用户提交售后时需要填写的信息
+用户发起售后时，需要选择或填写：
+• 订单号 / 订单查询凭证
+• 购买的商品
+• 发货时收到的卡密
+• 联系方式，至少支持以下任一项：
+• QQ
+• 微信
+• 手机号
+• 邮箱
+• 售后原因
+• 问题描述
+• 可选：上传截图或补充凭证
+• 可选：期望处理方式，例如：
+• 更换卡密
+• 退款
+• 人工协助
+• 其他
+3.3 售后提交校验
+提交售后时，后端需要校验：
+• 订单是否存在
+• 商品是否属于该订单
+• 输入的卡密是否属于该订单发货内容
+• 卡密是否与该商品匹配
+• 同一订单、同一卡密、同一问题是否存在未关闭售后，避免重复提交
+• 联系方式格式是否合法
+• 售后原因和描述不能为空
+• 限流，防止恶意刷售后
+如果用户输入的卡密无法匹配订单，不要直接暴露过多信息，只返回友好的失败提示，例如：
+未能匹配到该订单对应的卡密，请确认订单号和卡密是否正确。
+3.4 售后单状态
+售后单建议至少包含以下状态：
+•  pending ：待处理
+•  processing ：处理中
+•  waiting_user ：等待用户补充
+•  waiting_supplier ：等待供货端处理
+•  resolved ：已解决
+•  rejected ：已驳回
+•  closed ：已关闭状态流转需要记录：
+• 操作人
+• 操作角色：用户 / 管理员 / 供货端
+• 操作时间
+• 状态变更前后
+• 备注
+3.5 售后消息 / 回复
+售后需要支持多轮回复：
+• 用户可以补充说明
+• 管理员可以在线回复用户
+• 管理员可以给供货端留言
+• 供货端可以回复处理结果
+• 管理员可以将处理结果同步给用户消息类型建议区分：
+• 用户公开消息
+• 管理员公开回复
+• 管理员内部备注
+• 供货端回复
+• 系统通知
+注意：
+供货端默认不应该直接看到用户完整联系方式。可以先显示脱敏信息，例如：
+• QQ：  123大大大大890
+• 手机：  138大大大大5678
+• 微信：默认隐藏或部分脱敏
+• 邮箱： abc大大大大@example.com
+如果业务需要供货端直接联系用户，可以在后台配置是否允许展示。
+3.6 卡密归属匹配与供货端通知
+当用户提交售后并输入卡密后，系统需要通过卡密匹配：
+• 该卡密属于哪个商品
+• 该卡密属于哪个订单
+• 该卡密由哪个供货端添加
+• 当前卡密状态：未售出 / 已售出 / 已删除 / 已标记问题 / 已更换
+如果匹配到供货端，则自动通知对应供货端。
+通知内容至少包括：
+• 售后单号
+• 商品名称
+• 问题卡密，默认脱敏
+• 用户问题描述
+• 售后原因
+• 订单时间
+• 管理员备注
+• 处理按钮：查看 / 回复 / 标记已解决
+3.7 管理端售后管理
+管理端需要新增售后管理页面，功能包括：
+• 售后列表
+• 按状态筛选
+• 按商品筛选
+• 按供货端筛选
+• 按订单号搜索
+• 按卡密搜索，注意结果展示要脱敏
+• 查看售后详情
+• 回复用户
+• 内部备注
+• 指派供货端
+• 更改售后状态
+• 标记问题卡密
+• 更换卡密
+• 关闭售后
+• 查看售后处理日志
+如果需要更换卡密，必须保证：
+• 新卡密属于同一商品
+• 新卡密未售出、未锁定、未删除
+• 更换过程使用事务处理
+• 原问题卡密状态被标记为异常或售后中
+• 新卡密与售后单、订单建立关联
+• 操作被完整记录
+四、新增模块二：供货端 / 供应商端
+4.1 供货端定位
+当我上架一个卡密类型商品后，我希望可以把一个供货端入口网址发给进货渠道方。供货端打开链接后，只有注册并通过后台审核，才能进入供货端系统。
+供货端不是普通用户，也不是管理员。
+供货端只能看到后台指定给他的商品和与他自己相关的库存、售后、统计数据。
+4.2 供货端注册
+供货端入口需要支持注册。
+注册字段建议包括：
+• 供货端名称 / 昵称
+• 登录账号
+• 登录密码
+• 联系 QQ
+• 联系微信
+• 手机号
+• 邮箱
+• 备注说明
+• 可选：邀请码 / 供货渠道码
+注册后默认状态为：
+•  pending_review ：待审核
+未审核通过前不能进入供货端系统。
+4.3 管理端审核供货端
+管理端需要新增供货端管理页面：
+• 供货端列表
+• 待审核供货端
+• 审核通过
+• 拒绝
+• 禁用 / 启用
+• 重置密码
+• 编辑联系方式
+• 查看该供货端被分配的商品
+• 查看该供货端添加的库存
+• 查看该供货端相关售后
+• 查看操作日志
+供货端状态建议包括：
+•  pending_review ：待审核
+•  active ：正常
+•  rejected ：已拒绝
+•  disabled ：已禁用
+4.4 商品分配权限
+管理端可以把某些商品指定显示给某些供货端。
+一个商品可以分配给多个供货端。
+一个供货端也可以被分配多个商品。
+针对每个供货端和商品，建议支持权限配置：
+• 是否允许查看总库存
+• 是否允许添加库存
+• 是否允许删除自己添加的库存
+• 是否允许查看自己添加的库存明细
+• 是否允许处理售后
+• 是否允许查看脱敏卡密
+• 是否允许查看完整卡密，默认不允许
+4.5 供货端仪表盘
+供货端登录后，首页需要显示：
+• 被分配的商品列表
+• 每个商品当前总可售库存
+• 自己今日添加库存数量
+• 自己累计添加库存数量
+• 自己已售出数量
+• 自己待处理售后数量
+• 自己已解决售后数量
+• 今日统计开始时间
+• 今日统计是否已手动清零
+4.6 供货端查看库存
+供货端可以实时查看管理端指定显示给他的商品库存。
+库存展示规则：
+• 总库存：该商品当前可售库存总数
+• 我的库存：该供货端自己添加且当前仍可售的库存数
+• 今日我添加：今日统计周期内该供货端添加的库存数
+• 今日我删除：今日统计周期内该供货端删除的库存数
+• 售后中库存：该供货端提供且正在售后的卡密数量
+如果后台不允许某供货端查看总库存，则只显示“我的库存”。
+4.7 供货端添加库存
+供货端可以给被分配且允许补货的商品添加库存。
+添加方式建议支持：
+• 单条添加
+• 多行文本批量添加
+• CSV / TXT 文件导入，作为可选增强添加库存时必须校验：
+• 商品是否被分配给该供货端
+• 供货端是否有添加权限
+• 卡密不能为空
+• 自动去除首尾空格
+• 空行忽略
+• 重复行提示
+• 不能添加相同卡密
+• 同一商品下卡密不能重复
+• 最好全站范围也可配置是否禁止重复卡密
+• 已售出、已删除、售后异常的历史卡密是否允许再次添加，需要由后台配置，默认不允许
+添加成功后：
+• 库存总数实时增加
+• 我的库存实时增加
+• 今日已添加数量增加
+• 记录添加人 supplier_id
+• 记录添加时间
+• 记录来源：供货端添加
+• 写入库存事件日志
+4.8 防止重复卡密
+为了避免泄露和重复发货，建议实现卡密标准化和唯一性校验。
+标准化建议：
+• 去除首尾空格
+• 统一换行格式
+• 可配置是否大小写敏感
+• 可配置是否忽略中间空格
+数据库层面建议增加唯一约束或哈希字段，例如：
+•  card_hash
+•  product_ id +  card_hash  唯一注意：
+• 不要在日志中打印完整卡密
+• 重复卡密错误提示可以显示脱敏卡密
+• 批量导入时要返回成功数量、失败数量、重复数量、失败明细
+4.9 供货端删除库存
+供货端可以删除自己添加的库存，但必须限制：
+• 只能删除自己添加的库存
+• 只能删除尚未售出的库存
+• 不能删除已售出库存
+• 不能删除已锁定库存
+• 不能删除正在支付中的库存
+• 不能删除售后中的库存，除非管理员允许
+• 删除必须使用软删除或状态变更，不建议直接物理删除
+删除成功后：
+• 总库存减 1
+• 我的库存减 1
+• 如果该库存属于今日统计周期内添加，则今日已添加数量减 1
+• 写入库存事件日志
+• 后台可查看删除记录
+4.10 今日已添加库存清零
+供货端每天开工时，可以手动点击“今日计数清零”。
+该功能只影响供货端页面上的“今日已添加库存”统计，不应该删除真实库存，也不应该清空历史记录。
+清零规则：
+• 点击后，当前供货端的今日计数从 0 开始重新统计
+• 记录清零时间
+• 记录清零操作人
+• 支持后台查看清零记录
+• 防止误触，点击前需要二次确认
+• 可选：后台可以设置每天自动重置时间，例如每天 00:00 或指定时区
+• 可选：如果供货端手动清零多次，统计以最后一次清零时间为准
+4.11 供货端售后提醒
+当用户端或管理端发起与该供货端卡密相关的售后时，供货端需要及时看到提醒。
+提醒形式：
+• 供货端顶部通知角标
+• 售后列表未读数量
+• 可选：浏览器通知
+• 可选：邮件 / Telegram / Webhook，作为后续增强供货端售后页面需要显示：
+• 售后单号
+• 商品名称
+• 问题卡密，默认脱敏
+• 问题原因
+• 用户描述
+• 管理员备注
+• 当前状态
+• 创建时间
+• 最后回复时间
+• 操作按钮：回复、标记已解决
+供货端点击“已解决”后：
+• 售后状态可以变成“供货端已处理”或“等待管理员确认”
+• 不建议直接关闭整个售后，最终关闭应由管理员确认
+• 供货端必须填写处理说明
+• 写入售后消息和操作日志
+• 管理端收到提醒
+五、后台新增配置项
+建议管理端新增配置：
+5.1 供货端配置
+• 是否启用供货端
+• 供货端注册链接是否开放
+• 是否需要邀请码
+• 注册后是否必须审核
+• 默认是否允许供货端查看总库存
+• 默认是否允许供货端查看完整卡密
+• 默认是否允许供货端删除自己库存
+• 供货端每日统计重置方式：手动 / 自动
+• 自动重置时间和时区
+5.2 售后配置
+• 是否启用用户端售后
+• 售后入口显示位置
+• 售后提交是否要求登录
+• 游客订单是否可提交售后
+• 售后是否要求订单号
+• 售后是否要求卡密
+• 售后联系方式必填项
+• 售后是否允许上传图片
+• 同一订单重复售后的限制
+• 售后自动关闭时间
+• 是否允许供货端直接回复用户
+• 是否向供货端展示用户联系方式
+六、建议数据库设计
+请根据项目现有 ORM / migration 方式实现，命名以项目规范为准。下面是建议模型，不要求完全照搬，但必须覆盖业务能力。
+6.1 suppliers 表
+用于存储供货端账号资料。
+字段建议：
+<w:p w14:paraId="31715CDF"><w:pPr><w:spacing w:before="19" w:line="175" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="12"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  id
+•  name
+•  username
+•  password_hash
+•  qq
+•  wechat
+•  phone
+•  email
+•  status
+•  remark
+•  last_ login_at
+•  approved_at
+•  approved_by
+•  created_at
+•  updated_at
+•  deleted_at
+6.2 supplier_product_permissions 表
+用于管理供货端可以看到和操作哪些商品。
+字段建议：
+<w:p w14:paraId="49434E80"><w:pPr><w:spacing w:before="19" w:line="175" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="12"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  id
+•  supplier_ id
+•  product_ id
+•  can_view_total_stock
+•  can_add_stock
+•  can_delete_own_stock
+•  can_view_own_stock_detail
+•  can_handle_after_sale
+•  can_view_full_card
+•  created_at
+•  updated_at
+6.3 卡密库存表扩展
+如果项目已有卡密库存表，请在原表上扩展字段，不要重复建表。
+建议新增字段：
+<w:p w14:paraId="59B78B16"><w:pPr><w:spacing w:before="20" w:line="168" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="5"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  supplier_ id
+•  source_type  ：admin / supplier / import
+•  card_hash
+•  status
+•  sold_order_ id
+•  after_sale_status
+•  added_by_type
+•  added_by_ id
+•  deleted_by_type
+•  deleted_by_ id
+•  deleted_at
+如果当前卡密表无法直接扩展，请先说明原因并给出兼容方案。
+6.4 stock_events 表
+建议增加库存事件表，用于审计和统计。
+字段建议：
+<w:p w14:paraId="3739E6BB"><w:pPr><w:spacing w:before="19" w:line="175" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="12"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  id
+•  supplier_ id
+•  product_ id
+•  card_ id
+•  event_type  ：add / delete / sold / lock / unlock / aftersale_mark / replace
+•  quantity
+•  operator_type
+•  operator_ id
+•  remark
+•  created_at
+今日统计可以基于该表和“最后清零时间”计算。
+6.5 supplier_daily_resets 表
+用于记录供货端手动清零时间。
+字段建议：
+<w:p w14:paraId="359D3CD1"><w:pPr><w:spacing w:before="19" w:line="175" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="12"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  id
+•  supplier_ id
+•  reset_at
+•  operator_ id
+•  remark
+6.6 after_sale_tickets 表
+售后主表。
+字段建议：
+<w:p w14:paraId="262FB42A"><w:pPr><w:spacing w:before="19" w:line="175" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="12"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  id
+•  ticket_no
+•  order_ id
+•  order_no
+•  product_ id
+•  card_ id
+•  supplier_ id
+•  buyer_user_ id
+•  buyer_contact_type
+•  buyer_contact_value
+•  reason
+•  description
+•  expected_solution
+•  status
+•  priority
+•  created_by_type
+•  created_by_ id
+•  assigned_admin_ id
+•  assigned_supplier_ id
+•  resolved_at
+•  closed_at
+•  created_at
+•  updated_at
+6.7 after_sale_messages 表
+售后消息表。
+字段建议：
+•   id
+•  ticket_ id
+•  sender_type  ：user / admin / supplier / system
+•  sender_ id
+•  message_type  ：public / internal / supplier_reply / system
+•  content
+•  attachments
+•  created_at
+6.8 notifications 表
+如果已有通知表，请复用。
+如果没有，建议新增最小通知能力。
+字段建议：
+•
+•
+•
+•
+•
+•
+•
+•
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="27" w:line="144" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:position w:val="-3"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-9"/><w:position w:val="-3"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>id
+<w:tab w:val="left" w:pos="93"/></w:tabs><w:spacing w:before="126" w:line="181" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>receiver_type
+<w:tab w:val="left" w:pos="83"/><w:tab w:val="left" w:pos="93"/></w:tabs><w:spacing w:before="89" w:line="189" w:lineRule="auto"/><w:ind w:right="7045"/></w:pPr><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>receiver_ id </w:r><w:r><w:rPr><w:spacing w:val="18"/><w:w w:val="106"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>title
+<w:tab w:val="left" w:pos="85"/></w:tabs><w:spacing w:before="68" w:line="130" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:position w:val="-2"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-7"/><w:position w:val="-2"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>content
+<w:tab w:val="left" w:pos="83"/></w:tabs><w:spacing w:before="140" w:line="171" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>target_type
+<w:tab w:val="left" w:pos="83"/><w:tab w:val="left" w:pos="93"/></w:tabs><w:spacing w:before="83" w:line="192" w:lineRule="auto"/><w:ind w:right="7225"/></w:pPr><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>target_ id </w:r><w:r><w:rPr><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-4"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>read_at
+<w:tab w:val="left" w:pos="85"/></w:tabs><w:spacing w:before="49" w:line="199" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-1"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>created_at
+七、建议接口设计
+接口路径和命名请以项目现有规范为准。以下只是建议。
+7.1 用户端售后接口
+<w:p w14:paraId="75CE1B26"><w:pPr><w:spacing w:before="19" w:line="172" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="9"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  POST /api/after-sales
+• 创建售后
+•  GET /api/after-sales/:ticketNo
+• 查询售后详情
+•  POST  /api/after-sales/:ticketNo/messages
+• 用户补充回复
+•  POST  /api/after-sales/:ticketNo/attachments
+• 上传凭证 ，若项目已有上传能力则复用
+7.2 管理端售后接口
+<w:p w14:paraId="21C37C2E"><w:pPr><w:spacing w:before="19" w:line="172" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>•  GET  /api/admin/after-sales
+• 售后列表
+•  GET  /api/admin/after-sales/ : id
+• 售后详情
+•  POST  /api/admin/after-sales/: id/messages
+• 管理员回复
+•  PATCH  /api/admin/after-sales/: id/status
+• 修改状态
+•  PATCH  /api/admin/after-sales/: id/assign-supplier
+• 指派供货端
+•  POST /api/admin/after-sales/: id/replace-card
+• 更换卡密
+•  POST /api/admin/after-sales/: id/close
+• 关闭售后
+7.3 供货端认证接口
+<w:p w14:paraId="188E9A7E"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="0F862CC0"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="7346BA7E"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="708191C2"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="43C1E154"><w:pPr><w:spacing w:before="88" w:line="175" w:lineRule="auto"/><w:ind w:left="107"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:spacing w:val="-2"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>POST /api/supplier/login
+POST /api/supplier/logout GET /api/supplier/me
+认证方式请参考现有用户/管理员认证，不要自行引入不一致的安全方案。
+如果项目已有 JWT/session 机制，请复用并新增 supplier guard / middleware。
+7.4 供货端库存接口
+•  GET /api/supplier/products
+• 查看被分配的商品
+•  GET /api/supplier/products/:productId/stock-summary
+• 查看库存统计
+•  POST /api/supplier/products/:productId/cards
+• 添加单条或批量卡密
+•  GET /api/supplier/products/:productId/cards
+• 查看自己添加的库存明细
+•  DELETE /api/supplier/cards/:cardId
+• 删除自己未售出的库存
+•  POST /api/supplier/daily-reset
+• 今日统计清零
+7.5 供货端售后接口
+<w:p w14:paraId="3ABEE4B1"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="5172BE29"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="43AB414D"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="6BB2B4E6"><w:pPr><w:pStyle w:val="2"/><w:spacing w:before="20" w:line="156" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:spacing w:val="29"/><w:w w:val="101"/><w:position w:val="-7"/></w:rPr><w:t>•
+<w:p w14:paraId="7FCC80A0"><w:pPr><w:spacing w:before="19" w:line="172" w:lineRule="auto"/><w:ind w:left="20"/><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii="微软雅黑" w:hAnsi="微软雅黑" w:eastAsia="微软雅黑" w:cs="微软雅黑"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>GET /api/supplier/after-sales
+GET /api/supplier/after-sales/: id
+POST /api/supplier/after-sales/: id/messages
+POST /api/supplier/after-sales/: id/mark-resolved
+7.6 管理端供货端接口
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-4"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>GET /api/admin/suppliers
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-6"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>POST /api/admin/suppliers
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-2"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>GET /api/admin/suppliers/: id
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-5"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>PATCH /api/admin/suppliers/: id
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-3"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>PATCH /api/admin/suppliers/: id/status
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-3"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>POST /api/admin/suppliers/: id/reset-password
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-2"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>GET /api/admin/suppliers/: id/products
+•
+<w:tab w:val="left" w:pos="108"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-3"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>POST /api/admin/suppliers/: id/products
+•
+<w:tab w:val="left" w:pos="106"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-2"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>DELETE /api/admin/suppliers/: id/products/:productId
+八、前端页面要求
+请根据项目实际前端技术栈和目录结构开发。
+如果当前仓库不包含前端，请先输出需要前端配合的页面和接口文档。
+8.1 用户端页面
+新增或改造：
+• 订单详情页：增加“我要售后”
+• 售后提交页
+• 售后详情页
+• 售后消息回复区域
+• 售后状态展示
+用户体验要求：
+• 表单校验清晰
+• 提交成功后显示售后单号
+• 支持复制售后单号
+• 提示用户保留订单号和卡密
+• 错误提示不要暴露敏感数据
+8.2 管理端页面
+新增：
+• 售后管理
+• 售后详情
+• 供货端管理
+• 供货端审核
+• 商品分配
+• 供货端库存记录
+• 供货端操作日志
+8.3 供货端页面
+新增独立供货端入口，建议路径类似：
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="4"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/login
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="6"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/register
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="-4"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/dashboard
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="1"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/products
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="12"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/products/: id/stocks
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="6"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/after-sales
+•
+<w:tab w:val="left" w:pos="101"/></w:tabs><w:spacing w:before="68" w:line="192" w:lineRule="exact"/><w:ind w:left="20"/></w:pPr><w:r><w:rPr><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:tab/></w:r><w:r><w:rPr><w:spacing w:val="7"/><w:position w:val="1"/><w:shd w:val="clear" w:fill="F3F3F3"/></w:rPr><w:t>/supplier/after-sales/: id
+页面功能：
+• 登录 / 注册
+• 待审核提示
+• 仪表盘
+• 商品列表
+• 库存统计
+• 添加库存
+• 删除自己未售出库存
+• 今日计数清零
+• 售后提醒
+• 售后详情
+• 售后回复
+• 标记已解决
+九、权限与安全要求
+9.1 角色隔离
+系统至少有这些角色：
+• 普通用户 / 游客
+• 管理员
+• 供货端必须保证：
+• 用户只能查看自己的售后
+• 游客只能通过订单号和校验信息查看对应售后
+• 供货端只能查看自己被分配的商品
+• 供货端只能操作自己添加的库存
+• 供货端只能处理与自己卡密相关的售后
+• 管理员可查看和处理全部数据
+• 被禁用供货端不能登录
+• 待审核供货端不能进入功能页面
+9.2 接口安全
+所有新增接口需要：
+• 鉴权
+• 权限校验
+• 参数校验
+• CSRF / CORS 按项目现有策略处理
+• 限流，尤其注册、登录、售后提交、批量导入
+• SQL 注入防护
+• XSS 防护
+• 文件上传类型和大小限制
+• 敏感字段脱敏
+• 操作日志
+9.3 并发与事务
+以下操作必须考虑并发：
+• 添加重复卡密
+• 删除库存
+• 支付成功自动发货
+• 更换卡密
+• 售后标记问题卡密
+• 库存统计刷新
+需要使用数据库唯一约束、事务、锁或项目现有并发控制方式，避免重复发货、重复售出、重复导入。
+十、通知要求
+优先实现站内通知。
+如果项目已有通知系统，请复用。
+通知场景：
+• 用户提交售后后，管理员收到通知
+• 用户提交售后且匹配到供货端后，供货端收到通知
+• 管理员回复售后后，用户收到通知
+• 供货端回复或标记已解决后，管理员收到通知
+• 管理员指派供货端后，供货端收到通知
+• 管理员审核供货端通过/拒绝后，供货端收到通知
+通知需要支持：
+• 未读数量
+• 标记已读
+• 跳转到对应详情页
+十一、日志与审计
+新增功能必须记录关键日志：
+• 供货端注册
+• 管理员审核供货端
+• 管理员分配商品给供货端
+• 供货端添加库存
+• 供货端删除库存
+• 供货端手动清零今日统计
+• 用户提交售后
+• 管理员回复售后
+• 供货端回复售后
+• 售后状态变更
+• 更换卡密
+• 标记问题卡密
+• 管理员禁用供货端
+日志中不要保存完整卡密明文。
+十二、测试要求
+请至少补充以下测试或手动验证步骤。
+如果项目已有自动测试框架，请尽量写自动化测试；如果没有，请输出完整手动测试清单。
+12.1 售后测试
+• 用户使用正确订单号和卡密提交售后成功
+• 用户使用错误卡密提交失败
+• 用户重复提交同一订单同一卡密售后被限制
+• 管理员可以查看售后
+• 管理员可以回复售后
+• 管理员可以指派供货端
+• 售后能根据卡密自动匹配供货端
+• 供货端能收到售后通知
+• 供货端能回复并标记已解决
+• 管理员能最终关闭售后
+12.2 供货端测试
+• 供货端注册后不能直接进入，需要审核
+• 管理员审核通过后可登录
+• 管理员禁用后不能登录
+• 供货端只能看到被分配商品
+• 供货端不能看到未分配商品
+• 供货端添加单条库存成功
+• 供货端批量添加库存成功
+• 重复卡密无法添加
+• 供货端只能删除自己添加且未售出的库存
+• 供货端不能删除已售出的库存
+• 今日添加统计正确
+• 手动清零后今日统计重新开始
+• 删除今日添加库存后今日计数正确减少
+12.3 权限测试
+• 普通用户不能访问管理端接口
+• 普通用户不能访问供货端接口
+• 供货端不能访问管理端接口
+• 供货端 A 不能访问供货端 B 的库存
+• 供货端 A 不能处理供货端 B 的售后
+• 未审核供货端不能进入 dashboard
+• 被禁用供货端 token/session 失效或被拒绝
+12.4 并发测试
+• 两个供货端同时导入相同卡密，只有一个成功
+• 支付发货和供货端删除库存同时发生时，不会删除已售出的卡密
+• 管理员更换卡密时不会选到已售出卡密
+• 批量导入大量卡密时系统不会卡死或部分数据错乱
+十三、交付要求
+请按阶段交付，不要一次性大改到不可控。
+阶段 1：需求确认与技术方案
+输出：
+• 仓库结构分析
+• 技术栈确认
+• 现有订单、商品、卡密模型说明
+• 开发方案
+• 数据库变更方案
+• API 设计
+• 页面设计
+• 风险点
+阶段 2：后端基础能力
+完成：
+• 数据库模型 / migration
+• supplier 认证与权限
+• 供货端商品分配
+• 供货端库存添加 / 删除 / 统计
+• 卡密归属 supplier_id 记录
+• 售后单创建与卡密匹配
+• 售后通知
+阶段 3：管理端
+完成：
+• 供货端管理
+• 供货端审核
+• 商品分配
+• 售后管理
+• 售后详情
+• 回复与状态流转
+阶段 4：供货端
+完成：
+• 注册 / 登录
+• 待审核页面
+• dashboard
+• 商品库存页面
+• 添加库存
+• 删除库存
+• 今日统计清零
+• 售后提醒与处理
+阶段 5：用户端售后
+完成：
+• 售后入口
+• 售后提交
+• 售后详情
+• 用户补充回复
+• 状态展示
+阶段 6：测试与收尾
+完成：
+• 自动测试或手动测试清单
+• 权限验证
+• 并发验证
+• 敏感数据脱敏检查
+• migration 回滚说明
+• 部署说明
+• 配置说明
+十四、开发限制
+请遵守以下限制：
+1. 不要把配置密钥、JWT secret、数据库密码、支付密钥写死到代码里。
+2. 不要删除现有数据表或破坏已有字段。
+3. 不要重写整个项目架构。
+4. 不要引入过重依赖，除非必要并说明原因。
+5. 不要把完整卡密输出到日志、错误信息或通知标题里。
+6. 不要跳过权限校验。
+7. 不要使用 mock 数据替代真实业务逻辑。
+8. 不要只做前端假页面，必须有真实后端接口和数据持久化。
+9. 如果有不确定的地方，先提出问题和建议默认方案。
+10. 所有变更都要尽量符合项目现有代码风格。
+十五、请你现在开始
+请你先执行以下动作：
+1. 阅读仓库结构。
+2. 找出订单、商品、卡密、库存、用户、后台权限相关代码。
+3. 判断是否已有售后/通知/供应商相关功能。
+4. 输出“开发计划和影响范围”。
+5. 等我确认后，再开始修改代码。
+请用中文回复。
+每一步修改代码后，请说明：
+• 改了哪些文件
+• 为什么这样改
+• 如何测试
+• 如何回滚
