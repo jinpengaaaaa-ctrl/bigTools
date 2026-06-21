@@ -1,1 +1,0 @@
-import{y as s}from"./index-C1IpVEiv.js";const a={list:e=>s.get("/supplier/after-sales",{params:e}),get:e=>s.get(`/supplier/after-sales/${e}`),addMessage:(e,p)=>s.post(`/supplier/after-sales/${e}/messages`,p),markResolved:(e,p)=>s.post(`/supplier/after-sales/${e}/mark-resolved`,p)};export{a as s};

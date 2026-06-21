@@ -1,1 +1,0 @@
-import{y as r}from"./index-C1IpVEiv.js";const t={summary:(s,p)=>r.get(`/supplier/products/${s}/stock-summary`,{params:p}),cards:(s,p)=>r.get(`/supplier/products/${s}/cards`,{params:p}),add:(s,p)=>r.post(`/supplier/products/${s}/cards`,p),deleteCard:s=>r.delete(`/supplier/cards/${s}`),dailyReset:s=>r.post("/supplier/daily-reset",s)};export{t as s};
