@@ -1,0 +1,21 @@
+{
+	admin off
+}
+
+{$SHOP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
+
+{$ADMIN_DOMAIN} {
+	redir https://{$SHOP_DOMAIN}{$ADMIN_PATH}{uri} permanent
+}
+
+{$SUPPLIER_DOMAIN} {
+	respond "Supplier portal is reserved but disabled." 404
+}

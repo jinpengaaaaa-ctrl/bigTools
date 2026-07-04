@@ -1,0 +1,23 @@
+{
+	admin off
+}
+
+{$SHOP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
+
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
+
+{$SUPPLIER_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy supplier:80
+}

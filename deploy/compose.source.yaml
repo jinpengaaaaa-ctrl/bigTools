@@ -1,0 +1,8 @@
+# Development/staging override. Run from deploy/:
+# docker compose -f compose.yaml -f compose.source.yaml build app
+services:
+  app:
+    image: bigtools-fullstack:phase1-local
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.source

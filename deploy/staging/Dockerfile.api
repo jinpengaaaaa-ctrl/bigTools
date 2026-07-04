@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1
+
+FROM golang:1.26.3-alpine AS api-builder
+ARG VERSION=bigTools-staging
+RUN apk --no-cache add git python3
+WORKDIR /src/api
+COPY src/api/go.mod src/api/go.sum ./
+RUN go mod download
+COPY src/api/ ./
+COPY deploy/brand_sources.py /tools/brand_sources.py
+COPY deploy/bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py api /src/api /tools/bigtools-logo.png
+RUN CGO_ENABLED=0 go build -trimpath \
+    -ldflags="-s -w -X github.com/dujiao-next/internal/version.Version=${VERSION}" \
+    -o /out/bigtools-server ./cmd/server
+
+FROM alpine:3.22
+WORKDIR /app
+RUN apk --no-cache add ca-certificates tzdata wget \
+    && mkdir -p /app/db /app/uploads /app/logs
+COPY --from=api-builder /out/bigtools-server /app/bigtools-server
+EXPOSE 8080
+CMD ["./bigtools-server"]

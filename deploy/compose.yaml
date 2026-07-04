@@ -1,0 +1,70 @@
+name: dujiao-next
+
+services:
+  app:
+    image: bigtools-fullstack:1.2.2-noads.1
+    build:
+      context: .
+      dockerfile: Dockerfile.branded
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./runtime/config.yml:/app/config.yml:ro
+      - ./runtime/api/db:/app/db
+      - ./runtime/api/uploads:/app/uploads
+      - ./runtime/api/logs:/app/logs
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - app
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+    volumes:
+      - ./runtime/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      SHOP_DOMAIN: ${SHOP_DOMAIN:-}
+      API_DOMAIN: ${API_DOMAIN:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      SUPPLIER_DOMAIN: ${SUPPLIER_DOMAIN:-}
+      ADMIN_PATH: ${ADMIN_PATH:-/admin}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./runtime/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./runtime/caddy/data:/data
+      - ./runtime/caddy/config:/config
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge

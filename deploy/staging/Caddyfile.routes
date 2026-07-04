@@ -1,0 +1,19 @@
+staging-api.example.com {
+	encode zstd gzip
+	reverse_proxy bigtools-staging-api:8080
+}
+
+staging-shop.example.com {
+	encode zstd gzip
+	reverse_proxy bigtools-staging-user:80
+}
+
+staging-admin.example.com {
+	encode zstd gzip
+	reverse_proxy bigtools-staging-admin:80
+}
+
+staging-supplier.example.com {
+	encode zstd gzip
+	reverse_proxy bigtools-staging-supplier:80
+}

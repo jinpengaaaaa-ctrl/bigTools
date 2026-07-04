@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+
+FROM node:24-alpine AS user-builder
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+RUN apk --no-cache add python3 && corepack enable
+WORKDIR /src/user
+COPY src/user/package.json src/user/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY src/user/ ./
+COPY deploy/brand_sources.py /tools/brand_sources.py
+COPY deploy/bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py user /src/user /tools/bigtools-logo.png \
+    && pnpm run build
+
+FROM node:24-alpine AS admin-builder
+ARG VITE_API_BASE_URL
+ARG VITE_ADMIN_PATH=
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ENV VITE_ADMIN_PATH=${VITE_ADMIN_PATH}
+RUN apk --no-cache add python3 && corepack enable
+WORKDIR /src/admin
+COPY src/admin/package.json src/admin/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY src/admin/ ./
+COPY deploy/brand_sources.py /tools/brand_sources.py
+COPY deploy/bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py admin /src/admin /tools/bigtools-logo.png \
+    && pnpm run build
+
+FROM node:24-alpine AS supplier-builder
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+RUN apk --no-cache add python3 && corepack enable
+WORKDIR /src/supplier
+COPY src/supplier/package.json src/supplier/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY src/supplier/ ./
+RUN pnpm run build
+
+FROM nginx:1.27-alpine AS user
+COPY deploy/staging/nginx-spa.conf /etc/nginx/conf.d/default.conf
+COPY --from=user-builder /src/user/dist /usr/share/nginx/html
+
+FROM nginx:1.27-alpine AS admin
+COPY deploy/staging/nginx-spa.conf /etc/nginx/conf.d/default.conf
+COPY --from=admin-builder /src/admin/dist /usr/share/nginx/html
+
+FROM nginx:1.27-alpine AS supplier
+COPY deploy/staging/nginx-spa.conf /etc/nginx/conf.d/default.conf
+COPY --from=supplier-builder /src/supplier/dist /usr/share/nginx/html

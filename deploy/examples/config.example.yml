@@ -1,0 +1,164 @@
+# Copy to runtime/config.yml and replace every CHANGE_ME/example.com value.
+# Do not commit the real runtime/config.yml file.
+
+app:
+  secret_key: "CHANGE_ME_APP_SECRET_32_BYTES_OR_MORE"
+  totp_issuer: "bigTools"
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  mode: "release"
+
+log:
+  dir: "./logs"
+  filename: "app.log"
+  max_size_mb: 50
+  max_backups: 7
+  max_age_days: 30
+  compress: true
+
+database:
+  driver: "sqlite"
+  dsn: "./db/dujiao.db"
+  pool:
+    max_open_conns: 1
+    max_idle_conns: 1
+    conn_max_lifetime_seconds: 0
+    conn_max_idle_time_seconds: 0
+
+jwt:
+  secret: "CHANGE_ME_ADMIN_JWT_SECRET"
+  expire_hours: 24
+
+user_jwt:
+  secret: "CHANGE_ME_USER_JWT_SECRET"
+  expire_hours: 24
+  remember_me_expire_hours: 168
+
+supplier_jwt:
+  secret: "CHANGE_ME_SUPPLIER_JWT_SECRET"
+  expire_hours: 24
+
+features:
+  supplier_portal_enabled: true
+  supplier_registration_enabled: false
+  after_sale_enabled: false
+
+bootstrap:
+  default_admin_username: ""
+  default_admin_password: ""
+
+telegram_auth:
+  enabled: false
+  bot_username: ""
+  bot_token: ""
+  client_secret: ""
+  oidc_redirect_uri: ""
+  mini_app_url: ""
+  login_expire_seconds: 300
+  replay_ttl_seconds: 300
+
+redis:
+  enabled: true
+  host: "redis"
+  port: 6379
+  password: "CHANGE_ME_REDIS_PASSWORD"
+  db: 0
+  prefix: "bt"
+
+queue:
+  enabled: true
+  host: "redis"
+  port: 6379
+  password: "CHANGE_ME_REDIS_PASSWORD"
+  db: 1
+  concurrency: 4
+  queues:
+    default: 4
+    critical: 2
+  upstream_sync_interval: "5m"
+
+upload:
+  max_size: 10485760
+  allowed_types:
+    - "image/jpeg"
+    - "image/png"
+    - "image/gif"
+    - "image/webp"
+    - "image/svg+xml"
+  allowed_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".webp"
+    - ".svg"
+  max_width: 4096
+  max_height: 4096
+
+cors:
+  allowed_origins:
+    - "https://shop.example.com"
+    - "https://admin.example.com"
+    - "https://supplier.example.com"
+  allowed_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "PATCH"
+    - "DELETE"
+    - "OPTIONS"
+  allowed_headers:
+    - "Content-Type"
+    - "Content-Length"
+    - "Accept-Encoding"
+    - "Authorization"
+    - "Cache-Control"
+    - "X-Requested-With"
+    - "X-CSRF-Token"
+    - "X-Lang"
+  allow_credentials: true
+  max_age: 600
+
+security:
+  login_rate_limit:
+    window_seconds: 300
+    max_attempts: 5
+    block_seconds: 900
+  password_policy:
+    min_length: 12
+    require_upper: true
+    require_lower: true
+    require_number: true
+    require_special: false
+
+email:
+  enabled: false
+  host: "smtp.example.com"
+  port: 465
+  username: "CHANGE_ME_EMAIL_USERNAME"
+  password: "CHANGE_ME_EMAIL_PASSWORD"
+  from: "noreply@example.com"
+  from_name: "bigTools"
+  use_tls: false
+  use_ssl: true
+  verify_code:
+    expire_minutes: 10
+    send_interval_seconds: 60
+    max_attempts: 5
+    length: 6
+
+order:
+  payment_expire_minutes: 15
+  max_refund_days: 30
+
+# Fill payment provider configuration according to your enabled payment driver.
+# Do not commit merchant IDs, certificates, private keys, API keys, or callback signing secrets.
+payment:
+  enabled: false
+  provider: ""
+  callback_base_url: "https://api.example.com"
+
+web:
+  admin_path: "/admin"

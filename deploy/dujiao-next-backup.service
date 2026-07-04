@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up Dujiao-Next data
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/bigtools
+ExecStart=/usr/bin/bash /opt/bigtools/backup.sh

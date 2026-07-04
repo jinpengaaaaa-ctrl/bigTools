@@ -1,0 +1,55 @@
+# syntax=docker/dockerfile:1
+
+ARG ADMIN_REF=6b40196713b8a86057d92a630e9a8a930afbe5ba
+ARG USER_REF=3004e6bf3c1bfcaf325d763858f74c9a4e559174
+ARG API_REF=b4368cbf14d431993b4c8cd0e930f6b5d86b240c
+
+FROM node:24-alpine AS admin-builder
+ARG ADMIN_REF
+RUN apk --no-cache add git python3 && corepack enable
+WORKDIR /src
+RUN git clone https://github.com/dujiao-next/admin.git admin \
+    && cd admin && git checkout "${ADMIN_REF}"
+COPY brand_sources.py /tools/brand_sources.py
+COPY bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py admin /src/admin /tools/bigtools-logo.png \
+    && cd /src/admin \
+    && pnpm install --frozen-lockfile \
+    && pnpm run build:fullstack
+
+FROM node:24-alpine AS user-builder
+ARG USER_REF
+RUN apk --no-cache add git python3 && corepack enable
+WORKDIR /src
+RUN git clone https://github.com/dujiao-next/user.git user \
+    && cd user && git checkout "${USER_REF}"
+COPY brand_sources.py /tools/brand_sources.py
+COPY bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py user /src/user /tools/bigtools-logo.png \
+    && cd /src/user \
+    && pnpm install --frozen-lockfile \
+    && pnpm run build
+
+FROM golang:1.26.3-alpine AS api-builder
+ARG API_REF
+RUN apk --no-cache add git python3
+WORKDIR /src
+RUN git clone https://github.com/dujiao-next/dujiao-next.git api \
+    && cd api && git checkout "${API_REF}"
+COPY brand_sources.py /tools/brand_sources.py
+COPY bigtools-logo.png /tools/bigtools-logo.png
+RUN python3 /tools/brand_sources.py api /src/api /tools/bigtools-logo.png
+COPY --from=admin-builder /src/admin/dist /src/api/internal/web/dist/admin
+COPY --from=user-builder /src/user/dist /src/api/internal/web/dist/user
+WORKDIR /src/api
+RUN CGO_ENABLED=0 go build -trimpath -tags=release,fullstack \
+    -ldflags="-s -w -X github.com/dujiao-next/internal/version.Version=bigTools-v1.2.2" \
+    -o /out/bigtools-server ./cmd/server
+
+FROM alpine:3.22
+WORKDIR /app
+RUN apk --no-cache add ca-certificates tzdata wget \
+    && mkdir -p /app/db /app/uploads /app/logs
+COPY --from=api-builder /out/bigtools-server /app/bigtools-server
+EXPOSE 8080
+CMD ["./bigtools-server"]
