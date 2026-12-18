@@ -6,7 +6,7 @@ export type SettingsPageViewProps = ReturnType<typeof useSettingsPageController>
 export function SettingsPageView(props: SettingsPageViewProps) {
   const {language, languageOptions, setLanguage, theme, setTheme, generalLoaded, appVersion, handleCheckUpdate, loadGeneralConfig} = props;
   return <main className="settings-page bigtools-settings">
-    <header><h2>big Tools <small>v{appVersion}</small></h2>
+    <header><h2>big Tools <small>{appVersion}</small></h2>
       <button className="btn btn-secondary" onClick={handleCheckUpdate}>检查更新</button></header>
     {!generalLoaded && <button className="btn btn-secondary" onClick={() => void loadGeneralConfig()}>重新加载设置</button>}
     <fieldset className="settings-general-fieldset" disabled={!generalLoaded}>

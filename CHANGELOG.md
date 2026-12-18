@@ -10,4 +10,4 @@
 
 Choose `x64-setup.exe` for most Windows PCs or `universal.dmg` for macOS. On Linux, choose the AppImage, DEB or RPM for your architecture. These builds lack Windows publisher signing and Apple notarization. Your system may display a security warning.
 
-[Desktop source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/desktop/NOTICE.md)
+[Desktop source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/main/NOTICE.md)

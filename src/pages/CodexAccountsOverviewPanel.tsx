@@ -161,7 +161,6 @@ export function CodexAccountsOverviewPanel(
     handlePendingOAuthEmailInputChange,
     handleQuickAddAccountsToGroup,
     handleRecoverLocalAccessAccounts,
-    handleCreateGrokUpstreamAccount,
     handleRefreshAccountNoteMailPreview,
     handleRefreshAll,
     handleRemoveFromGroup,
@@ -3026,7 +3025,6 @@ export function CodexAccountsOverviewPanel(
             currentQuotaPoolSummary={localAccessQuotaPoolSummary}
             accountsLoaded={store.accountsLoaded}
             accountGroups={codexGroups}
-            onAddGrokMember={handleCreateGrokUpstreamAccount}
             memberView={localAccessModalMode === "members" ? localAccessMemberView : undefined}
             initialSelectedIds={localAccessModalSelectedIds}
             maskAccountText={maskAccountText}

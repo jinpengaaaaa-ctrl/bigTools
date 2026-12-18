@@ -10,4 +10,4 @@
 
 Windows 常用电脑请选择 `x64-setup.exe`。macOS 可选择通用版 `universal.dmg`。Linux 请按系统和架构选择 AppImage、DEB 或 RPM。安装包未经 Windows 发布者证书签名或 Apple 公证，安装时可能出现安全提示。
 
-[桌面端源码与许可声明](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/desktop/NOTICE.md)
+[桌面端源码与许可声明](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/main/NOTICE.md)

@@ -8,7 +8,7 @@ use super::config;
 use super::logger;
 
 const REMOTE_CONFIG_URL: &str =
-    "https://raw.githubusercontent.com/jinpengaaaaa-ctrl/bigTools/desktop/remote-config.json";
+    "https://raw.githubusercontent.com/jinpengaaaaa-ctrl/bigTools/main/remote-config.json";
 const REMOTE_CONFIG_CACHE_FILE: &str = "remote_config_cache.json";
 const REMOTE_CONFIG_LOCAL_OVERRIDE_FILE: &str = "remote-config.local.json";
 const CACHE_TTL_MS: i64 = 3_600_000;

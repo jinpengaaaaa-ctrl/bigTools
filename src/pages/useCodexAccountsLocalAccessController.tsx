@@ -191,7 +191,6 @@ export function useCodexAccountsLocalAccessController(context: Pick<ReturnType<t
     setRemovingGroupAccountIds,
     setSelected,
     setShowLocalAccessHideConfirm,
-    showLocalAccessModal,
     setShowLocalAccessModal,
     sortBy,
     sortDirection,
@@ -624,7 +623,7 @@ export function useCodexAccountsLocalAccessController(context: Pick<ReturnType<t
       memberAccounts: localAccessMemberAccounts,
       healthAccounts: localAccessHealthAccounts,
       unconfirmedAccountIds: localAccessUnconfirmedAccountIds,
-    } = useCodexApiServiceAccounts(accounts, localAccessCollection, showLocalAccessModal);
+    } = useCodexApiServiceAccounts(accounts, localAccessCollection);
     const localAccessAccountPoolHealthSummary = useMemo(
       () => summarizeAccountPoolHealth(localAccessHealthAccounts, localAccessCollection?.accountIds ?? [],
         localAccessState, localAccessUnconfirmedAccountIds),

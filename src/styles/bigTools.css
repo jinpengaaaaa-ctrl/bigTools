@@ -19,3 +19,6 @@
   .bigtools-rail button { justify-content:center; }
   .bigtools-rail span, .bigtools-brand strong { display:none; }
 }
+
+.bigtools-check-notice { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:12000; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); padding:12px 18px; font-size:14px; box-shadow:0 6px 24px #0002; border-radius:14px; pointer-events:none; }
+.bigtools-rail .bigtools-shop { color:var(--primary); }

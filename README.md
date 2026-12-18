@@ -4,7 +4,7 @@
 
 在同一个桌面窗口管理 Codex 账号和本地 API 服务。开始工作前，先看看各账号的剩余额度和重置时间，再切换账号或打开独立实例。需要把开发工具接到本地服务时，可以直接在「Codex API 服务」中配置成员、模型和访问密钥，查看请求日志与用量。
 
-[下载桌面版](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest) · [更新记录](CHANGELOG.zh-CN.md) · [桌面端源码](https://github.com/jinpengaaaaa-ctrl/bigTools/tree/desktop)
+[下载桌面版](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest) · [更新记录](CHANGELOG.zh-CN.md) · [桌面端源码](https://github.com/jinpengaaaaa-ctrl/bigTools/tree/main)
 
 ## 选择安装包
 
@@ -24,7 +24,7 @@
 
 ## 开发和发布
 
-桌面端位于 `desktop` 分支。准备好 Node.js、Rust 和对应系统的 Tauri 2 构建依赖后，运行 `npm ci` 和 `npm run tauri:dev`。`npm run build` 构建前端，`npm run tauri -- build` 构建桌面应用。
+桌面端位于 `main` 分支。准备好 Node.js、Rust 和对应系统的 Tauri 2 构建依赖后，运行 `npm ci` 和 `npm run tauri:dev`。`npm run build` 构建前端，`npm run tauri -- build` 构建桌面应用。
 
 新版本需同步调整 `package.json`、锁文件、Tauri 配置和双语更新日志。运行 `npm run sync-version`，核对 `Cargo.lock` 中的 `big-tools` 版本，提交后推送同版本的 `vX.Y.Z` 标签。GitHub Actions 将按平台打包，生成签名、校验和及更新清单。发布需要 `BIGTOOLS_UPDATER_KEY` 和 `BIGTOOLS_UPDATER_PASSWORD` 两个 Actions 密钥。请勿在仓库中存储私钥。
 

@@ -1,10 +1,5 @@
 import type { AntigravityAutoSwitchFamilyConfig } from '../components/AntigravityAutoSwitchFamilySettings';
 import { readAntigravityDesktopSettings, type AntigravityDesktopSettings } from '../components/antigravity/AntigravityDesktopSettings';
-import {
-  hasActiveWakeupQuotaReset,
-  loadAntigravityWakeupState,
-  WAKEUP_TASKS_UPDATED,
-} from '../services/antigravityWakeupStateService';
 import { resolveCodexAccountDisplayName } from "../utils/codexAccountDisplayName";
 import { ALL_CODEX_AUTO_REFRESH_PLAN_KEYS, sanitizeCodexAutoRefreshPlanKeys } from '../utils/codexAutoRefreshPlanScope';
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -15,9 +10,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { changeLanguage, getCurrentLanguage, normalizeLanguage } from '../i18n';
-import * as accountService from '../services/accountService';
 import * as codexService from '../services/codexService';
-import { getAccountGroups, type AccountGroup } from '../services/accountGroupService';
+import { type AccountGroup } from '../services/accountGroupService';
 import {
   getCodexAccountGroups,
   type CodexAccountGroup,
@@ -893,8 +887,8 @@ export function useSettingsPageController() {
   const updateRemindersTouchedRef = useRef(false);
   const updateSettingsSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const updateSettingsSaveVersionRef = useRef(0);
-  const [antigravityAccounts, setAntigravityAccounts] = useState<Account[]>([]);
-  const [antigravityAccountGroups, setAntigravityAccountGroups] = useState<AccountGroup[]>([]);
+  const [antigravityAccounts] = useState<Account[]>([]);
+  const [antigravityAccountGroups] = useState<AccountGroup[]>([]);
   const [codexAccounts, setCodexAccounts] = useState<CodexAccount[]>([]);
   const [codexGroups, setCodexGroups] = useState<CodexAccountGroup[]>([]);
 
@@ -944,8 +938,6 @@ export function useSettingsPageController() {
           if (mounted) apply(items);
         }).catch((error) => console.error('加载自动切号账号范围数据失败:', error));
       };
-      load(() => accountService.listAccounts(), setAntigravityAccounts);
-      load(getAccountGroups, setAntigravityAccountGroups);
       load(() => codexService.listCodexAccounts(), setCodexAccounts);
       load(getCodexAccountGroups, setCodexGroups);
     }
@@ -1089,14 +1081,13 @@ export function useSettingsPageController() {
   const [networkSaving, setNetworkSaving] = useState(false);
   
   // 检测配额重置任务状态
-  const [hasActiveResetTasks, setHasActiveResetTasks] = useState(false);
+  const [hasActiveResetTasks] = useState(false);
   
   // 加载配置
   useEffect(() => {
     loadGeneralConfig();
     loadNetworkConfig();
     loadDiagnosticsConfig();
-    loadGrokCliStatus();
   }, []);
   
   useEffect(() => {
@@ -1768,21 +1759,6 @@ export function useSettingsPageController() {
     updateRemindersLoaded,
   ]);
 
-  useEffect(() => {
-    let disposed = false;
-    const checkResetTasks = () => {
-      void loadAntigravityWakeupState().then((state) => {
-        if (!disposed) setHasActiveResetTasks(hasActiveWakeupQuotaReset(state));
-      }).catch((error) => console.error('检测配额重置任务失败:', error));
-    };
-    checkResetTasks();
-    window.addEventListener(WAKEUP_TASKS_UPDATED, checkResetTasks);
-    return () => {
-      disposed = true;
-      window.removeEventListener(WAKEUP_TASKS_UPDATED, checkResetTasks);
-    };
-  }, []);
-
   const applyTheme = (newTheme: string) => {
     if (newTheme === 'system') {
       const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2116,19 +2092,6 @@ export function useSettingsPageController() {
       setNeedsRestart(false);
     } catch (err) {
       console.error('加载网络配置失败:', err);
-    }
-  };
-
-  const loadGrokCliStatus = async () => {
-    const revision = grokPathRevision.current;
-    try {
-      const status = await invoke<GrokCliStatus>('grok_get_cli_status');
-      if (grokPathRevision.current !== revision) return;
-      setGrokCliStatus(status);
-      setGrokCliPath(status.configuredPath || '');
-      setGrokCliStatusError(null);
-    } catch (error) {
-      if (grokPathRevision.current === revision) setGrokCliStatusError(String(error));
     }
   };
 

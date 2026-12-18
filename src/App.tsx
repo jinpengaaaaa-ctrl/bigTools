@@ -356,6 +356,12 @@ function MainApp() {
       reason: 'main-window-page',
     });
   }, [page]);
+  const [manualCheckNotice, setManualCheckNotice] = useState<UpdateCheckResult | null>(null);
+  useEffect(() => {
+    if (!manualCheckNotice) return;
+    const timer = window.setTimeout(() => setManualCheckNotice(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [manualCheckNotice]);
   const [showUpdateNotification, setShowUpdateNotification] = useState(false);
   const [updateNotificationKey, setUpdateNotificationKey] = useState(0);
   const [closeDialogTrayVisible, setCloseDialogTrayVisible] = useState<boolean | null>(null);
@@ -808,6 +814,7 @@ function MainApp() {
     }
 
     if (result.source === 'manual') {
+      setManualCheckNotice(result.status === 'has_update' ? null : result);
       window.dispatchEvent(new CustomEvent('update-check-finished', { detail: result }));
     }
   }, []);
@@ -2785,6 +2792,13 @@ function MainApp() {
       
       {isLinux ? <LinuxWindowTitlebar /> : (
         <div className="drag-region" data-tauri-drag-region onMouseDown={handleDragStart} />
+      )}
+      {manualCheckNotice && (
+        <div role="status" className="bigtools-check-notice">
+          {manualCheckNotice.status === 'failed'
+            ? t('settings.about.checkFailed')
+            : `${t('settings.about.upToDate')} v${manualCheckNotice.currentVersion ?? ''}`}
+        </div>
       )}
       <aside className="bigtools-rail">
         <div className="bigtools-brand"><img src="/bigTools.png" alt=""/> <strong>big Tools</strong></div>
