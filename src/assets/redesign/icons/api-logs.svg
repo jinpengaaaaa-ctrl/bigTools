@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- big Tools Soft-Color Icon: API Tab: Telemetry & Logs Memo -->
+  <rect x="4" y="3.5" width="16" height="17" rx="4" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-width="2"/>
+    <path d="M8 9.5h8" stroke="#10B981" stroke-width="2"/>
+    <path d="M8 13.5h5.5" stroke="#3B82F6" stroke-width="2"/>
+    <circle cx="15.8" cy="13.5" r="1.2" fill="#FF6B35"/>
+</svg>

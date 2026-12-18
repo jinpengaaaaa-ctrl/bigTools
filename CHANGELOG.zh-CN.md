@@ -1,5 +1,15 @@
 # big Tools 更新记录
 
+## [1.0.2] - 2026-12-19
+
+### Windows 更新测试
+
+- 更新应用图标、浅色与深色主题。账号页改用单行导航、分层工具栏、横向 API 服务卡片和分区账号卡片。
+- 调整 API 服务、代理管理、悬浮窗、入门引导和设置页的布局。将鼠标移到推广条上，可以看到小猫提示。
+- 仅发布 Windows 版。已用 x64 安装程序安装的用户可在左下角点击「检查更新」。macOS 与 Linux 仍使用 [1.0.1](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.1)。
+
+[桌面端源码与许可声明](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.2/NOTICE.md)
+
 ## [1.0.1] - 2026-12-18
 
 ### 新增

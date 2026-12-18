@@ -1,3 +1,4 @@
+import { ActionQuickSettingsIcon } from './icons/BigToolsIcons';
 import { AntigravityAutoSwitchFamilySettings } from './AntigravityAutoSwitchFamilySettings';
 import { GeminiDesktopSettingsPanel } from './gemini/GeminiDesktopSettingsPanel';
 import { isPlatformAvailable } from '../types/platform';
@@ -23,16 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { confirm as confirmDialog, open } from '@tauri-apps/plugin-dialog';
 import { invoke } from '@tauri-apps/api/core';
-import {
-  Settings,
-  RefreshCw,
-  FolderOpen,
-  Gauge,
-  Terminal,
-  Zap,
-  X,
-  Wallet,
-} from 'lucide-react';
+import { RefreshCw, FolderOpen, Gauge, Terminal, Zap, X, Wallet } from 'lucide-react';
 import { useEscClose } from '../hooks/useEscClose';
 import { AntigravityClientTabs } from './AntigravityClientIcon';
 import { antigravityAppPathTarget, DEFAULT_ANTIGRAVITY_RUNTIME_TARGET, type AntigravityRuntimeTarget } from '../utils/antigravityRuntimeTarget';
@@ -502,7 +494,7 @@ function GeminiQuickSettings() {
     <div className="quick-settings-wrapper">
       <button className="btn btn-secondary icon-only" type="button" onClick={() => setIsOpen(true)}
         title={title} aria-label={title} aria-haspopup="dialog" aria-expanded={isOpen}>
-        <Settings size={14} />
+        <ActionQuickSettingsIcon size={14} />
       </button>
       {isOpen && createPortal(
         <div className="qs-overlay">
@@ -2375,7 +2367,7 @@ function StandardQuickSettingsPopover({
             {type === 't3code' && (
               <div className="qs-section">
                 <div className="qs-section-header">
-                  <Settings size={15} />
+                  <ActionQuickSettingsIcon size={15} />
                   <span>{t('t3code.nativeSettings.sectionTitle')}</span>
                 </div>
                 <T3codeNativeSettingsPanel compact />
@@ -2384,7 +2376,7 @@ function StandardQuickSettingsPopover({
             {type === 'orca' && (
               <div className="qs-section">
                 <div className="qs-section-header">
-                  <Settings size={15} />
+                  <ActionQuickSettingsIcon size={15} />
                   <span>{t('orca.nativeSettings.sectionTitle')}</span>
                 </div>
                 <OrcaNativeSettingsPanel compact />
@@ -2506,7 +2498,7 @@ function StandardQuickSettingsPopover({
 
             <div className="qs-section">
               <div className="qs-section-header">
-                <Settings size={15} />
+                <ActionQuickSettingsIcon size={15} />
                 <span>{t('quickSettings.filterPersistence.title', '筛选记忆')}</span>
               </div>
               <div className="qs-row">
@@ -3843,7 +3835,7 @@ function StandardQuickSettingsPopover({
             {type === 'codex' && (
               <div className="qs-section">
                 <div className="qs-section-header">
-                  <Settings size={15} />
+                  <ActionQuickSettingsIcon size={15} />
                   <span>{t('codex.quotaHistory.title')}</span>
                 </div>
                 <CodexQuotaRecoverySettings variant="quick-settings" />
@@ -3918,7 +3910,7 @@ function StandardQuickSettingsPopover({
         title={getTitle()}
         aria-label={getTitle()}
       >
-        <Settings size={14} />
+        <ActionQuickSettingsIcon size={14} />
       </button>
       {overlayContent && createPortal(overlayContent, document.body)}
     </div>

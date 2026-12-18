@@ -1,3 +1,4 @@
+import { RedesignEmptyArt } from '../common/RedesignEmptyArt';
 import { FolderPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './CodexServiceEmptyMembers.css';
@@ -9,6 +10,7 @@ export function CodexServiceEmptyMembers({ onManage, disabled = false }: {
 }) {
   const { t } = useTranslation();
   return <div className="codex-service-empty-members" role="status">
+    <RedesignEmptyArt kind="pool" />
     <strong>{t('codex.localAccess.accountPoolHealth.emptyTitle')}</strong>
     <p>{t('codex.localAccess.accountPoolHealth.emptyHint')}</p>
     {onManage && <button type="button" className="btn btn-secondary btn-sm" disabled={disabled} onClick={onManage}>

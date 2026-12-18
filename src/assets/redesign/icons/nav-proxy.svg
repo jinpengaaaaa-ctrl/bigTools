@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- big Tools Soft-Color Icon: Nav: Proxy Network (Fresh Mint + Coral Dot) -->
+  <circle cx="12" cy="12" r="8.5" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-width="2"/>
+    <path d="M4.5 12h15" stroke="#10B981" stroke-width="1.8"/>
+    <path d="M12 3.8c2.4 2.2 3.5 5 3.5 8.2s-1.1 6-3.5 8.2c-2.4-2.2-3.5-5-3.5-8.2s1.1-6 3.5-8.2z" stroke="#10B981" stroke-width="1.8"/>
+    <circle cx="16.5" cy="7.5" r="2.2" fill="#FF6B35" stroke="#FFFFFF" stroke-width="1.2"/>
+</svg>

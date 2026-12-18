@@ -28,5 +28,5 @@ export function AccountPageHeader({ children, version, onOpenManual, navigationC
       </div>
     </>
   );
-  return modern ? <header className="account-page-header">{content}</header> : content;
+  return <header className={`account-page-header${modern ? '' : ' is-classic'}`}>{content}</header>;
 }

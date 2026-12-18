@@ -1,5 +1,15 @@
 # big Tools changelog
 
+## [1.0.2] - 2026-12-19
+
+### Windows update test
+
+- Updated the app icon and both color themes. The accounts view now groups navigation, controls, local API status and quota information into distinct sections.
+- Refreshed API service, proxy, floating window, onboarding and settings views. Hover over the shop banner to see the kitten's reminder.
+- Windows only. Existing Windows installations can check for updates from the lower-left corner. [Version 1.0.1](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.1) remains available for macOS and Linux.
+
+[Source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.2/NOTICE.md)
+
 ## [1.0.1] - 2026-12-18
 
 ### Added

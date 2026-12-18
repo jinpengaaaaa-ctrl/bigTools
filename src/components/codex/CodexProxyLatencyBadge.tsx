@@ -1,3 +1,4 @@
+import { ProxyLatencyIcon } from '../icons/BigToolsIcons';
 import { LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { catalogErrorKey } from '../../services/codexProxyCatalogService';
@@ -28,6 +29,6 @@ export function CodexProxyLatencyBadge({ result, className = '' }: { result?: La
     title = t(`codex.proxy.catalog.latency_${result.status}`);
   }
   return <span className={`codex-proxy-latency is-${tone}${className ? ` ${className}` : ''}`} title={title} aria-label={title}>
-    {tone === 'loading' ? <LoaderCircle size={14} className="codex-proxy-latency-spinner" aria-hidden="true" /> : text}
+    {tone === 'loading' ? <LoaderCircle size={14} className="codex-proxy-latency-spinner" aria-hidden="true" /> : <>{tone !== 'muted' && <ProxyLatencyIcon size={14} />}{text}</>}
   </span>;
 }

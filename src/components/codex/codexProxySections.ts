@@ -1,5 +1,6 @@
+import { ProxyLatencyIcon, ProxyRouteIcon } from '../icons/BigToolsIcons';
 import type { ComponentType } from 'react';
-import { Boxes, FlaskConical, Network, ScrollText, Settings, SlidersHorizontal, UserRound, type LucideIcon } from 'lucide-react';
+import { Boxes, ScrollText, Settings, SlidersHorizontal, UserRound } from 'lucide-react';
 import type { CodexProxySectionId } from './CodexProxyWorkspaceContext';
 import { CodexProxyAccountsPage } from './CodexProxyAccountsPage';
 import { CodexProxyConnectionsSection } from './CodexProxyConnectionsSection';
@@ -25,10 +26,10 @@ export const PROXY_SECTION_LABEL_KEYS: Record<CodexProxySectionId, string> = {
   tests: 'codex.proxy.workspace.tests',
   settings: 'codex.proxy.workspace.settings',
 };
-export const PROXY_SECTION_ICONS: Record<CodexProxySectionId, LucideIcon> = {
-  global: SlidersHorizontal, platforms: Network,
+export const PROXY_SECTION_ICONS: Record<CodexProxySectionId, ComponentType<{ size?: number; className?: string }>> = {
+  global: SlidersHorizontal, platforms: ProxyRouteIcon,
   overview: Boxes, resources: Boxes, accounts: UserRound, rules: UserRound,
-  connections: Network, logs: ScrollText, tests: FlaskConical, settings: Settings,
+  connections: ProxyRouteIcon, logs: ScrollText, tests: ProxyLatencyIcon, settings: Settings,
 };
 export const PROXY_SECTION_COMPONENTS: Record<CodexProxySectionId, ComponentType> = {
   global: GlobalProxySection, platforms: ProxyPlatformRulesSection,

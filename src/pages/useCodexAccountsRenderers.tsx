@@ -1,3 +1,4 @@
+import { ActionExportIcon, ActionGatewayIcon, ActionGroupIcon, ActionPrivacyOffIcon, ActionPrivacyOnIcon, ActionRefreshIcon, ActionTerminalIcon, NavApiServiceIcon, ProviderRelayIcon } from '../components/icons/BigToolsIcons';
 import { AccountCard } from '../components/platform/AccountAppearance';
 import { getCodexOverviewPlanBadge } from "../presentation/platformPlanBadge";
 import { CodexAcpPoolQuota } from "../components/codex/CodexAcpPoolQuota";
@@ -18,7 +19,7 @@ import { useCodexCardReorder } from "../hooks/useCodexCardReorder";
 import { codexWakeupResultLabel, useCodexAccountWakeupResults } from "../hooks/useCodexAccountWakeupResults";
 import { mergeCodexCardOrder } from "../utils/codexCardOrder";
 import { writeCodexCustomSortActive, writeCodexCustomSortOrder } from "../utils/codexAccountOverview";
-import { RefreshCw, Upload, Trash2, X, Power, Database, Copy, Check, Play, RotateCw, CircleAlert, Info, Calendar, Tag, Eye, EyeOff, FileText, ExternalLink, Pencil, FolderPlus, ChevronRight, Wrench, Terminal, Link2, Waypoints } from "lucide-react";
+import { Trash2, X, Power, Database, Copy, Check, Play, CircleAlert, Info, Calendar, Tag, FileText, Pencil, ChevronRight, Wrench, Link2 } from 'lucide-react';
 import { AccountLastUsed } from '../components/AccountLastUsed';
 import { isCodexApiKeyAccount, isCodexAgentIdentityAccount, isCodexChatCompletionsApiKeyAccount, isCodexNewApiAccount } from "../types/codex";
 import { isVerboseCodexQuotaErrorMessage, summarizeCodexQuotaErrorMessage } from "../utils/codexQuotaError";
@@ -573,7 +574,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   title={t("common.reauthorize", "重新授权")}
                   aria-label={t("common.reauthorize", "重新授权")}
                 >
-                  <RefreshCw size={13} />
+                  <ActionRefreshIcon size={13} />
                 </button>
               )}
               {!isApiKeyAccount && (
@@ -596,7 +597,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 title={switchOrLaunchBlockedReason || t("codex.switch", "切换")}
               >
                 {switching === account.id ? (
-                  <RefreshCw size={14} className="loading-spinner" />
+                  <ActionRefreshIcon size={14} className="loading-spinner" />
                 ) : (
                   <Play size={14} />
                 )}
@@ -817,6 +818,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   {accountIssueBadge}
                 </span>
               )}
+              {isNewApiAccount && <ProviderRelayIcon size={16} />}
               <span className={`tier-badge ${displayPlanClass}`}
                 title={officialApi ? t("codex.officialApi.hint") : undefined}>
                 {displayPlanLabel}
@@ -852,7 +854,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     )}
                   >
                     {addingLocalAccessAccountId === account.id ? (
-                      <RefreshCw size={11} className="loading-spinner" />
+                      <ActionRefreshIcon size={11} className="loading-spinner" />
                     ) : (
                       <Link2 size={11} />
                     )}
@@ -877,6 +879,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               </div>
             )}
             <CodexAccountProxyCard account={account} placement="summary" />
+            <div className="bigtools-quota-well">
             {renderResetCreditControls(account, 'expiry')}
             {!isApiKeyAccount && (
               <div className="account-sub-line">
@@ -1038,6 +1041,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 )}
               </div>
             )}
+            </div>
             <div className="codex-card-bottom">
               <CodexAccountProxyCard account={account} placement="detailed" />
               <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} createdAt={account.created_at} formatDate={formatDate} />
@@ -1059,9 +1063,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     }
                   >
                     {cliLaunchingAccountId === account.id ? (
-                      <RefreshCw size={14} className="loading-spinner" />
+                      <ActionRefreshIcon size={14} className="loading-spinner" />
                     ) : (
-                      <Terminal size={14} />
+                      <ActionTerminalIcon size={14} />
                     )}
                   </button>
                   {isNewApiAccount && (
@@ -1111,7 +1115,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     }
                   >
                     {switching === account.id ? (
-                      <RefreshCw size={14} className="loading-spinner" />
+                      <ActionRefreshIcon size={14} className="loading-spinner" />
                     ) : (
                       <Play size={14} />
                     )}
@@ -1126,7 +1130,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                         disabled={quotaRefreshPending}
                         title={t("common.shared.refreshQuota", "刷新配额")}
                       >
-                        <RotateCw
+                        <ActionRefreshIcon
                           size={14}
                           className={quotaRefreshPending ? "loading-spinner" : ""}
                         />
@@ -1142,7 +1146,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     }
                     title={t("common.shared.export.title", "导出")}
                   >
-                    <Upload size={14} />
+                    <ActionExportIcon size={14} />
                   </button>
                   <button
                     className="card-action-btn danger"
@@ -1231,6 +1235,18 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
       );
       const localAccessStatusText = t(CODEX_LOCAL_ACCESS_STATUS_KEYS[localAccessStatusTone]);
       const isLocalAccessCurrent = localAccessLaunchCurrent;
+      const accessScope = (
+        <>
+          <span className="card-date">
+            {t("codex.localAccess.footerHint", {
+              scope: localAccessScopeLabel,
+              defaultValue: "监听范围：{{scope}}",
+            })}
+          </span>
+          <CodexSpeedControl scope="api" disabled={localAccessBusy || localAccessStarting}
+            onError={(text) => setMessage(text ? { text, tone: "error" } : null)} />
+        </>
+      );
       const localAccessMemberCountLabel = t("codex.localAccess.accountCount", {
         count: localAccessState?.memberCount ?? 0,
         defaultValue: "{{count}} 个账号",
@@ -1242,6 +1258,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
             isLocalAccessCurrent ? "current" : ""
           } ${showLocalAccessDetails ? "is-expanded" : "is-collapsed"}`}
         >
+          <div className="bigtools-access-identity">
           <div className="folder-inline-header codex-local-access-header">
             {isGridLocalAccessCard ? (
               <>
@@ -1295,9 +1312,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 aria-label={t("codex.instanceGateways.title", "实例网关")}
               >
                 {instanceGatewaysLoading ? (
-                  <RefreshCw size={12} className="loading-spinner" />
+                  <ActionRefreshIcon size={12} className="loading-spinner" />
                 ) : (
-                  <Waypoints size={13} />
+                  <ActionGatewayIcon size={13} />
                 )}
                 <span>
                   {instanceGatewaySummary.total > 0
@@ -1367,7 +1384,15 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               </button>
             </div>
           </div>
-          <div className="account-sub-line"><CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} /></div>
+          <div className="account-sub-line">
+            <CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} />
+            {isGridLocalAccessCard && (
+              <button type="button" className="bigtools-member-pill" onClick={openLocalAccessMemberPicker} disabled={localAccessBusy}>
+                {localAccessMemberCountLabel} · {t("codex.localAccess.modal.manageMembers")}
+              </button>
+            )}
+          </div>
+          </div>
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="summary" />
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="detailed" />
           {showLocalAccessDetails && (
@@ -1432,9 +1457,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       disabled={!localAccessCollection}
                     >
                       {localAccessKeyVisible ? (
-                        <EyeOff size={14} />
+                        <ActionPrivacyOffIcon size={14} />
                       ) : (
-                        <Eye size={14} />
+                        <ActionPrivacyOnIcon size={14} />
                       )}
                     </button>
                     <button
@@ -1487,7 +1512,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                         title={t("common.reauthorize", "重新授权")}
                         disabled={localAccessBusy}
                       >
-                        <RefreshCw size={11} />
+                        <ActionRefreshIcon size={11} />
                         {t("common.reauthorize", "重新授权")}
                       </button>
                     )}
@@ -1502,6 +1527,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     {t("codex.api.oauthBinding.actionShort", "绑定")}
                   </button>
                 </div>
+                {isGridLocalAccessCard && <div className="bigtools-access-scope">{accessScope}</div>}
                 {quotaRuntimeLine && <div className="codex-local-access-quota-runtime">{quotaRuntimeLine}</div>}
                 {quotaReserveWarningLine && (
                   <div
@@ -1668,7 +1694,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     disabled={localAccessBusy || !localAccessCollection}
                   >
                     {localAccessPortKilling ? (
-                      <RefreshCw size={14} className="loading-spinner" />
+                      <ActionRefreshIcon size={14} className="loading-spinner" />
                     ) : (
                       <Wrench size={14} />
                     )}
@@ -1677,14 +1703,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               )}
   
               <div className="codex-card-bottom codex-local-access-card-bottom">
-                <span className="card-date">
-                  {t("codex.localAccess.footerHint", {
-                    scope: localAccessScopeLabel,
-                    defaultValue: "监听范围：{{scope}}",
-                  })}
-                </span>
-                <CodexSpeedControl scope="api" disabled={localAccessBusy || localAccessStarting}
-                  onError={(text) => setMessage(text ? { text, tone: "error" } : null)} />
+                {!isGridLocalAccessCard && accessScope}
                 <div
                   className={`card-footer codex-local-access-footer ${
                     importApiServiceGuideCount !== null &&
@@ -1701,7 +1720,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       title={t("common.shared.addAccount", "添加账号")}
                       disabled={localAccessBusy}
                     >
-                      <FolderPlus size={14} />
+                      <ActionGroupIcon size={14} />
                     </button>
                     <button
                       className="card-action-btn"
@@ -1714,9 +1733,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       }
                     >
                       {cliLaunchingAccountId === CODEX_API_SERVICE_BIND_ID ? (
-                        <RefreshCw size={14} className="loading-spinner" />
+                        <ActionRefreshIcon size={14} className="loading-spinner" />
                       ) : (
-                        <Terminal size={14} />
+                        <ActionTerminalIcon size={14} />
                       )}
                     </button>
                     <button
@@ -1733,7 +1752,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       title={t("codex.apiService.openPage", "进入 API 服务")}
                       disabled={localAccessBusy}
                     >
-                      <ExternalLink size={14} />
+                      <NavApiServiceIcon size={16} />
                     </button>
                     <button
                       className="card-action-btn"
@@ -1741,7 +1760,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       title={t("common.shared.refreshQuota", "刷新配额")}
                       disabled={localAccessBusy || !localAccessCollection}
                     >
-                      <RotateCw
+                      <ActionRefreshIcon
                         size={14}
                         className={localAccessRefreshing ? "loading-spinner" : ""}
                       />
@@ -1807,7 +1826,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                         disabled={localAccessBusy || !localAccessCollection}
                       >
                         {localAccessStarting ? (
-                          <RefreshCw size={14} className="loading-spinner" />
+                          <ActionRefreshIcon size={14} className="loading-spinner" />
                         ) : (
                           <Play size={14} />
                         )}
@@ -2063,7 +2082,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                         )}
                       >
                         {addingLocalAccessAccountId === account.id ? (
-                          <RefreshCw size={11} className="loading-spinner" />
+                          <ActionRefreshIcon size={11} className="loading-spinner" />
                         ) : (
                           <Link2 size={11} />
                         )}
@@ -2153,6 +2172,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               </div>
             </td>
             <td>
+              {isNewApiAccount && <ProviderRelayIcon size={16} />}
               <span className={`tier-badge ${displayPlanClass}`}
                 title={officialApi ? t("codex.officialApi.hint") : undefined}>
                 {displayPlanLabel}
@@ -2279,9 +2299,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   }
                 >
                   {cliLaunchingAccountId === account.id ? (
-                    <RefreshCw size={14} className="loading-spinner" />
+                    <ActionRefreshIcon size={14} className="loading-spinner" />
                   ) : (
-                    <Terminal size={14} />
+                    <ActionTerminalIcon size={14} />
                   )}
                 </button>
                 <button
@@ -2291,7 +2311,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                   title={switchOrLaunchBlockedReason || t("codex.switch", "切换")}
                 >
                   {switching === account.id ? (
-                    <RefreshCw size={14} className="loading-spinner" />
+                    <ActionRefreshIcon size={14} className="loading-spinner" />
                   ) : (
                     <Play size={14} />
                   )}
@@ -2306,7 +2326,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                       disabled={quotaRefreshPending}
                       title={t("common.shared.refreshQuota", "刷新配额")}
                     >
-                      <RotateCw
+                      <ActionRefreshIcon
                         size={14}
                         className={quotaRefreshPending ? "loading-spinner" : ""}
                       />
@@ -2362,7 +2382,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     }
                     title={t("common.shared.export.title", "导出")}
                   >
-                    <Upload size={14} />
+                    <ActionExportIcon size={14} />
                   </button>
                   <button
                     className="action-btn danger"
@@ -2691,7 +2711,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                           : t("codex.localAccess.showKey", "显示密钥")
                       }
                     >
-                      {visible ? <EyeOff size={14} /> : <Eye size={14} />}
+                      {visible ? <ActionPrivacyOffIcon size={14} /> : <ActionPrivacyOnIcon size={14} />}
                     </button>
                     <button
                       type="button"
@@ -2762,7 +2782,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 onClick={() => void refreshApiKeyUsageByAccountId(account.id)}
                 disabled={state?.loading}
               >
-                <RotateCw
+                <ActionRefreshIcon
                   size={14}
                   className={state?.loading ? "loading-spinner" : ""}
                 />
@@ -2781,9 +2801,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 disabled={cliLaunchingAccountId === account.id}
               >
                 {cliLaunchingAccountId === account.id ? (
-                  <RefreshCw size={14} className="loading-spinner" />
+                  <ActionRefreshIcon size={14} className="loading-spinner" />
                 ) : (
-                  <Terminal size={14} />
+                  <ActionTerminalIcon size={14} />
                 )}
                 {t("common.cliQuickLaunch", "CLI 快速启动")}
               </button>
@@ -2902,7 +2922,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                           : t("codex.localAccess.showKey", "显示密钥")
                       }
                     >
-                      {visible ? <EyeOff size={14} /> : <Eye size={14} />}
+                      {visible ? <ActionPrivacyOffIcon size={14} /> : <ActionPrivacyOnIcon size={14} />}
                     </button>
                     <button
                       type="button"
@@ -3076,7 +3096,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 onClick={() => void handleRefresh(account.id)}
                 disabled={refreshing === account.id}
               >
-                <RotateCw
+                <ActionRefreshIcon
                   size={14}
                   className={refreshing === account.id ? "loading-spinner" : ""}
                 />
@@ -3088,9 +3108,9 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                 disabled={cliLaunchingAccountId === account.id}
               >
                 {cliLaunchingAccountId === account.id ? (
-                  <RefreshCw size={14} className="loading-spinner" />
+                  <ActionRefreshIcon size={14} className="loading-spinner" />
                 ) : (
-                  <Terminal size={14} />
+                  <ActionTerminalIcon size={14} />
                 )}
                 {t("common.cliQuickLaunch", "CLI 快速启动")}
               </button>

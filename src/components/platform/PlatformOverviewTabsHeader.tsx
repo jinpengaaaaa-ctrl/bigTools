@@ -1,6 +1,7 @@
+import { TabMoreIcon } from '../icons/BigToolsIcons';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock3, FolderOpen, Globe2, Layers, MoreHorizontal, PanelTop, Server } from 'lucide-react';
+import { Clock3, FolderOpen, Globe2, Layers, PanelTop, Server } from 'lucide-react';
 import { CopilotIcon } from '../icons/CopilotIcon';
 import { CodexIcon } from '../icons/CodexIcon';
 import { ClaudeIcon } from '../icons/ClaudeIcon';
@@ -341,7 +342,7 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
             disabled={moreTabSpecs.length === 0}
             onClick={() => setMoreOpen((previous) => !previous)}
           >
-            <MoreHorizontal size={18} />
+            <TabMoreIcon size={18} />
             <span>{moreLabel}</span>
           </button>
           {moreOpen ? (

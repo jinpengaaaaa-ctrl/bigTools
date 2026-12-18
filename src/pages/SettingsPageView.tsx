@@ -10,7 +10,7 @@ export function SettingsPageView(props: SettingsPageViewProps) {
       <button className="btn btn-secondary" onClick={handleCheckUpdate}>检查更新</button></header>
     {!generalLoaded && <button className="btn btn-secondary" onClick={() => void loadGeneralConfig()}>重新加载设置</button>}
     <fieldset className="settings-general-fieldset" disabled={!generalLoaded}>
-      <div className="settings-group bigtools-preferences">
+      <div className="bigtools-preferences">
         <label>界面语言<select value={language} onChange={e => setLanguage(e.currentTarget.value)}>
           {languageOptions.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select></label>

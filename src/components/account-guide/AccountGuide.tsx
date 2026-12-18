@@ -1,7 +1,8 @@
+import { ActionHelpIcon } from '../icons/BigToolsIcons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { CircleHelp, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   actionKey, autoEnabled, initialStep, methodKey, pageForAccount, readProgress,
   replayGuide, setAutoEnabled, subscribeGuide, takeGuideRequest, writeProgress,
@@ -28,7 +29,7 @@ export function EmptyGuide({ platform }: Pick<GuideProps, 'platform'>) {
   const { t } = useTranslation();
   return (
     <button type="button" className="btn btn-secondary account-guide-replay" onClick={() => replayGuide(platform)}>
-      <CircleHelp size={15} />{t('accountGuide.title')}
+      <ActionHelpIcon size={15} />{t('accountGuide.title')}
     </button>
   );
 }
@@ -237,7 +238,7 @@ function GuideSession({
     <>
       <button ref={button} type="button" className="btn btn-secondary icon-only account-guide-help"
         aria-label={label} title={label} onClick={() => replayGuide(platform)}>
-        <CircleHelp size={15} />
+        <ActionHelpIcon size={15} />
       </button>
       {showing && createPortal(
         <>

@@ -1,3 +1,4 @@
+import { ApiKeysIcon, ApiLogsIcon, ApiModelsIcon, ApiOverviewIcon, ApiPoolIcon } from '../components/icons/BigToolsIcons';
 import { parseModelAliasText, serializeModelAliases } from "../utils/codexServiceModelAliases";
 import { useCodexLocalAccessPortRecovery } from "../components/codex/CodexLocalAccessPortRecovery";
 import { CODEX_REQUEST_LOGS_NAVIGATION, takeCodexRequestLogsNavigation } from "../utils/codexRequestLogsNavigation";
@@ -15,17 +16,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  Activity,
-  Image,
-  KeyRound,
-  Users,
-} from "lucide-react";
 import { listen } from "@tauri-apps/api/event";
 import { subscribeCodexLocalAccessStateUpdates } from "../utils/codexLocalAccessStateUpdates";
 import { confirm as confirmDialog } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
-import { CodexIcon } from "../components/icons/CodexIcon";
 import {
   findGroupByPlatform,
   resolveGroupChildName,
@@ -3507,27 +3501,27 @@ export function useCodexApiServicePageController() {
     {
       key: "overview",
       label: t("codex.apiService.tabs.overview", "服务总览"),
-      icon: <CodexIcon className="tab-icon" />,
+      icon: <ApiOverviewIcon className="tab-icon" />,
     },
     {
       key: "keys",
       label: t("codex.apiService.tabs.keys", "客户端 Key"),
-      icon: <KeyRound className="tab-icon" />,
+      icon: <ApiKeysIcon className="tab-icon" />,
     },
     {
       key: "accounts",
       label: t("codex.apiService.tabs.accounts", "账号池"),
-      icon: <Users className="tab-icon" />,
+      icon: <ApiPoolIcon className="tab-icon" />,
     },
     {
       key: "models",
       label: t("codex.apiService.tabs.models", "模型与能力"),
-      icon: <Image className="tab-icon" />,
+      icon: <ApiModelsIcon className="tab-icon" />,
     },
     {
       key: "logs",
       label: t("codex.apiService.tabs.logs", "统计与日志"),
-      icon: <Activity className="tab-icon" />,
+      icon: <ApiLogsIcon className="tab-icon" />,
     },
   ];
   const statsLogTabs: Array<{ key: StatsLogTab; label: string }> = [

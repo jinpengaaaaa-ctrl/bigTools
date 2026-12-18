@@ -1,3 +1,4 @@
+import { ActionRefreshIcon, ProviderRelayIcon } from '../icons/BigToolsIcons';
 import { AccountOverviewToolbar } from '../AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../ResponsiveDisclosure';
 import { canShowCodexProviderBalance } from "../../utils/codexDeepSeekAccess";
@@ -7,7 +8,7 @@ import { OpenAIOfficialUsagePanel } from './OpenAIOfficialUsagePanel';
 import { currentOpenAIUsageState, isOpenAIOfficialUsageUrl } from '../../utils/openaiOfficialUsage';
 import { currentCustomProviderUsageState } from '../../utils/codexCustomProviderUsage';
 import { ModalErrorMessage } from "../ModalErrorMessage";
-import { Bird, ArrowDownWideNarrow, ArrowDown, ArrowUp, CircleAlert, ChevronDown, Copy, Clock, Database, ExternalLink, FileCode, GripVertical, Link2, LayoutGrid, Pencil, Plus, Rows3, Trash2, X, Search, Settings, Activity, RefreshCw, RotateCw, Play } from "lucide-react";
+import { Bird, ArrowDownWideNarrow, ArrowDown, ArrowUp, CircleAlert, ChevronDown, Copy, Clock, Database, ExternalLink, FileCode, GripVertical, Link2, LayoutGrid, Pencil, Plus, Rows3, Trash2, X, Search, Settings, Activity, RotateCw, Play } from 'lucide-react';
 import { MultiSelectFilterDropdown } from "../MultiSelectFilterDropdown";
 import { SingleSelectFilterDropdown } from "../SingleSelectFilterDropdown";
 import { SingleSelectDropdown } from "../SingleSelectDropdown";
@@ -299,7 +300,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
             }
             title={t("common.shared.refreshQuota", "刷新配额")}
           >
-            <RefreshCw
+            <ActionRefreshIcon
               size={14}
               className={providerUsageRefreshingAll ? "loading-spinner" : undefined}
             />
@@ -326,7 +327,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                 disabled={deletingProviders}
                 title={`${t("common.delete", "删除")} (${selectedProviderIds.size})`}
               >
-                {deletingProviders ? <RefreshCw size={14} className="loading-spinner" /> : <Trash2 size={14} />}
+                {deletingProviders ? <ActionRefreshIcon size={14} className="loading-spinner" /> : <Trash2 size={14} />}
               </button>
             )}
           </ResponsiveDisclosure>
@@ -492,6 +493,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                       onChange={() => toggleProviderSelected(provider.id)}
                     />
                   </div>
+                  <ProviderRelayIcon />
                   <span className="account-email" title={provider.name}>
                     {provider.name}
                   </span>
@@ -728,7 +730,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                         }
                         title={t("common.shared.refreshQuota", "刷新配额")}
                       >
-                        <RefreshCw
+                        <ActionRefreshIcon
                           size={14}
                           className={usageState?.loading ? "loading-spinner" : undefined}
                         />
@@ -755,7 +757,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                             disabled={openingInstanceId !== null}
                             title={t("instances.initGuide.title")}
                             onClick={() => void handleOpenUninitializedInstance(targetInstance)}>
-                            {openingInstanceId === targetInstance.id ? <RefreshCw size={14} className="loading-spinner" /> : <Play size={14} />}
+                            {openingInstanceId === targetInstance.id ? <ActionRefreshIcon size={14} className="loading-spinner" /> : <Play size={14} />}
                             {t("common.open")}
                           </button>
                         ) : <button
@@ -773,7 +775,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                           }
                         >
                           {enabling ? (
-                            <RefreshCw size={14} className="loading-spinner" />
+                            <ActionRefreshIcon size={14} className="loading-spinner" />
                           ) : (
                             <Play size={14} />
                           )}
@@ -819,7 +821,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                           title={t("common.delete", "删除")}
                         >
                           {deletingProviderIds.has(provider.id)
-                            ? <RefreshCw size={14} className="loading-spinner" />
+                            ? <ActionRefreshIcon size={14} className="loading-spinner" />
                             : <Trash2 size={14} />}
                         </button>
                       </ResponsiveDisclosure>
@@ -1145,7 +1147,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                             }
                           >
                             {batchTestDeleting ? (
-                              <RefreshCw size={14} className="loading-spinner" />
+                              <ActionRefreshIcon size={14} className="loading-spinner" />
                             ) : (
                               <Trash2 size={14} />
                             )}
@@ -1235,7 +1237,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                                 </div>
                                 <span className={`codex-wakeup-execution-badge is-${record.status}`}>
                                   {record.status === "running" && (
-                                    <RefreshCw size={14} className="loading-spinner" />
+                                    <ActionRefreshIcon size={14} className="loading-spinner" />
                                   )}
                                   {statusLabel}
                                 </span>
@@ -1337,7 +1339,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
                   disabled={batchTestCancelling}
                 >
                   {batchTestCancelling && (
-                    <RefreshCw size={14} className="loading-spinner" />
+                    <ActionRefreshIcon size={14} className="loading-spinner" />
                   )}
                   {batchTestCancelling
                     ? t("common.cancelling", "正在取消...")
@@ -2195,7 +2197,7 @@ export function CodexModelProviderManagerView(props: CodexModelProviderManagerVi
             label: t("common.shared.refreshQuota", "刷新配额"),
             variant: "secondary" as const,
             icon: (
-              <RefreshCw
+              <ActionRefreshIcon
                 size={14}
                 className={usageState?.loading ? "loading-spinner" : ""}
               />

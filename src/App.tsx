@@ -1,3 +1,4 @@
+import { ActionPromoIcon, NavApiServiceIcon, NavSettingsIcon, NavUpdateIcon } from './components/icons/BigToolsIcons';
 import { CLI_PATH_LABELS, isCliPathApp, readCliLaunchPath, saveCliLaunchPath, type CliPathApp } from './utils/cliLaunchPath';
 import { AcpRuntimeHelp, checkAcpRuntime } from './components/codex/AcpRuntimeHelp';
 import { APP_PATH_LABELS, INSTANCE_START_COMMANDS, LAUNCH_ONLY_COMMANDS, readMissingLaunchPathApp, type LaunchPathApp } from './utils/appLaunchPath';
@@ -91,9 +92,9 @@ import {
   resolvePlatformIdFromPage,
 } from './utils/accountSyncEvents';
 
-import { ArrowUpCircle, Server, Settings2 } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { CodexIcon } from './components/icons/CodexIcon';
+import kitten from './assets/redesign/shop-kitten.png';
 import './styles/bigTools.css';
 const shopUrl = 'https://wzyp.cn/shop/bigTools';
 const promoText = 'GPT Plus成品号 | GPT各套餐代充 可续费 | 其他AI产品 需要的可以点击了解下';
@@ -108,11 +109,16 @@ function ShopBanner() {
   };
   return (
     <aside className="global-promo-center bigtools-promo" aria-label="推广">
-      <button type="button" className="global-promo-slot" onClick={openShop}>
+      <button type="button" className="global-promo-slot" onClick={openShop} aria-describedby="shop-tip">
+        <ActionPromoIcon size={19} />
         <span className="global-ad-slot-badge">推广</span>
         <span className="global-promo-text">{promoText}</span>
         <span className="global-ad-slot-action">选购</span>
       </button>
+      <span className="shop-tip" role="tooltip" id="shop-tip">
+        <img src={kitten} alt="" width="40" height="39" />
+        <span>访问链接时请关闭魔法哦</span>
+      </span>
     </aside>
   );
 }
@@ -2824,13 +2830,13 @@ function MainApp() {
         <div className="bigtools-brand"><img src="/bigTools.png" alt=""/> <strong>big Tools</strong></div>
         <nav aria-label="Codex">
           <button aria-current={page === 'codex' || page === 'proxy-management' ? 'page' : undefined} onClick={() => setPage('codex')} title="Codex"><CodexIcon size={21}/><span>Codex</span></button>
-          <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><Server size={20}/><span>Codex API 服务</span></button>
+          <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><NavApiServiceIcon size={20}/><span>Codex API 服务</span></button>
         </nav>
         <div className="bigtools-actions">
           <button title="检查更新" onClick={() => updateAction.state === 'hidden' ? void runModalUpdateCheck('manual') : handleQuickUpdateActionClick()}>
-            <ArrowUpCircle size={18}/><span>{updateAction.state === 'hidden' ? t('common.shared.externalImport.checkUpdate','检查更新') : `更新 ${updateAction.version ?? ''}`}</span>
+            <NavUpdateIcon size={18}/><span>{updateAction.state === 'hidden' ? t('common.shared.externalImport.checkUpdate','检查更新') : `更新 ${updateAction.version ?? ''}`}</span>
           </button>
-          <button title="设置" aria-current={page === 'settings' ? 'page' : undefined} onClick={() => setPage('settings')}><Settings2 size={18}/><span>{t('nav.settings','设置')}</span></button>
+          <button title="设置" aria-current={page === 'settings' ? 'page' : undefined} onClick={() => setPage('settings')}><NavSettingsIcon size={18}/><span>{t('nav.settings','设置')}</span></button>
         </div>
       </aside>
       <div className="main-wrapper">

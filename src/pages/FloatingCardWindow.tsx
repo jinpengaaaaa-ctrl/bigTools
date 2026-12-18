@@ -1,3 +1,4 @@
+import { FloatingPinIcon } from '../components/icons/BigToolsIcons';
 import { useGeminiAccountStore } from '../stores/useGeminiAccountStore';
 import { presentGeminiAccount } from '../presentation/geminiAccountPresentation';
 import { refreshGeminiDesktopAccount } from '../services/geminiDesktopService';
@@ -7,7 +8,7 @@ import { getMissingAntigravityPathTarget } from '../utils/antigravityRuntimeTarg
 import { useCodexRelayBalanceDisabled } from '../hooks/useCodexRelayBalanceDisabled';
 import { isCodexNewApiAccount } from '../types/codex';
 import { type CSSProperties, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Pin, PinOff, RefreshCw, Star, Undo2, X, Minimize2, Maximize2, Blend } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, PinOff, RefreshCw, Star, Undo2, X, Minimize2, Maximize2, Blend } from 'lucide-react';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { invoke } from '@tauri-apps/api/core';
@@ -1757,7 +1758,7 @@ export function FloatingCardWindow() {
               title={alwaysOnTop ? t('floatingCard.actions.unpin', '取消置顶') : t('floatingCard.actions.pin', '置顶')}
               aria-label={alwaysOnTop ? t('floatingCard.actions.unpin', '取消置顶') : t('floatingCard.actions.pin', '置顶')}
             >
-              {alwaysOnTop ? <PinOff size={15} /> : <Pin size={15} />}
+              {alwaysOnTop ? <PinOff size={15} /> : <FloatingPinIcon size={15} />}
             </button>
             <button
               className="floating-card-icon-button"

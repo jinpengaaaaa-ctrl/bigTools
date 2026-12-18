@@ -1,8 +1,9 @@
+import { NavProxyIcon } from '../icons/BigToolsIcons';
 import { ProxyPlatformAccounts } from './ProxyManagementSections';
 import { PROXY_ACCOUNT_PLATFORMS, type ProxyAccountPlatform } from '../../utils/proxyManagementNavigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowLeft, ArrowUp, Globe2, Settings2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Settings2 } from 'lucide-react';
 import { useCodexProxyWorkspace } from './CodexProxyWorkspaceContext';
 import { PROXY_DIAGNOSTIC_IDS, PROXY_SECTION_COMPONENTS, PROXY_SECTION_ICONS, PROXY_SECTION_IDS, PROXY_SECTION_LABEL_KEYS } from './codexProxySections';
 import { formatTrafficBytes } from '../../utils/codexProxyTraffic';
@@ -31,7 +32,7 @@ export function CodexProxyWorkspace({ onBack, platform, accountId }: { onBack?: 
   return <main className="codex-tool-page codex-proxy-workspace" aria-labelledby="codex-proxy-workspace-title">
     <header className="codex-proxy-manager-header">
       <div className="codex-proxy-manager-heading">
-        <span className="codex-proxy-manager-icon" aria-hidden="true"><Globe2 size={22} /></span>
+        <span className="codex-proxy-manager-icon" aria-hidden="true"><NavProxyIcon size={22} /></span>
         <div><h1 id="codex-proxy-workspace-title">{t('codex.proxy.management')}</h1>
           <p>{t('proxyManagement.subtitle')}</p></div>
       </div>

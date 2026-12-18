@@ -1,3 +1,4 @@
+import { RedesignEmptyArt } from '../common/RedesignEmptyArt';
 import { ResponsiveDisclosure } from '../ResponsiveDisclosure';
 import { useDurableUiSetting } from '../../hooks/useDurableUiSetting';
 import { type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -1893,7 +1894,7 @@ export function CodexSessionManager({ initialView = 'list' }: { initialView?: Se
 
       {!loading && groupedSessions.length === 0 ? (
         <div className="empty-state codex-session-manager__empty">
-          <Folder size={42} className="empty-icon" />
+          <RedesignEmptyArt kind="sessions" />
           <h3>
             {hasAppliedSearch
               ? t('codex.sessionManager.empty.searchTitle', '未找到匹配会话')

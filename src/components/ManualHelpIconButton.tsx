@@ -1,4 +1,4 @@
-import { BookOpen, HelpCircle } from 'lucide-react';
+import { ActionHelpIcon } from './icons/BigToolsIcons';
 import { useTranslation } from 'react-i18next';
 
 interface ManualHelpIconButtonProps {
@@ -16,10 +16,8 @@ export function ManualHelpIconButton({
   className,
   onClick,
   iconSize = 16,
-  book = false,
 }: ManualHelpIconButtonProps) {
   const { t } = useTranslation();
-  const Icon = book ? BookOpen : HelpCircle;
   const manualTitle = t('manual.navTitle', '功能使用手册');
 
   return (
@@ -30,7 +28,7 @@ export function ManualHelpIconButton({
       title={manualTitle}
       aria-label={manualTitle}
     >
-      <Icon size={iconSize} />
+      <ActionHelpIcon size={iconSize} />
     </button>
   );
 }

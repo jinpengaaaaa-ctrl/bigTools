@@ -1,39 +1,8 @@
-/* ============================================
-   Accounts Page - Aurora Refresh
-   ============================================ */
-
-/* .main-content.accounts-page {
-  position: relative;
-  isolation: isolate;
-  --accounts-surface: rgba(255, 255, 255, 0.82);
-  --accounts-surface-strong: rgba(255, 255, 255, 0.96);
-  --accounts-surface-soft: rgba(255, 255, 255, 0.7);
-  --accounts-border: rgba(15, 23, 42, 0.1);
-  --accounts-border-strong: rgba(15, 23, 42, 0.18);
-  --accounts-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-  --accounts-glow: 0 0 0 1px rgba(14, 165, 165, 0.28), 0 16px 32px rgba(29, 78, 216, 0.18);
-  --accounts-primary: #1d4ed8;
-  --accounts-accent: #0ea5a5;
+/* Overview cards share the background art on the application root. */
+.bigtools-shell .codex-accounts-page .pagination-container {
+  padding: 10px 14px; margin: 0; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 15px; box-shadow: var(--shadow-sm);
 }
-
-.main-content.accounts-page::before {
-  content: '';
-  position: absolute;
-  inset: -40px 0 auto 0;
-  height: 260px;
-  background:
-    radial-gradient(420px 200px at 12% -10%, rgba(29, 78, 216, 0.22), transparent 70%),
-    radial-gradient(360px 180px at 86% 0%, rgba(14, 165, 165, 0.22), transparent 70%),
-    linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
-  opacity: 0.9;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.main-content.accounts-page > * {
-  position: relative;
-  z-index: 1;
-} */
 
 .accounts-page .page-heading {
   gap: 20px;

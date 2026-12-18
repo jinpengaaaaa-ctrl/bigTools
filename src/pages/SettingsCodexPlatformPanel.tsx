@@ -100,8 +100,9 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
   );
   return <PlatformSettingsSection platformId={'codex'} order={platformSettingsOrder.codex}>
                 <div className="group-title">{t('settings.general.codexSettingsTitle', 'Codex 设置')}</div>
-                <div className="settings-group">
-                  <GeneralPlatformProxySettings platform="codex" />
+                <div className="settings-group bigtools-group">
+                  <h3>连接与刷新</h3>
+              <GeneralPlatformProxySettings platform="codex" />
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">
@@ -276,6 +277,9 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
 
+            </div>
+            <div className="settings-group bigtools-group">
+              <h3>应用与会话</h3>
               <CodexAppEnhancementSettings variant="settings" />
 
               <CodexSshSyncSettingsControl variant="settings" />
@@ -461,6 +465,9 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
                   </div>
                 </div>
               </div>
+            </div>
+            <div className="settings-group bigtools-group">
+              <h3>切换联动</h3>
               {codexAutoSwitchEnabled && (
                 <div className="settings-row">
                   <div className="row-label">
@@ -623,6 +630,9 @@ export function SettingsCodexPlatformPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
 
+            </div>
+            <div className="settings-group bigtools-group">
+              <h3>配额与预警</h3>
               <div className="settings-row">
                 <div className="row-label">
                   <div className="row-title">{t('quickSettings.quotaAlert.enable', '超额预警')}</div>

@@ -1,3 +1,5 @@
+import { RedesignEmptyArt } from '../components/common/RedesignEmptyArt';
+import { ActionAddIcon, ActionExportIcon, ActionGroupIcon, ActionPrivacyOffIcon, ActionPrivacyOnIcon, ActionRefreshIcon, TabQuotaHistoryIcon } from '../components/icons/BigToolsIcons';
 import { AccountGuide, EmptyGuide } from '../components/account-guide/AccountGuide';
 import { CodexAcpPoolQuota } from "../components/codex/CodexAcpPoolQuota";
 import { AccountOverviewToolbar } from '../components/AccountOverviewToolbar';
@@ -11,7 +13,7 @@ import { useEscCloseTopmost } from "../hooks/useEscClose";
 import { useCodexTagGroupLayout } from "../hooks/useCodexTagGroupLayout";
 import { useModalFocusTrap } from "../hooks/useModalFocusTrap";
 import "./CodexAccountDialogs.css";
-import { Plus, RefreshCw, Upload, Trash2, X, Globe, Power, Copy, Check, Play, RotateCw, CircleAlert, Info, Rows3, LayoutGrid, List, Search, ArrowDownWideNarrow, ArrowUp, ArrowDown, GripVertical, Tag, Eye, EyeOff, BookOpen, FileText, ExternalLink, FolderOpen, FolderPlus, LogOut, Terminal, ChevronDown, BarChart3 } from "lucide-react";
+import { Plus, Trash2, X, Power, Copy, Check, Play, RotateCw, CircleAlert, Info, Rows3, LayoutGrid, List, Search, ArrowDownWideNarrow, ArrowUp, ArrowDown, GripVertical, Tag, BookOpen, FileText, ExternalLink, LogOut, Terminal, ChevronDown } from 'lucide-react';
 import * as codexLocalAccessService from "../services/codexLocalAccessService";
 import { TagEditModal } from "../components/TagEditModal";
 import { ExportJsonModal } from "../components/ExportJsonModal";
@@ -419,6 +421,7 @@ export function CodexAccountsOverviewPanel(
             </div>
           )}
 
+          <div className="bigtools-controls">
           <AccountOverviewToolbar>
             <div className="toolbar-left">
               <div className="search-box">
@@ -617,7 +620,7 @@ export function CodexAccountsOverviewPanel(
                 disabled={refreshingAll || planOverview.loading || overviewAccounts.length === 0}
                 title={t("common.shared.refreshAll", "刷新全部")}
               >
-                <RefreshCw
+                <ActionRefreshIcon
                   size={14}
                   className={refreshingAll ? "loading-spinner" : ""}
                 />
@@ -630,7 +633,7 @@ export function CodexAccountsOverviewPanel(
                   title={t("codex.sessionUsage.title")}
                   aria-label={t("codex.sessionUsage.title")}
                 >
-                  <BarChart3 size={14} aria-hidden="true" />
+                  <TabQuotaHistoryIcon size={14} aria-hidden="true" />
                 </button>
                 <button
                   className="btn btn-secondary icon-only"
@@ -641,7 +644,7 @@ export function CodexAccountsOverviewPanel(
                       : t("privacy.hideSensitive", "隐藏邮箱")
                   }
                 >
-                  {privacyModeEnabled ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {privacyModeEnabled ? <ActionPrivacyOffIcon size={14} /> : <ActionPrivacyOnIcon size={14} />}
                 </button>
                 <button
                   className="btn btn-secondary export-btn icon-only"
@@ -653,7 +656,7 @@ export function CodexAccountsOverviewPanel(
                       : t("common.shared.export.title", "导出")
                   }
                 >
-                  <Upload size={14} />
+                  <ActionExportIcon size={14} />
                 </button>
                 {!activeGroupId && (
                   <button
@@ -665,7 +668,7 @@ export function CodexAccountsOverviewPanel(
                         : t("accounts.groups.manageTitle", "分组管理")
                     }
                   >
-                    <FolderOpen size={14} />
+                    <ActionGroupIcon size={14} />
                   </button>
                 )}
                 <QuickSettingsPopover type="codex" />
@@ -794,7 +797,7 @@ export function CodexAccountsOverviewPanel(
                           : `${t("codex.groups.addToGroup", "添加至分组")} (${selected.size})`
                       }
                     >
-                      <FolderPlus size={14} />
+                      <ActionGroupIcon size={14} />
                     </button>
                     {activeGroup && (
                       <button
@@ -819,14 +822,16 @@ export function CodexAccountsOverviewPanel(
             </div>
           )}
 
+          </div>
+
           {loading && overviewAccounts.length === 0 ? (
             <div className="loading-container">
-              <RefreshCw size={24} className="loading-spinner" />
+              <ActionRefreshIcon size={24} className="loading-spinner" />
               <p>{t("common.loading", "加载中...")}</p>
             </div>
           ) : overviewAccounts.length === 0 && !hasGroupEntryCards ? (
             <div className="empty-state">
-              <Globe size={48} />
+              <RedesignEmptyArt kind="accounts" />
               <h3>{t("common.shared.empty.title", "暂无账号")}</h3>
               <p>
                 {t(
@@ -846,7 +851,7 @@ export function CodexAccountsOverviewPanel(
                   className="btn btn-primary"
                   onClick={() => openCodexAddModal("tempLogin")}
                 >
-                  <Plus size={16} />
+                  <ActionAddIcon size={18} />
                   {t("common.shared.addAccount", "添加账号")}
                 </button>
                 <EmptyGuide platform="codex" />
@@ -1154,6 +1159,10 @@ export function CodexAccountsOverviewPanel(
                 </>
               )}
             </>
+          )}
+
+          {!loading && overviewAccounts.length === 0 && hasGroupEntryCards && (
+            <RedesignEmptyArt kind="accounts" />
           )}
 
           <PaginationControls
@@ -1966,7 +1975,7 @@ export function CodexAccountsOverviewPanel(
                       </div>
                       <div className="codex-reset-credit-loading-card">
                         <span className="codex-reset-credit-loading-icon" aria-hidden="true">
-                          <RefreshCw size={14} className="loading-spinner" />
+                          <ActionRefreshIcon size={14} className="loading-spinner" />
                         </span>
                         <div className="codex-reset-credit-loading-copy">
                           <strong>{t("common.loading", "加载中...")}</strong>
@@ -2075,7 +2084,7 @@ export function CodexAccountsOverviewPanel(
                   >
                     {isResetCreditConfirmSubmitting ? (
                       <>
-                        <RefreshCw size={14} className="loading-spinner" />
+                        <ActionRefreshIcon size={14} className="loading-spinner" />
                         {t("common.processing", "处理中...")}
                       </>
                     ) : (
@@ -2481,9 +2490,9 @@ export function CodexAccountsOverviewPanel(
                           }
                         >
                           {accountNotePasswordVisible ? (
-                            <EyeOff size={14} />
+                            <ActionPrivacyOffIcon size={14} />
                           ) : (
-                            <Eye size={14} />
+                            <ActionPrivacyOnIcon size={14} />
                           )}
                         </button>
                         <button
@@ -2576,9 +2585,9 @@ export function CodexAccountsOverviewPanel(
                           }
                         >
                           {accountNoteSecretVisible ? (
-                            <EyeOff size={14} />
+                            <ActionPrivacyOffIcon size={14} />
                           ) : (
-                            <Eye size={14} />
+                            <ActionPrivacyOnIcon size={14} />
                           )}
                         </button>
                         <button
@@ -2736,7 +2745,7 @@ export function CodexAccountsOverviewPanel(
                             "刷新邮件",
                           )}
                         >
-                          <RefreshCw
+                          <ActionRefreshIcon
                             size={14}
                             className={
                               accountNoteMailPreviewLoading

@@ -1,3 +1,4 @@
+import { RedesignEmptyArt } from '../common/RedesignEmptyArt';
 import { Check, Link2, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CodexProxyEnginePanel } from './CodexProxyEngineCard';
@@ -18,7 +19,7 @@ export function CodexProxySetupGuide({ empty, hasUsableProxies, onAdd, addDisabl
   const ready = engine.readiness === 'ready';
   const missing = !empty && hasUsableProxies !== null && ['missing', 'failed'].includes(engine.readiness);
   return <div className={`codex-proxy-setup${empty ? ' is-first-use' : ''}`}>
-    {empty && <header className="codex-proxy-setup-heading"><h2>{t('codex.proxy.setup.title')}</h2>{!ready && <p>{t('codex.proxy.setup.intro')}</p>}</header>}
+    {empty && <header className="codex-proxy-setup-heading"><RedesignEmptyArt kind="proxy" /><h2>{t('codex.proxy.setup.title')}</h2>{!ready && <p>{t('codex.proxy.setup.intro')}</p>}</header>}
     {missing && <p className="codex-proxy-setup-notice" role="status">{t('codex.proxy.setup.missing')}</p>}
     <div className="codex-proxy-setup-step">
       {empty && <span className={`codex-proxy-setup-number${ready ? ' is-done' : ''}`} aria-hidden="true">{ready ? <Check size={16} /> : '1'}</span>}

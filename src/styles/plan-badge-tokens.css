@@ -1,8 +1,8 @@
 /* Shared plan/tier badge tokens across all platforms */
 :root {
-  --plan-free-bg: rgba(148, 163, 184, 0.2);
-  --plan-free-color: var(--text-secondary);
-  --plan-free-border: rgba(148, 163, 184, 0.35);
+  --plan-free-bg: #f1ede6;
+  --plan-free-color: #675e53;
+  --plan-free-border: #e6ded2;
 
   --plan-individual-bg: rgba(16, 185, 129, 0.14);
   --plan-individual-color: #047857;
@@ -12,27 +12,25 @@
   --plan-business-color: #1d4ed8;
   --plan-business-border: rgba(59, 130, 246, 0.28);
 
-  --plan-plus-bg: rgba(16, 185, 129, 0.15);
-  --plan-plus-color: #059669;
-  --plan-plus-border: rgba(16, 185, 129, 0.35);
+  --plan-plus-bg: #dcf8ed;
+  --plan-plus-color: #087855;
+  --plan-plus-border: #bcefdc;
 
-  --plan-team-bg: rgba(139, 92, 246, 0.15);
-  --plan-team-color: var(--text-purple);
-  --plan-team-border: rgba(139, 92, 246, 0.35);
+  --plan-team-bg: #eee9ff;
+  --plan-team-color: #6846c0;
+  --plan-team-border: #ded6ff;
 
   --plan-enterprise-bg: rgba(245, 158, 11, 0.18);
   --plan-enterprise-color: #b45309;
   --plan-enterprise-border: rgba(245, 158, 11, 0.35);
 
-  /* Align with Antigravity account management style */
-  --plan-pro-bg: linear-gradient(135deg, #1d4ed8, #0ea5a5);
-  --plan-pro-color: #ffffff;
-  --plan-pro-border: rgba(255, 255, 255, 0.25);
+  --plan-pro-bg: #e1eeff;
+  --plan-pro-color: #215cc3;
+  --plan-pro-border: #c5dfff;
 
-  /* Align with Antigravity account management style */
-  --plan-ultra-bg: linear-gradient(135deg, #f97316, #f59e0b);
-  --plan-ultra-color: #3f1d00;
-  --plan-ultra-border: rgba(249, 115, 22, 0.4);
+  --plan-ultra-bg: #ffefd0;
+  --plan-ultra-color: #99520b;
+  --plan-ultra-border: #ffe0a8;
 
   --plan-trial-bg: rgba(168, 85, 247, 0.15);
   --plan-trial-color: #7c3aed;
@@ -41,4 +39,22 @@
   --plan-unknown-bg: rgba(239, 68, 68, 0.16);
   --plan-unknown-color: #b91c1c;
   --plan-unknown-border: rgba(239, 68, 68, 0.35);
+}
+
+[data-theme="dark"] {
+  --plan-free-bg: #393945;
+  --plan-free-color: #ded6c8;
+  --plan-free-border: #514f53;
+  --plan-team-bg: #393153;
+  --plan-team-color: #d2c3ff;
+  --plan-team-border: #504475;
+  --plan-pro-bg: #233e67;
+  --plan-pro-color: #a6ceff;
+  --plan-pro-border: #315389;
+  --plan-plus-bg: #183f3d;
+  --plan-plus-color: #86f2c8;
+  --plan-plus-border: #285e55;
+  --plan-ultra-bg: #4a3627;
+  --plan-ultra-color: #ffd58d;
+  --plan-ultra-border: #705538;
 }

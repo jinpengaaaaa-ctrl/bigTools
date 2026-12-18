@@ -3139,3 +3139,21 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.bigtools-shell .codex-api-service-page {
+  --codex-api-surface: var(--bg-card); --codex-api-surface-strong: var(--bg-surface);
+  --codex-api-surface-soft: var(--quota-well); --codex-api-border: var(--border);
+  --codex-api-border-soft: var(--border-light); --codex-api-shadow: var(--shadow-sm);
+  --service-art: url('../assets/redesign/images/hero-api-banner-light.png');
+}
+[data-theme="dark"] .bigtools-shell .codex-api-service-page { --service-art: url('../assets/redesign/images/hero-api-banner-dark.png'); }
+.bigtools-shell .codex-api-service-page .codex-api-service-hero {
+  background: linear-gradient(90deg, var(--bg-surface) 8%, transparent 95%), var(--service-art) center right / cover no-repeat var(--bg-surface);
+  border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-sm);
+}
+.bigtools-shell .codex-api-service-hero-actions .btn-secondary { background: var(--bg-surface); }
+.bigtools-shell .codex-api-service-hero-speed { background: var(--bg-card); padding: 8px 10px; border: 0; border-radius: 11px; }
+.bigtools-shell .codex-api-service-page :is(.codex-api-service-panel, .codex-api-service-summary-card) {
+  border-radius: 15px; background: var(--bg-card); box-shadow: var(--shadow-sm); border-color: var(--border);
+}
+.bigtools-shell .codex-api-service-page .codex-api-service-empty:has(.bigtools-empty-art) { display: block; grid-column: 1 / -1; text-align: center; }

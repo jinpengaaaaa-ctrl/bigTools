@@ -201,3 +201,33 @@ test('supports every staged release target', () => {
   assert.match(platforms['windows-x86_64'].url, /_x64_en-US\.msi$/);
   assert.match(platforms['windows-x86_64-nsis'].url, /_x64-setup\.exe$/);
 });
+
+
+test('Windows releases only advertise signed Windows installers and their legacy aliases', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bigtools-windows-'));
+  const notes = path.join(root, 'notes.md');
+  const output = path.join(root, 'latest.json');
+  fs.writeFileSync(notes, 'Windows test');
+  for (const suffix of ['x64-setup.exe', 'arm64-setup.exe', 'x64_en-US.msi']) {
+    const file = path.join(root, `big.Tools_1.0.2_${suffix}`);
+    fs.writeFileSync(file, 'installer');
+    fs.writeFileSync(file + '.sig', suffix + '-signature');
+  }
+  const run = scope => execFileSync(process.execPath, [
+    path.join(__dirname, 'build_merged_latest_json.cjs'), '--platforms', scope,
+    '--version', '1.0.2', '--repo', 'jinpengaaaaa-ctrl/bigTools',
+    '--assets-dir', root, '--notes-file', notes, '--output', output,
+    '--published-at', '2026-12-18T21:00:00Z',
+  ], { stdio: 'pipe' });
+  run('windows');
+  const { platforms } = JSON.parse(fs.readFileSync(output, 'utf8'));
+  assert.equal(Object.keys(platforms).length, 5);
+  assert.ok(Object.keys(platforms).every(key => key.startsWith('windows-')));
+  assert.equal(platforms['windows-x86_64-nsis'].signature, 'x64-setup.exe-signature');
+  assert.match(platforms['windows-x86_64-nsis'].url, /v1\.0\.2\/big\.Tools_1\.0\.2_x64-setup\.exe$/);
+  assert.deepEqual(platforms['windows-x86_64'], platforms['windows-x86_64-msi']);
+  assert.deepEqual(platforms['windows-aarch64'], platforms['windows-aarch64-nsis']);
+  assert.throws(() => run('all'), /Missing required updater asset/);
+  fs.writeFileSync(path.join(root, 'big.Tools_1.0.2_x64-setup.exe.sig'), '');
+  assert.throws(() => run('windows'), /Missing signature/);
+});

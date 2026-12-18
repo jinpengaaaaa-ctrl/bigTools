@@ -1468,7 +1468,7 @@
 }
 
 .tier-pro {
-  background: linear-gradient(135deg, #1d4ed8, #0ea5a5);
+  background: var(--gradient-primary);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -3114,3 +3114,13 @@
 .inject-result-notice-close:hover {
   opacity: 1;
 }
+
+.bigtools-icon { display: inline-block; flex: none; vertical-align: middle; pointer-events: none; }
+.bigtools-empty-art {
+  display: block; width: 148px; height: 148px; margin: 0 auto 12px; flex: none;
+  border-radius: 20px; object-fit: cover; box-shadow: var(--shadow-sm);
+}
+.bigtools-shell .btn.btn-primary:not(:disabled) { background: var(--gradient-primary); border-color: transparent; box-shadow: var(--shadow-sm); }
+.bigtools-shell .btn.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.bigtools-shell .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.bigtools-shell :is(.btn, .filter-tab, .card-action-btn) { font-family: var(--font-sans); }

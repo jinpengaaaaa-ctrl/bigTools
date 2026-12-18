@@ -1,3 +1,4 @@
+import { RedesignEmptyArt } from '../components/common/RedesignEmptyArt';
 import { containsWithScrollbar } from '../utils/scrollbarContainment';
 import { resolveCodexAccountReferenceDisplayName } from "../utils/codexAccountDisplayName";
 import { useEffect, useState } from "react";
@@ -577,6 +578,7 @@ export function CodexApiRequestLogs(props: Props) {
                     !requestLogError &&
                     requestLogEvents.length === 0 && (
                       <div className="codex-api-service-empty">
+                        <RedesignEmptyArt kind="sessions" />
                         {t("codex.localAccess.requestLogEmpty", "暂无请求日志")}
                       </div>
                     )}

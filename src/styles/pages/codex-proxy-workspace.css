@@ -36,3 +36,9 @@
   .codex-proxy-manager-tabs { gap: 20px; }
   .codex-proxy-manager-content.is-diagnostic { padding: 12px; }
 }
+
+.bigtools-shell .codex-tool-page.codex-proxy-workspace { padding: 10px 0 32px; }
+.bigtools-shell .codex-proxy-manager-tabs { border: 1px solid var(--border); background: var(--bg-card); padding: 7px; border-radius: 15px; box-shadow: var(--shadow-sm); gap: 6px; flex-wrap: wrap; }
+.bigtools-shell .codex-proxy-workspace .btn.codex-proxy-manager-tab { border: 0; padding: 6px 12px; min-height: 32px; border-radius: 11px; }
+.bigtools-shell .codex-proxy-workspace .btn.codex-proxy-manager-tab.is-active { background: var(--primary-light); color: var(--text-info); }
+.bigtools-shell .codex-proxy-setup-heading { text-align: center; }

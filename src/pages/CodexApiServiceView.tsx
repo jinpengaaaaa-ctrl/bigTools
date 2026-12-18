@@ -1,3 +1,5 @@
+import { RedesignEmptyArt } from '../components/common/RedesignEmptyArt';
+import { ActionRefreshIcon, StatusShieldIcon } from '../components/icons/BigToolsIcons';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
 import { CodexKeyMonthlyTokenAlert } from '../components/codex/CodexKeyMonthlyTokenAlert';
 import { CodexClaudeCodeSettings } from "../components/codex/CodexClaudeCodeSettings";
@@ -30,7 +32,7 @@ import { isCodexAgentIdentityAccount, isCodexApiKeyAccount, isCodexChatgptPlanAc
 import { formatCodexGatewayModeError } from "../utils/codexGatewayError";
 import { CodexSessionIdentityMappingControl } from "../components/codex/CodexSessionIdentityMappingControl";
 import { CodexSpeedControl } from "../components/codex/CodexSpeedControl";
-import { Activity, BadgeDollarSign, ChevronDown, Check, CircleAlert, Copy, FolderPlus, Gauge, Image, Pin, PinOff, Play, Plus, Power, RefreshCw, Route, ShieldCheck, SlidersHorizontal, Trash2, Undo2, Wrench, X } from "lucide-react";
+import { Activity, BadgeDollarSign, ChevronDown, Check, CircleAlert, Copy, FolderPlus, Gauge, Image, Pin, PinOff, Play, Plus, Power, Route, SlidersHorizontal, Trash2, Undo2, Wrench, X } from 'lucide-react';
 import { CodexIcon } from "../components/icons/CodexIcon";
 import { AccountPageHeader } from '../components/platform/AccountPageHeader';
 import { PlatformGroupSwitcher } from "../components/platform/PlatformGroupSwitcher";
@@ -417,7 +419,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                 onClick={() => void reloadState()}
                 disabled={busy || activating || testDialogRunning || sidecarRestarting}
               >
-                <RefreshCw size={14} />
+                <ActionRefreshIcon size={14} />
                 {t("codex.localAccess.refreshStats", "刷新统计")}
               </button>
               <button
@@ -427,7 +429,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                 disabled={!collection || busy || activating || sidecarRestarting}
                 title={t("codex.localAccess.restartAction")}
               >
-                <RefreshCw
+                <ActionRefreshIcon
                   size={14}
                   className={sidecarRestarting ? "loading-spinner" : ""}
                 />
@@ -445,7 +447,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                   testDialogRunning
                 }
               >
-                <ShieldCheck
+                <StatusShieldIcon
                   size={14}
                   className={testDialogRunning ? "loading-spinner" : ""}
                 />
@@ -466,7 +468,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
               title={t("codex.apiService.useInCodexHint")}
             >
               {activating ? (
-                <RefreshCw size={14} className="loading-spinner" />
+                <ActionRefreshIcon size={14} className="loading-spinner" />
               ) : (
                 <Play size={14} />
               )}
@@ -513,7 +515,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
             )}
             {state?.recovering && (
               <div className="codex-api-service-message info" role="status">
-                <RefreshCw size={15} className="loading-spinner" />
+                <ActionRefreshIcon size={15} className="loading-spinner" />
                 <span>{t("codex.apiService.recovery.progress", {
                   attempt: state.recoveryAttempt ?? 0,
                   total: state.recoveryTotal ?? 5,
@@ -544,7 +546,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                 <button type="button" className="btn btn-secondary btn-sm"
                   onClick={() => void handleRestartSidecar()}
                   disabled={busy || sidecarRestarting || state.preparing}>
-                  <RefreshCw size={13} />
+                  <ActionRefreshIcon size={13} />
                   {t("common.retry")}
                 </button>
                 {!keyRecoveryRequired && <button
@@ -575,7 +577,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
             )}
             {pricingRepriceActive && (
               <div className="codex-api-service-message codex-api-service-reprice-message">
-                <RefreshCw size={15} className={manualRepriceRunning ? "loading-spinner" : ""} />
+                <ActionRefreshIcon size={15} className={manualRepriceRunning ? "loading-spinner" : ""} />
                 <div className="codex-api-service-reprice-status">
                   <span>{manualRepriceRunning ? t("codex.apiService.models.pricingReprice") : pricingRepriceStatusText}</span>
                   {!manualRepriceRunning && (
@@ -1088,7 +1090,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                           aria-label={managedRotationNotice ?? t("codex.localAccess.rotateKey")}
                           aria-describedby={managedRotationNotice ? rotationNoticeId : undefined}
                         >
-                          <RefreshCw size={14} />
+                          <ActionRefreshIcon size={14} />
                         </button>
                         <button
                           type="button"
@@ -1713,6 +1715,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
               <div className="codex-api-service-account-grid">
                 {memberAccounts.length === 0 ? (
                   <div className="codex-api-service-empty">
+                    <RedesignEmptyArt kind="pool" />
                     {t("codex.localAccess.emptyMembers", "当前集合暂无账号")}
                   </div>
                 ) : (
@@ -2237,7 +2240,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                   disabled={busy || statsDetailsRefreshing}
                   title={t("codex.localAccess.refreshStats", "刷新统计")}
                 >
-                  <RefreshCw
+                  <ActionRefreshIcon
                     size={14}
                     className={statsDetailsRefreshing ? "loading-spinner" : ""}
                   />
@@ -2260,6 +2263,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
               <div className="codex-api-service-account-grid codex-api-service-stats-account-grid">
                 {memberAccounts.length === 0 ? (
                   <div className="codex-api-service-empty">
+                    <RedesignEmptyArt kind="pool" />
                     {t("codex.localAccess.emptyMembers", "当前集合暂无账号")}
                   </div>
                 ) : (
@@ -2912,7 +2916,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                 onClick={() => void handleRepriceRequestLogs()}
                 disabled={busy || pricingRepriceActive}
               >
-                <RefreshCw size={15} className={pricingRepriceActive ? "loading-spinner" : ""} />
+                <ActionRefreshIcon size={15} className={pricingRepriceActive ? "loading-spinner" : ""} />
                 {t("codex.apiService.models.pricingReprice", "重算历史估值")}
               </button>
               <button

@@ -1,8 +1,9 @@
+import { ActionImportIcon } from '../components/icons/BigToolsIcons';
 import { OpenAIUsageKeyField } from "../components/codex/OpenAIUsageSettingsDialog";
 import { isOpenAIOfficialUsageUrl, OPENAI_OFFICIAL_USAGE_BASE_URL } from "../utils/openaiOfficialUsage";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw, Download, X, Globe, KeyRound, Database, Copy, Check, RotateCw, CircleAlert, Info, Star, Eye, EyeOff, FileUp, FileText, ExternalLink, FolderPlus, Monitor, Terminal, ShieldCheck, Search } from "lucide-react";
+import { RefreshCw, X, Globe, KeyRound, Database, Copy, Check, RotateCw, CircleAlert, Info, Star, Eye, EyeOff, FileText, ExternalLink, FolderPlus, Monitor, Terminal, ShieldCheck, Search } from 'lucide-react';
 import { AuthorizationBrowserButton } from "../components/authorization/AuthorizationBrowserButton";
 import { ModalErrorMessage } from "../components/ModalErrorMessage";
 import { AuthorizationLinkField } from "../components/AuthorizationLinkField";
@@ -1545,7 +1546,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                           {importing ? (
                             <RefreshCw size={16} className="loading-spinner" />
                           ) : (
-                            <Download size={16} />
+                            <ActionImportIcon size={16} />
                           )}
                           {tokenImportProgress
                             ? `${tokenImportProgress.current}/${tokenImportProgress.total}`
@@ -1612,7 +1613,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                           {importing ? (
                             <RefreshCw size={16} className="loading-spinner" />
                           ) : (
-                            <FileUp size={16} />
+                            <ActionImportIcon size={16} />
                           )}
                           {t("modals.import.fromFiles")}
                         </button>
