@@ -110,7 +110,7 @@ test('named and direct key scopes keep unknown ACP members distinct from missing
   assert.equal(summarize(sources).available, 1);
 });
 
-test('overview fetches independent sources and a failed read stays unconfirmed', async () => {
+test('Codex overview never reads removed platforms, including legacy account pools', async () => {
   const ready = deferred<void>();
   let reads = 0;
   const source = (error: string | null) => {
@@ -137,13 +137,13 @@ test('overview fetches independent sources and a failed read stays unconfirmed',
     ],
     accountPools: [{ accountIds: [memberIds[0]] }],
   };
-  const loading = h.render(() => h.exports.useCodexApiServiceAccounts([], scoped, false));
-  assert.equal(reads, 2);
+  const loading = h.render(() => h.exports.useCodexApiServiceAccounts([], scoped));
+  assert.equal(reads, 0);
   assert.deepEqual([...loading.unconfirmedAccountIds], memberIds.slice(0, 2));
   ready.resolve();
   await settlePromises();
-  assert.deepEqual([...h.flush().unconfirmedAccountIds], [memberIds[1]]);
-  assert.equal(reads, 2);
+  assert.deepEqual([...h.flush().unconfirmedAccountIds], memberIds.slice(0, 2));
+  assert.equal(reads, 0);
   h.unmount();
 });
 
