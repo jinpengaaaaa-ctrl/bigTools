@@ -1,0 +1,440 @@
+import { hydrateDurableUiSettings } from '../utils/durableUiSettings';
+import { createCodexAutomaticQuotaRefreshPredicate } from '../utils/codexAutoRefreshPlanScope';
+import { listenSafely as listen, subscribeTauriEvent } from "../utils/tauriEventListener";
+import { useCallback, useEffect, useRef, type MutableRefObject } from 'react';
+import { invoke } from '@tauri-apps/api/core';
+import { type UnlistenFn } from "@tauri-apps/api/event";
+import { isPlatformDisabled } from '../stores/usePlatformLayoutStore';
+import { useCodexAccountStore } from '../stores/useCodexAccountStore';
+import {
+  CURRENT_ACCOUNT_REFRESH_PREFERENCES_CHANGED_EVENT,
+  loadCurrentAccountRefreshMinutesMap,
+  getAccountRefreshMinutes,
+  type CurrentAccountRefreshPlatform,
+} from '../utils/currentAccountRefresh';
+import {
+  createAutoRefreshScheduler,
+  type AutoRefreshSchedulerHandle,
+  type AutoRefreshSchedulerTask,
+} from '../utils/autoRefreshScheduler';
+import {
+  ACCOUNTS_CHANGED_EVENT,
+  CURRENT_ACCOUNT_CHANGED_EVENT,
+  type AccountSyncEventPayload,
+} from '../utils/accountSyncEvents';
+import { refreshCodexApiKeyUsageForAccounts } from '../services/codexApiKeyUsageRefreshService';
+import * as codexService from '../services/codexService';
+import {
+  getCodexAccountGroups,
+  getCodexCustomQuotaRefreshAccountIdsByMinutes,
+  getCodexInheritPlatformQuotaRefreshAccountIds,
+  resolveCodexGroupQuotaAutoRefreshMinutes,
+} from '../services/codexAccountGroupService';
+
+interface GeneralConfig {
+  codex_auto_refresh_minutes: number;
+  codex_auto_refresh_plan_types?: string[];
+}
+interface PlatformRefreshDescriptor {
+  key: CurrentAccountRefreshPlatform;
+  label: string;
+  intervalMinutes: number;
+  currentMinutes: number;
+  fullRefreshingRef: MutableRefObject<boolean>;
+  currentRefreshingRef: MutableRefObject<boolean>;
+  runFullRefresh: () => Promise<void>;
+  runCurrentRefresh: () => Promise<void>;
+}
+
+const STARTUP_AUTO_REFRESH_SETUP_DELAY_MS = 2500;
+const AUTO_REFRESH_TICK_MS = 5_000;
+const AUTO_REFRESH_MAX_CONCURRENT = 1;
+function minutesToMs(minutes: number): number {
+  return minutes * 60 * 1000;
+}
+
+function buildEnabledPlatformsSummary(
+  descriptors: PlatformRefreshDescriptor[],
+): string {
+  const fullSummary = descriptors
+    .filter((descriptor) => descriptor.intervalMinutes > 0)
+    .map((descriptor) => `${descriptor.key}=${descriptor.intervalMinutes}`);
+  const currentSummary = descriptors
+    .filter((descriptor) => descriptor.intervalMinutes > 0)
+    .map((descriptor) => `${descriptor.key}:${descriptor.currentMinutes}`);
+
+  const parts = [...fullSummary];
+  if (currentSummary.length > 0) {
+    parts.push(`current=${currentSummary.join('|')}`);
+  }
+  return parts.join(', ');
+}
+
+function resolveCurrentMinutes(
+  platform: CurrentAccountRefreshPlatform,
+  email: string | null,
+  defaultMap: Record<CurrentAccountRefreshPlatform, number>,
+): number {
+  return email
+    ? getAccountRefreshMinutes(platform, email, defaultMap[platform])
+    : defaultMap[platform];
+}
+
+export function useAutoRefresh() {
+
+  const fetchCodexAccounts = useCodexAccountStore((state) => state.fetchAccounts);
+  const fetchCurrentCodexAccount = useCodexAccountStore((state) => state.fetchCurrentAccount);
+  const codexRefreshingRef = useRef(false);
+  const codexCurrentRefreshingRef = useRef(false);
+  const schedulerRef = useRef<AutoRefreshSchedulerHandle | null>(null);
+  const setupRunningRef = useRef(false);
+  const setupPendingRef = useRef(false);
+  const destroyedRef = useRef(false);
+
+  const stopScheduler = useCallback(() => {
+    schedulerRef.current?.stop();
+    schedulerRef.current = null;
+  }, []);
+
+  const executeWithGuard = useCallback(
+    async (
+      refreshingRef: MutableRefObject<boolean>,
+      task: () => Promise<void>,
+      startMessage: string | null,
+      errorMessage: string,
+    ) => {
+      if (refreshingRef.current) {
+        return;
+      }
+
+      refreshingRef.current = true;
+      try {
+        if (startMessage) {
+          console.log(startMessage);
+        }
+        await task();
+      } catch (error) {
+        console.error(errorMessage, error);
+      } finally {
+        refreshingRef.current = false;
+      }
+    },
+    [],
+  );
+
+  const setupAutoRefresh = useCallback(async () => {
+    const setupStartedAt = performance.now();
+    console.log('[StartupPerf][AutoRefresh] setupAutoRefresh start');
+
+    if (destroyedRef.current) {
+      console.log('[StartupPerf][AutoRefresh] setupAutoRefresh aborted: destroyed flag set');
+      return;
+    }
+
+    if (setupRunningRef.current) {
+      setupPendingRef.current = true;
+      console.log('[StartupPerf][AutoRefresh] setupAutoRefresh skipped: previous run still active');
+      return;
+    }
+
+    setupRunningRef.current = true;
+
+    try {
+      do {
+        setupPendingRef.current = false;
+
+        try {
+          const configInvokeStartedAt = performance.now();
+          const config = await invoke<GeneralConfig>('get_general_config');
+          console.log(
+            `[StartupPerf][AutoRefresh] get_general_config completed in ${(performance.now() - configInvokeStartedAt).toFixed(2)}ms`,
+          );
+
+          if (destroyedRef.current) {
+            console.log('[StartupPerf][AutoRefresh] setupAutoRefresh aborted after config load: destroyed flag set');
+            return;
+          }
+
+          await hydrateDurableUiSettings().catch(error => {
+            console.warn('[AutoRefresh] 读取刷新偏好失败:', error);
+          });
+          if (destroyedRef.current) {
+            console.log('[StartupPerf][AutoRefresh] setupAutoRefresh aborted before scheduler setup: destroyed flag set');
+            return;
+          }
+
+          const currentRefreshMinutesMap = loadCurrentAccountRefreshMinutesMap();
+          const eligibleCodexQuotaAccount = createCodexAutomaticQuotaRefreshPredicate(config.codex_auto_refresh_plan_types);
+          // Codex 分组额度策略：继承平台 / 自定义间隔 / 不刷新（最高优先级）
+          const codexGroups = await getCodexAccountGroups().catch(() => []);
+          const codexCurrentAccount = useCodexAccountStore.getState().currentAccount;
+          let codexCurrentMinutes = resolveCurrentMinutes(
+            'codex',
+            codexCurrentAccount?.email ?? null,
+            currentRefreshMinutesMap,
+          );
+          if (codexCurrentAccount?.id) {
+            const group = codexGroups.find((item) =>
+              item.accountIds.includes(codexCurrentAccount.id),
+            );
+            const policy = resolveCodexGroupQuotaAutoRefreshMinutes(group);
+            if (policy === -1) {
+              codexCurrentMinutes = -1;
+            } else if (typeof policy === 'number' && policy > 0) {
+              codexCurrentMinutes = policy;
+            }
+          }
+          const codexCustomRefreshByMinutes =
+            await getCodexCustomQuotaRefreshAccountIdsByMinutes().catch(
+              () => new Map<number, string[]>(),
+            );
+
+          const descriptors: PlatformRefreshDescriptor[] = [
+            {
+              key: 'codex',
+              label: 'Codex',
+              intervalMinutes: config.codex_auto_refresh_minutes,
+              currentMinutes: codexCurrentMinutes,
+              fullRefreshingRef: codexRefreshingRef,
+              currentRefreshingRef: codexCurrentRefreshingRef,
+              runFullRefresh: async () => {
+                try {
+                  // 平台间隔只刷「继承平台 + 未分组」；自定义间隔分组由独立任务负责
+                  const accounts = useCodexAccountStore.getState().accounts;
+                  const refreshableIds = accounts
+                    .filter(eligibleCodexQuotaAccount)
+                    .map((account) => account.id);
+                  const inheritIds =
+                    await getCodexInheritPlatformQuotaRefreshAccountIds(refreshableIds);
+                  if (inheritIds.length > 0) {
+                    await codexService.refreshCodexQuotasBatch(inheritIds, {
+                      respectGroupQuotaRefresh: true,
+                      background: true,
+                    });
+                  }
+                } finally {
+                  await refreshCodexApiKeyUsageForAccounts(
+                    useCodexAccountStore.getState().accounts,
+                  ).catch((error) => {
+                    console.error('[AutoRefresh] Codex API Key usage refresh failed:', error);
+                  });
+                  await fetchCodexAccounts();
+                  await fetchCurrentCodexAccount();
+                }
+              },
+              runCurrentRefresh: async () => {
+                if (!useCodexAccountStore.getState().currentAccount?.id) {
+                  await fetchCurrentCodexAccount();
+                }
+                if (!useCodexAccountStore.getState().currentAccount?.id) {
+                  return;
+                }
+                try {
+                  await invoke('refresh_current_codex_quota', { background: true });
+                  await fetchCodexAccounts();
+                  await fetchCurrentCodexAccount();
+                } finally {
+                  const currentAccount = useCodexAccountStore.getState().currentAccount;
+                  if (currentAccount) {
+                    await refreshCodexApiKeyUsageForAccounts([currentAccount]).catch((error) => {
+                      console.error('[AutoRefresh] Codex API Key usage refresh failed:', error);
+                    });
+                  }
+                }
+              },
+            },
+          ];
+
+          const tasks: AutoRefreshSchedulerTask[] = [];
+          for (const descriptor of descriptors) {
+            if (descriptor.intervalMinutes > 0) {
+              console.log(`[AutoRefresh] ${descriptor.label} 已启用: 每 ${descriptor.intervalMinutes} 分钟`);
+              tasks.push({
+                key: `full:${descriptor.key}`,
+                label: `${descriptor.label} 全量刷新`,
+                intervalMs: minutesToMs(descriptor.intervalMinutes),
+                // 平台被禁用时跳过一切活动（隐藏只影响显示）
+                shouldSkip: () => isPlatformDisabled(descriptor.key),
+                run: () =>
+                  executeWithGuard(
+                    descriptor.fullRefreshingRef,
+                    descriptor.runFullRefresh,
+                    `[AutoRefresh] 触发 ${descriptor.label} 刷新...`,
+                    `[AutoRefresh] ${descriptor.label} 刷新失败:`,
+                  ),
+              });
+            } else {
+              console.log(`[AutoRefresh] ${descriptor.label} 已禁用`);
+            }
+
+            if (descriptor.intervalMinutes > 0 && descriptor.currentMinutes > 0) {
+              console.log(`[AutoRefresh] ${descriptor.label} 当前账号刷新: 每 ${descriptor.currentMinutes} 分钟`);
+              tasks.push({
+                key: `current:${descriptor.key}`,
+                label: `${descriptor.label} 当前账号刷新`,
+                intervalMs: minutesToMs(descriptor.currentMinutes),
+                shouldSkip: () =>
+                  descriptor.fullRefreshingRef.current || isPlatformDisabled(descriptor.key),
+                run: () =>
+                  executeWithGuard(
+                    descriptor.currentRefreshingRef,
+                    descriptor.runCurrentRefresh,
+                    null,
+                    `[AutoRefresh] ${descriptor.label} 当前账号刷新失败:`,
+                  ),
+              });
+            } else {
+              console.log(`[AutoRefresh] ${descriptor.label} 当前账号刷新已禁用${descriptor.currentMinutes === -1 ? '（账号级覆盖禁用）' : '（配额自动刷新未开启）'}`);
+            }
+          }
+
+          // Codex 分组自定义间隔：独立调度（最高优先级，不依赖平台间隔是否开启）
+          for (const [minutes, accountIds] of codexCustomRefreshByMinutes.entries()) {
+            if (minutes <= 0 || accountIds.length === 0) {
+              continue;
+            }
+            const uniqueIds = [...new Set(accountIds.filter(Boolean))];
+            if (uniqueIds.length === 0) {
+              continue;
+            }
+            console.log(
+              `[AutoRefresh] Codex 分组自定义刷新: 每 ${minutes} 分钟, accounts=${uniqueIds.length}`,
+            );
+            tasks.push({
+              key: `full:codex-group:${minutes}`,
+              label: `Codex 分组自定义刷新 (${minutes}m)`,
+              intervalMs: minutesToMs(minutes),
+              // 平台被禁用时跳过一切活动（隐藏只影响显示）
+              shouldSkip: () => isPlatformDisabled('codex'),
+              run: () =>
+                executeWithGuard(
+                  codexRefreshingRef,
+                  async () => {
+                    try {
+                      // 自定义间隔遵守同一套餐筛选；手动刷新与当前账号任务不受影响
+                      const accountById = new Map(useCodexAccountStore.getState().accounts.map((account) => [account.id, account]));
+                      const eligibleIds = uniqueIds.filter((id) => {
+                        const account = accountById.get(id);
+                        return account && eligibleCodexQuotaAccount(account);
+                      });
+                      if (eligibleIds.length === 0) return;
+                      await codexService.refreshCodexQuotasBatch(eligibleIds, {
+                        respectGroupQuotaRefresh: false,
+                        background: true,
+                      });
+                    } finally {
+                      await fetchCodexAccounts();
+                      await fetchCurrentCodexAccount();
+                    }
+                  },
+                  `[AutoRefresh] 触发 Codex 分组自定义刷新 (${minutes}m)...`,
+                  `[AutoRefresh] Codex 分组自定义刷新失败 (${minutes}m):`,
+                ),
+            });
+          }
+
+          if (destroyedRef.current) return;
+          const scheduler = schedulerRef.current;
+          if (scheduler) {
+            scheduler.replaceTasks(tasks);
+            scheduler.start();
+          } else if (tasks.length > 0) {
+            schedulerRef.current = createAutoRefreshScheduler(tasks, {
+              tickMs: AUTO_REFRESH_TICK_MS,
+              maxConcurrent: AUTO_REFRESH_MAX_CONCURRENT,
+            });
+            schedulerRef.current.start();
+          }
+
+          const enabledPlatforms = buildEnabledPlatformsSummary(descriptors);
+          console.log(
+            `[StartupPerf][AutoRefresh] setupAutoRefresh completed in ${(performance.now() - setupStartedAt).toFixed(2)}ms; enabled=${enabledPlatforms || 'none'}`,
+          );
+        } catch (err) {
+          console.error('[AutoRefresh] 加载配置失败:', err);
+          console.error(
+            `[StartupPerf][AutoRefresh] setupAutoRefresh failed after ${(performance.now() - setupStartedAt).toFixed(2)}ms:`,
+            err,
+          );
+        }
+      } while (setupPendingRef.current && !destroyedRef.current);
+    } finally {
+      setupRunningRef.current = false;
+      console.log(
+        `[StartupPerf][AutoRefresh] setupAutoRefresh exit after ${(performance.now() - setupStartedAt).toFixed(2)}ms`,
+      );
+    }
+  }, [
+    executeWithGuard,
+    fetchCodexAccounts,
+    fetchCurrentCodexAccount,
+    stopScheduler,
+  ]);
+
+  useEffect(() => {
+    let disposed = false;
+    const unsubscribe = subscribeTauriEvent<AccountSyncEventPayload>(ACCOUNTS_CHANGED_EVENT, async ({ payload }) => {
+      if (disposed) return;
+      if (payload?.reason === 'login-quota-refresh') {
+        switch (payload.platformId) {
+          case 'codex': {
+            const store = useCodexAccountStore.getState();
+            await store.fetchAccounts();
+            if (store.currentAccount?.id === payload.accountId) await store.fetchCurrentAccount();
+            break;
+          }
+        }
+        return;
+      }
+    });
+    return () => {
+      disposed = true;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    destroyedRef.current = false;
+    let disposed = false;
+    let unlistenCurrentAccount: UnlistenFn | undefined;
+    let startupTimer = window.setTimeout(() => {
+      startupTimer = 0;
+      console.log(
+        `[StartupPerf][AutoRefresh] deferred startup setup triggered after ${STARTUP_AUTO_REFRESH_SETUP_DELAY_MS}ms`,
+      );
+      void setupAutoRefresh();
+    }, STARTUP_AUTO_REFRESH_SETUP_DELAY_MS);
+
+    const handleConfigUpdate = () => {
+      if (startupTimer) {
+        window.clearTimeout(startupTimer);
+        startupTimer = 0;
+      }
+      console.log('[AutoRefresh] 检测到配置变更，重新设置调度器');
+      void setupAutoRefresh();
+    };
+
+    window.addEventListener('config-updated', handleConfigUpdate);
+    window.addEventListener(CURRENT_ACCOUNT_REFRESH_PREFERENCES_CHANGED_EVENT, handleConfigUpdate);
+    void listen(CURRENT_ACCOUNT_CHANGED_EVENT, handleConfigUpdate).then((unlisten) => {
+      if (disposed) {
+        unlisten();
+      } else {
+        unlistenCurrentAccount = unlisten;
+      }
+    });
+
+    return () => {
+      disposed = true;
+      destroyedRef.current = true;
+      setupPendingRef.current = false;
+      if (startupTimer) {
+        window.clearTimeout(startupTimer);
+      }
+      stopScheduler();
+      unlistenCurrentAccount?.();
+      window.removeEventListener('config-updated', handleConfigUpdate);
+      window.removeEventListener(CURRENT_ACCOUNT_REFRESH_PREFERENCES_CHANGED_EVENT, handleConfigUpdate);
+    };
+  }, [setupAutoRefresh, stopScheduler]);
+}

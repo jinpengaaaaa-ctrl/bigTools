@@ -1,0 +1,110 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "big Tools",
+  "version": "1.0.0",
+  "identifier": "cn.wzyp.bigtools",
+  "build": {
+    "beforeDevCommand": "node scripts/prepare-tauri.cjs && npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "node scripts/prepare-tauri.cjs && npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "big Tools",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": false,
+        "resizable": true
+      },
+      {
+        "label": "floating-card",
+        "title": "big Tools",
+        "create": false,
+        "width": 250,
+        "height": 290,
+        "minWidth": 250,
+        "minHeight": 290,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "skipTaskbar": true,
+        "alwaysOnTop": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libsecret-tools"
+        ]
+      }
+    },
+    "icon": [
+      "icons/48x48.png",
+      "icons/32x32.png",
+      "icons/16x16.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/512x512.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../src/assets/icons/codex.svg": "native-menu-icons/codex.svg",
+      "../resources/codex/LICENSE.CLIProxyAPI": "licenses/CLIProxyAPI.txt",
+      "../resources/licenses/WorkBuddy-Switch-Next.txt": "licenses/WorkBuddy-Switch-Next.txt",
+      "../resources/licenses/dnd-kit.txt": "licenses/dnd-kit.txt",
+      "../resources/licenses/OverlayScrollbars.txt": "licenses/OverlayScrollbars.txt",
+      "../resources/licenses/Primer-Octicons.txt": "licenses/Primer-Octicons.txt",
+      "../NOTICE.md": "licenses/NOTICE.md",
+      "../LICENSE.md": "licenses/LICENSE.md"
+    },
+    "macOS": {
+      "bundleName": "big Tools",
+      "hardenedRuntime": true,
+      "infoPlist": "Info.plist",
+      "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "big-tools",
+          "bigtools"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM0NDdDRTk5OEQ0QTI3OUEKUldTYUowcU5tYzVIeE9JOWtDMkdGengzaFhPVURMNm1ybkVrZjdKT3ovZ003YzFXR21nNmUwSW0K",
+      "endpoints": [
+        "https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest/download/latest-{{target}}.json",
+        "https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

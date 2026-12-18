@@ -1,0 +1,21 @@
+.bigtools-shell { --rail-width: 188px; }
+.bigtools-rail { position: fixed; left: 0; top: var(--linux-titlebar-height,0); bottom: 0; z-index: 90; width: var(--rail-width); padding: 50px 12px 22px; display: flex; flex-direction: column; background: var(--bg-card); border-right: 1px solid var(--border); }
+.bigtools-brand { display:flex; align-items:center; gap:11px; padding:0 9px 30px; font-size:20px; letter-spacing:-.5px; white-space:nowrap; }
+.bigtools-brand img { width:36px; height:36px; border-radius:10px; }
+.bigtools-actions { margin-top:auto; }
+.bigtools-rail button { font:inherit; display:flex; align-items:center; gap:10px; width:100%; min-height:43px; margin:4px 0; padding:10px 11px; color:var(--text-secondary); background:transparent; font-size:14px; font-weight:500; text-align:left; border-radius:11px; cursor:pointer; border:0; white-space:nowrap; }
+.bigtools-rail button:hover { background:var(--bg-hover); color:var(--text-primary); }
+.bigtools-rail button[aria-current] { background:color-mix(in srgb, var(--primary) 12%, transparent); color:var(--primary); font-weight:650; }
+.bigtools-rail button:focus-visible { outline:2px solid var(--primary); }
+.bigtools-shell > .main-wrapper { margin-inline-start:calc(var(--rail-width) + 24px); padding-inline-end:24px; }
+.bigtools-settings { overflow:auto; display:block; padding:0 12px 48px; }
+.bigtools-settings header { display:flex; align-items:center; justify-content:space-between; margin:12px 0 20px; }
+.bigtools-settings small { color:var(--text-secondary); font-size:13px; font-weight:400; }
+.bigtools-preferences { display:flex; flex-flow: row wrap; gap:24px; }
+.bigtools-preferences select { margin-left:14px; color:var(--text-primary); background:var(--bg-primary); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
+@media(max-width:1100px) {
+  .bigtools-shell { --rail-width:72px; }
+  .bigtools-brand { padding-inline:0; justify-content:center; }
+  .bigtools-rail button { justify-content:center; }
+  .bigtools-rail span, .bigtools-brand strong { display:none; }
+}
