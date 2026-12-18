@@ -30,4 +30,4 @@
 
 ## 许可
 
-本分支按 [CC BY-NC-SA 4.0](LICENSE.md) 分享。署名、变更和第三方许可见 [NOTICE.md](NOTICE.md)。big Tools 是独立项目，与 OpenAI 无隶属关系。
+big Tools 是独立项目，与 OpenAI 无隶属关系。
