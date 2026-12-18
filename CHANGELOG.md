@@ -1,9 +1,10 @@
 # big Tools changelog
 
-## [1.0.0] - 2026-12-18
+## [1.0.1] - 2026-12-18
 
 ### Added
 
+- Open the shop directly from a compact banner above the Codex and API service views.
 - Manage Codex accounts, inspect quota resets and work with sessions and isolated instances.
 - Configure local API service members, keys and models. Review requests and usage in one place.
 - Check for desktop updates and start a signature-verified download and installation with one click.

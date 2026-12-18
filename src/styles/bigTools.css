@@ -21,4 +21,17 @@
 }
 
 .bigtools-check-notice { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:12000; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); padding:12px 18px; font-size:14px; box-shadow:0 6px 24px #0002; border-radius:14px; pointer-events:none; }
-.bigtools-rail .bigtools-shop { color:var(--primary); }
+/* Keep the full promotion readable at the desktop minimum width and at high zoom. */
+.bigtools-shell .bigtools-promo { display:block; max-width:100%; }
+.bigtools-promo .global-promo-slot {
+  font:inherit;
+  cursor:pointer;
+  max-width:100%;
+  text-align:center;
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.bigtools-promo .global-promo-text { white-space:normal; text-wrap:balance; overflow-wrap:anywhere; }
+.bigtools-promo .global-ad-slot-action { display:inline-flex; align-items:center; }
+.bigtools-promo .global-promo-slot:hover { border-color:rgba(37,99,235,.42); box-shadow:0 3px 12px rgba(37,99,235,.12); }
+.bigtools-promo .global-promo-slot:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+[data-theme="dark"] .bigtools-promo :is(.global-ad-slot-action, .global-ad-slot-badge) { color:#98bcff; }

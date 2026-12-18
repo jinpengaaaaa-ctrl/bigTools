@@ -91,11 +91,31 @@ import {
   resolvePlatformIdFromPage,
 } from './utils/accountSyncEvents';
 
-import { ArrowUpCircle, ExternalLink, Server, Settings2 } from 'lucide-react';
+import { ArrowUpCircle, Server, Settings2 } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { CodexIcon } from './components/icons/CodexIcon';
 import './styles/bigTools.css';
 const shopUrl = 'https://wzyp.cn/shop/bigTools';
+const promoText = 'GPT Plus成品号 | GPT各套餐代充 可续费 | 其他AI产品 需要的可以点击了解下';
+
+function ShopBanner() {
+  const openShop = async () => {
+    try {
+      await openUrl(shopUrl);
+    } catch {
+      window.open(shopUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+  return (
+    <aside className="global-promo-center bigtools-promo" aria-label="推广">
+      <button type="button" className="global-promo-slot" onClick={openShop}>
+        <span className="global-ad-slot-badge">推广</span>
+        <span className="global-promo-text">{promoText}</span>
+        <span className="global-ad-slot-action">选购</span>
+      </button>
+    </aside>
+  );
+}
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })));
 const FloatingCardWindow = lazy(() =>
   import('./pages/FloatingCardWindow').then(({ FloatingCardWindow }) => ({ default: FloatingCardWindow })),
@@ -2807,9 +2827,6 @@ function MainApp() {
           <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><Server size={20}/><span>Codex API 服务</span></button>
         </nav>
         <div className="bigtools-actions">
-          <button className="bigtools-shop" type="button" title="big Tools 商店" onClick={() => void openUrl(shopUrl)}>
-            <ExternalLink size={18}/><span>big Tools 商店</span>
-          </button>
           <button title="检查更新" onClick={() => updateAction.state === 'hidden' ? void runModalUpdateCheck('manual') : handleQuickUpdateActionClick()}>
             <ArrowUpCircle size={18}/><span>{updateAction.state === 'hidden' ? t('common.shared.externalImport.checkUpdate','检查更新') : `更新 ${updateAction.version ?? ''}`}</span>
           </button>
@@ -2817,6 +2834,7 @@ function MainApp() {
         </div>
       </aside>
       <div className="main-wrapper">
+        {(page === 'codex' || page === 'codex-api-service') && <ShopBanner />}
         <Suspense fallback={suspenseFallback}>
             <Suspense fallback={page === 'codex' ? suspenseFallback : null}>
               <div
