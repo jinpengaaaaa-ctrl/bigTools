@@ -46,7 +46,9 @@ fn is_codex_package_registration_changed(error: &str) -> bool {
 fn codex_package_hint_from_manifest(path: &Path, text: &str) -> Option<CodexRegisteredLaunch> {
     let family_name = codex_store_package_family_from_path(path)?;
     let root = windowsapps_install_location_from_launch_path(path)?;
-    let app_id = codex_manifest_app_id(Path::new(&root), path, text)?;
+    let entries = codex_manifest_entries(Path::new(&root), path, text)?;
+    let [entry] = entries.as_slice() else { return None };
+    let app_id = entry.app_id.clone();
     Some(CodexRegisteredLaunch {
         family_name,
         app_id,
@@ -55,12 +57,18 @@ fn codex_package_hint_from_manifest(path: &Path, text: &str) -> Option<CodexRegi
 }
 
 #[cfg(target_os = "windows")]
-fn codex_manifest_app_id(root: &Path, path: &Path, text: &str) -> Option<String> {
+struct CodexManifestEntry {
+    app_id: String,
+    parameters: String,
+}
+
+#[cfg(target_os = "windows")]
+fn codex_manifest_entries(root: &Path, path: &Path, text: &str) -> Option<Vec<CodexManifestEntry>> {
     use quick_xml::{events::Event, Reader};
     let root = root.to_string_lossy();
     let expected = normalized_windows_path_text(path);
     let mut reader = Reader::from_str(text);
-    let mut matched = None;
+    let mut matched = Vec::new();
     loop {
         match reader.read_event().ok()? {
             Event::Start(element) | Event::Empty(element)
@@ -68,12 +76,14 @@ fn codex_manifest_app_id(root: &Path, path: &Path, text: &str) -> Option<String>
             {
                 let mut id = None;
                 let mut executable = None;
+                let mut parameters = String::new();
                 for attribute in element.attributes() {
                     let attribute = attribute.ok()?;
                     let value = attribute.decode_and_unescape_value(reader.decoder()).ok()?;
-                    match attribute.key.as_ref() {
+                    match attribute.key.local_name().as_ref() {
                         b"Id" => id = Some(value.into_owned()),
                         b"Executable" => executable = Some(value.into_owned()),
+                        b"Parameters" => parameters = value.into_owned(),
                         _ => {}
                     }
                 }
@@ -90,14 +100,11 @@ fn codex_manifest_app_id(root: &Path, path: &Path, text: &str) -> Option<String>
                         && is_chatgpt_store_gui_exe(&candidate)
                         && !app_id.trim().is_empty()
                     {
-                        if matched.is_some() {
-                            return None;
-                        }
-                        matched = Some(app_id);
+                        matched.push(CodexManifestEntry { app_id, parameters });
                     }
                 }
             }
-            Event::Eof => return matched,
+            Event::Eof => return Some(matched),
             _ => {}
         }
     }
@@ -125,7 +132,7 @@ fn prepare_codex_package_launch(path: &Path) -> Result<Option<CodexRegisteredLau
     };
     let result = match hint {
         Some(package) => Ok(Some(package)),
-        None => query_codex_registered_launch(path),
+        None => select_codex_registered_launch(query_codex_registered_launches(path)?),
     };
     crate::modules::logger::log_info(&format!(
         "[Codex Start] entry preparation source={source} elapsed_ms={}",
@@ -135,7 +142,7 @@ fn prepare_codex_package_launch(path: &Path) -> Result<Option<CodexRegisteredLau
 }
 
 #[cfg(target_os = "windows")]
-fn query_codex_registered_launch(path: &Path) -> Result<Option<CodexRegisteredLaunch>, String> {
+fn query_codex_registered_launches(path: &Path) -> Result<Vec<CodexRegisteredLaunch>, String> {
     let started = Instant::now();
     let result = codex_launch_powershell_output(&build_codex_registered_launch_probe(path))
         .and_then(|output| parse_codex_registered_launch(&output));
@@ -153,14 +160,14 @@ fn query_codex_registered_launch(path: &Path) -> Result<Option<CodexRegisteredLa
 fn activate_codex_package_with_refresh(
     mut package: CodexRegisteredLaunch,
     mut activate: impl FnMut(&CodexRegisteredLaunch) -> Result<(), String>,
-    refresh: impl FnOnce() -> Result<CodexRegisteredLaunch, String>,
+    refresh: impl FnOnce(&CodexRegisteredLaunch) -> Result<CodexRegisteredLaunch, String>,
 ) -> Result<CodexRegisteredLaunch, String> {
     let mut result = activate(&package);
     if result
         .as_ref()
         .is_err_and(|error| is_codex_package_registration_changed(error))
     {
-        package = refresh()?;
+        package = refresh(&package)?;
         result = activate(&package);
     }
     if let Err(error) = result {
@@ -226,8 +233,7 @@ foreach ($pkg in $packages) {{
   }}
   if ($matches.Count -gt 0) {{ break }}
 }}
-if ($matches.Count -gt 1) {{ throw 'Ambiguous registered Codex GUI applications' }}
-if ($matches.Count -eq 1) {{ $payload = $matches[0] | ConvertTo-Json -Compress }} else {{ $payload = 'null' }}
+$payload = ConvertTo-Json -InputObject @($matches) -Compress
 Write-Output ('{result_prefix}' + $payload)"#,
         exe = escape_powershell_single_quoted(&launch_path.to_string_lossy()),
         result_prefix = CODEX_REGISTRATION_RESULT_PREFIX,
@@ -286,7 +292,7 @@ fn codex_launch_powershell_output(script: &str) -> Result<String, String> {
 }
 
 #[cfg(target_os = "windows")]
-fn parse_codex_registered_launch(output: &str) -> Result<Option<CodexRegisteredLaunch>, String> {
+fn parse_codex_registered_launch(output: &str) -> Result<Vec<CodexRegisteredLaunch>, String> {
     let mut records = output.lines().filter_map(|line| {
         line.trim()
             .trim_start_matches('\u{feff}')
@@ -296,10 +302,10 @@ fn parse_codex_registered_launch(output: &str) -> Result<Option<CodexRegisteredL
     if records.next().is_some() {
         return Err("Multiple Codex package registration results".to_string());
     }
-    let registered: Option<CodexRegisteredLaunch> =
+    let registered: Vec<CodexRegisteredLaunch> =
         serde_json::from_str(payload)
             .map_err(|error| format!("Invalid package registration response: {error}"))?;
-    if let Some(package) = &registered {
+    for package in &registered {
         if package.family_name.trim().is_empty()
             || package.app_id.trim().is_empty()
             || !is_chatgpt_store_gui_exe(Path::new(&package.executable))
@@ -308,6 +314,61 @@ fn parse_codex_registered_launch(output: &str) -> Result<Option<CodexRegisteredL
         }
     }
     Ok(registered)
+}
+
+#[cfg(target_os = "windows")]
+const CODEX_ENTRY_CANCELLED: &str = "已取消启动 Codex 客户端";
+
+#[cfg(target_os = "windows")]
+fn select_codex_registered_launch(
+    mut entries: Vec<CodexRegisteredLaunch>,
+) -> Result<Option<CodexRegisteredLaunch>, String> {
+    use tauri::Manager;
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogResult};
+
+    if entries.len() <= 1 {
+        return Ok(entries.pop());
+    }
+    let regular = entries.iter().position(|entry| entry.app_id.eq_ignore_ascii_case("app"));
+    let skydive = entries.iter().position(|entry| entry.app_id.eq_ignore_ascii_case("Skydive"));
+    let (Some(regular), Some(skydive)) = (regular, skydive) else {
+        return Err("Unrecognized combination of registered Codex entries".into());
+    };
+    if entries.len() != 2
+        || !entries[regular].family_name.eq_ignore_ascii_case(&entries[skydive].family_name)
+        || !entries[regular].executable.eq_ignore_ascii_case(&entries[skydive].executable)
+    {
+        return Err("Conflicting registered Codex applications".into());
+    }
+    // This runs on the launch worker, outside PowerShell's bounded registration query.
+    let app = crate::get_app_handle().ok_or("Codex entry chooser unavailable")?;
+    let zh = config::get_user_config().language.to_ascii_lowercase().starts_with("zh");
+    let (message, normal, special, cancel) = if zh {
+        ("请选择本次要启动的 Codex 入口。", "app（常规桌面端）", "Skydive（特殊启动模式）", "取消")
+    } else {
+        ("Choose a Codex entry for this launch.", "app (desktop)", "Skydive (special mode)", "Cancel")
+    };
+    let mut dialog = app.dialog().message(message).title("big Tools · Codex")
+        .buttons(MessageDialogButtons::YesNoCancelCustom(normal.into(), special.into(), cancel.into()));
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.parent(&window);
+    }
+    match dialog.blocking_show_with_result() {
+        MessageDialogResult::Custom(button) if button == normal => Ok(Some(entries.swap_remove(regular))),
+        MessageDialogResult::Custom(button) if button == special => Ok(Some(entries.swap_remove(skydive))),
+        _ => Err(CODEX_ENTRY_CANCELLED.into()),
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn refresh_codex_registered_entry(
+    path: &Path,
+    previous: &CodexRegisteredLaunch,
+) -> Result<CodexRegisteredLaunch, String> {
+    query_codex_registered_launches(path)?.into_iter().find(|entry| {
+        entry.family_name.eq_ignore_ascii_case(&previous.family_name)
+            && entry.app_id.eq_ignore_ascii_case(&previous.app_id)
+    }).ok_or_else(|| format!("Codex entry {} is no longer registered", previous.app_id))
 }
 
 #[cfg(target_os = "windows")]
@@ -657,10 +718,7 @@ fn launch_windows_codex_managed_instance(
                     extra_env,
                 ).map(|pid| { receipt_pid = Some(pid); })
             },
-            || {
-                query_codex_registered_launch(configured)?
-                    .ok_or_else(|| "No registered Codex GUI application".into())
-            },
+            |previous| refresh_codex_registered_entry(configured, previous),
         )
         .map_err(|error| fail(&launch_path, "activation", &error))?;
         launch_path = PathBuf::from(&confirmed.executable);

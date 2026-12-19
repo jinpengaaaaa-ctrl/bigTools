@@ -2,7 +2,7 @@ name: big Tools release
 
 env:
   # Switch to all only after Windows update testing is complete.
-  RELEASE_PLATFORMS: windows
+  RELEASE_PLATFORMS: windows-x64-nsis
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
   CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "64"
@@ -34,6 +34,8 @@ jobs:
     outputs:
       version: ${{ steps.app_version.outputs.VERSION }}
       platforms: ${{ steps.app_version.outputs.PLATFORMS }}
+      windows_matrix: ${{ steps.app_version.outputs.WINDOWS_MATRIX }}
+      updater_targets: ${{ steps.app_version.outputs.UPDATER_TARGETS }}
       publish: ${{ steps.publish_mode.outputs.PUBLISH }}
     env:
       GH_REPO: ${{ github.repository }}
@@ -74,7 +76,10 @@ jobs:
           set -euo pipefail
           VERSION="$(node -e "console.log(require(require('path').join(process.env.GITHUB_WORKSPACE, 'package.json')).version)")"
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
-          [[ "$RELEASE_PLATFORMS" == windows || "$RELEASE_PLATFORMS" == all ]]
+          windows_matrix="$(node scripts/release/release_scope.cjs windows-matrix "$RELEASE_PLATFORMS")"
+          updater_targets="$(node scripts/release/release_scope.cjs targets "$RELEASE_PLATFORMS")"
+          echo "WINDOWS_MATRIX=$windows_matrix" >> "$GITHUB_OUTPUT"
+          echo "UPDATER_TARGETS=$updater_targets" >> "$GITHUB_OUTPUT"
           echo "PLATFORMS=$RELEASE_PLATFORMS" >> "$GITHUB_OUTPUT"
 
       - name: 🔍 Validate tag matches version
@@ -217,19 +222,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            platform: windows-latest
-            target: x86_64-pc-windows-msvc
-            cache_target: windows
-            bundles: msi,nsis
-            updater_targets: windows-x86_64-msi,windows-x86_64-nsis
-          - arch: arm64
-            platform: windows-11-arm
-            target: aarch64-pc-windows-msvc
-            cache_target: windows-aarch64
-            bundles: nsis
-            updater_targets: windows-aarch64-nsis
+        include: ${{ fromJSON(needs.prepare-release.outputs.windows_matrix) }}
     permissions:
       contents: write
     env:
@@ -280,7 +273,7 @@ jobs:
           node scripts/tauri.cjs build --ci --target "${WINDOWS_TARGET}" --bundles "${WINDOWS_BUNDLES}" --config src-tauri/tauri.prebuilt-frontend.conf.json
 
       - name: 📦 Build Windows portable archive
-        if: matrix.arch == 'x64'
+        if: matrix.portable
         shell: bash
         run: |
           set -euo pipefail
@@ -298,14 +291,14 @@ jobs:
       - name: 📦 Stage Windows release assets
         shell: bash
         env:
-          WINDOWS_ARCH: ${{ matrix.arch }}
+          WINDOWS_PORTABLE: ${{ matrix.portable }}
         run: |
           set -euo pipefail
           node scripts/release/stage_release_assets.cjs \
             --platform windows \
             --assets-dir "target/${WINDOWS_TARGET}/release/bundle" \
             --output-dir "release-assets"
-          if [ "${WINDOWS_ARCH}" = "x64" ]; then
+          if [ "${WINDOWS_PORTABLE}" = "true" ]; then
             cp portable-assets/* release-assets/
           fi
 
@@ -1062,7 +1055,7 @@ jobs:
     if: >-
       cancelled() == false && !failure() && needs.prepare-release.outputs.publish == 'true' &&
       needs.build-windows.result == 'success' &&
-      (needs.prepare-release.outputs.platforms == 'windows' || !contains(needs.*.result, 'skipped'))
+      (needs.prepare-release.outputs.platforms != 'all' || !contains(needs.*.result, 'skipped'))
     needs:
       - prepare-release
       - build-windows
@@ -1114,20 +1107,23 @@ jobs:
             exit 1
           fi
 
-      - name: Preserve existing macOS and Linux update endpoints during Windows testing
+      - name: Preserve update endpoints for targets outside this release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "${RELEASE_PLATFORMS:-all}" == windows ]]; then
-            # Copy only prior target pointers. No new non-Windows binaries or versions.
+          if [[ "${RELEASE_PLATFORMS:-all}" != all ]]; then
             previous="$(gh release view --json tagName --jq .tagName)"
             [[ "$previous" != "v${VERSION}" ]]
-            gh release download "$previous" --dir release-assets --clobber \
-              --pattern 'latest-darwin-*.json' --pattern 'latest-linux-*.json'
-            pointers=(release-assets/latest-{darwin,linux}-*.json)
-            test "${#pointers[@]}" -eq 8
+            carry="$(node scripts/release/release_scope.cjs carry "$RELEASE_PLATFORMS")"
+            patterns=()
+            pointers=()
+            for target in $carry; do
+              patterns+=(--pattern "latest-$target.json")
+              pointers+=("release-assets/latest-$target.json")
+            done
+            gh release download "$previous" --dir release-assets --clobber "${patterns[@]}"
             for file in "${pointers[@]}"; do
               jq -e --arg prefix "https://github.com/${GITHUB_REPOSITORY}/releases/download/" \
                 '(.url | startswith($prefix + "v")) and (.signature | length > 0)' "$file" > /dev/null
@@ -1152,17 +1148,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jq -e --arg scope "${RELEASE_PLATFORMS:-all}" '
-            .platforms as $p |
-            ($p["windows-x86_64"] and $p["windows-x86_64-nsis"] and
-             $p["windows-x86_64-msi"] and $p["windows-aarch64-nsis"]) and
-            (if $scope == "windows" then
-               ($p | length == 5 and (keys | all(startswith("windows-"))))
-             else
-               ($p | length == 17) and $p["darwin-aarch64"] and $p["darwin-x86_64"] and
-               $p["linux-x86_64-appimage"] and $p["linux-x86_64-deb"] and $p["linux-x86_64-rpm"] and
-               $p["linux-aarch64-appimage"] and $p["linux-aarch64-deb"] and $p["linux-aarch64-rpm"]
-             end)
+          targets="$(node scripts/release/release_scope.cjs targets "${RELEASE_PLATFORMS:-all}")"
+          jq -e --arg targets "$targets" '
+            ($targets | split(",")) as $bundles |
+            ($bundles | map(split("-")[:2] | join("-"))) as $aliases |
+            (.platforms | keys) == ($bundles + $aliases | unique)
           ' latest.json > /dev/null
           jq -r '.platforms | keys[]' latest.json
 
@@ -1233,22 +1223,22 @@ jobs:
           fi
 
       - name: 🔍 Verify complete published updater state
+        env:
+          PUBLISHED_TARGETS: ${{ needs.prepare-release.outputs.updater_targets }}
         shell: bash
         run: |
           set -euo pipefail
-          targets="darwin-aarch64-app,darwin-x86_64-app,windows-x86_64-msi,windows-x86_64-nsis,windows-aarch64-nsis,linux-x86_64-appimage,linux-x86_64-deb,linux-x86_64-rpm,linux-aarch64-appimage,linux-aarch64-deb,linux-aarch64-rpm"
-          if [[ "${RELEASE_PLATFORMS:-all}" == windows ]]; then
-            targets="windows-x86_64-msi,windows-x86_64-nsis,windows-aarch64-nsis"
-          fi
           node scripts/release/verify_published_updater_manifests.cjs \
             --version "${VERSION}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --targets "$targets" \
+            --targets "$PUBLISHED_TARGETS" \
             --legacy
 
   validate-release-artifacts:
     name: "🧪 Validate packaged release"
-    if: needs.prepare-release.outputs.publish != 'true'
+    if: >-
+      cancelled() == false && !failure() && needs.prepare-release.outputs.publish != 'true' &&
+      needs.build-windows.result == 'success'
     needs:
       - prepare-release
       - build-windows
@@ -1279,6 +1269,7 @@ jobs:
           merge-multiple: true
 
       - name: 📥 Download standalone Linux CLI archives
+        if: needs.prepare-release.outputs.platforms == 'all'
         uses: actions/download-artifact@v4
         with:
           pattern: linux-cli-*
@@ -1293,24 +1284,23 @@ jobs:
             --version "${VERSION}" \
             --repo "${GITHUB_REPOSITORY}" \
             --assets-dir "validation-workspace/release-assets" \
+            --platforms "${RELEASE_PLATFORMS:-all}" \
             --notes-file "validation-workspace/release-notes.md" \
             --published-at "$(cat validation-workspace/published-at.txt)" \
             --output "latest.json"
 
-          jq -e '
-            .platforms["darwin-aarch64"] and
-            .platforms["darwin-x86_64"] and
-            .platforms["windows-x86_64"] and
-            .platforms["windows-x86_64-nsis"] and
-            .platforms["windows-aarch64-nsis"] and
-            .platforms["linux-x86_64-appimage"] and
-            .platforms["linux-x86_64-deb"] and
-            .platforms["linux-x86_64-rpm"] and
-            .platforms["linux-aarch64-appimage"] and
-            .platforms["linux-aarch64-deb"] and
-            .platforms["linux-aarch64-rpm"]
+          targets="$(node scripts/release/release_scope.cjs targets "${RELEASE_PLATFORMS:-all}")"
+          jq -e --arg targets "$targets" '
+            ($targets | split(",")) as $bundles |
+            ($bundles | map(split("-")[:2] | join("-"))) as $aliases |
+            (.platforms | keys) == ($bundles + $aliases | unique)
           ' latest.json > /dev/null
 
+      - name: Validate Universal and standalone Linux packages
+        if: needs.prepare-release.outputs.platforms == 'all'
+        shell: bash
+        run: |
+          set -euo pipefail
           test -n "$(find validation-workspace/release-assets -name '*_universal.dmg' -print -quit)"
           for arch in x86_64 aarch64; do
             test -f "validation-workspace/release-assets/bigtools-cli_${VERSION}_linux_${arch}.tar.gz"

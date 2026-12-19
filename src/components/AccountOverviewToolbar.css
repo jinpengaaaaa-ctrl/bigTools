@@ -197,7 +197,7 @@
 .bigtools-controls > .toolbar.account-overview-toolbar .btn[data-guide-add] { color: white; box-shadow: 0 3px 7px #2f76ff24; }
 .bigtools-controls > .toolbar.account-overview-toolbar .btn[data-guide-add] svg { width: 18px; height: 18px; }
 .bigtools-controls > .account-selection-toolbar.codex-overview-selection-bar {
-  --account-control-size: 30px; padding: 7px 12px; min-width: 0; margin: 0; gap: 8px;
+  --account-control-size: 30px; padding: 10px 12px; min-width: 0; margin: 0; gap: 8px;
   background: color-mix(in srgb, var(--bg-tertiary) 48%, transparent); border: 0; border-top: 1px solid var(--border-light);
   border-radius: 0 0 15px 15px; box-shadow: none;
 }

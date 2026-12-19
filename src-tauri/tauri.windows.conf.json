@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "resources": {
+      "icons/icon.ico": "bigTools_icon.ico"
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "windows/shortcut-icons.nsh"
+      }
+    }
+  }
+}

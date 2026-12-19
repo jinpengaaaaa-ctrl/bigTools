@@ -228,6 +228,10 @@ test('Windows releases only advertise signed Windows installers and their legacy
   assert.deepEqual(platforms['windows-x86_64'], platforms['windows-x86_64-msi']);
   assert.deepEqual(platforms['windows-aarch64'], platforms['windows-aarch64-nsis']);
   assert.throws(() => run('all'), /Missing required updater asset/);
+  run('windows-x64-nsis');
+  const nsisOnly = JSON.parse(fs.readFileSync(output, 'utf8')).platforms;
+  assert.deepEqual(Object.keys(nsisOnly).sort(), ['windows-x86_64', 'windows-x86_64-nsis']);
+  assert.deepEqual(nsisOnly['windows-x86_64'], platforms['windows-x86_64-nsis']);
   fs.writeFileSync(path.join(root, 'big.Tools_1.0.2_x64-setup.exe.sig'), '');
   assert.throws(() => run('windows'), /Missing signature/);
 });

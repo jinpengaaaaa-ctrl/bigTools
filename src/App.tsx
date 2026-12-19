@@ -1,4 +1,4 @@
-import { ActionPromoIcon, NavApiServiceIcon, NavSettingsIcon, NavUpdateIcon } from './components/icons/BigToolsIcons';
+import { NavApiServiceIcon, NavSettingsIcon, NavUpdateIcon } from './components/icons/BigToolsIcons';
 import { CLI_PATH_LABELS, isCliPathApp, readCliLaunchPath, saveCliLaunchPath, type CliPathApp } from './utils/cliLaunchPath';
 import { AcpRuntimeHelp, checkAcpRuntime } from './components/codex/AcpRuntimeHelp';
 import { APP_PATH_LABELS, INSTANCE_START_COMMANDS, LAUNCH_ONLY_COMMANDS, readMissingLaunchPathApp, type LaunchPathApp } from './utils/appLaunchPath';
@@ -92,36 +92,11 @@ import {
   resolvePlatformIdFromPage,
 } from './utils/accountSyncEvents';
 
-import { openUrl } from '@tauri-apps/plugin-opener';
+import { ShopBanner } from './components/ShopBanner';
+import { useSideNavLayoutStore } from './stores/useSideNavLayoutStore';
 import { CodexIcon } from './components/icons/CodexIcon';
-import kitten from './assets/redesign/shop-kitten.png';
+import brandIcon from './assets/redesign/brand-icon-bot.png';
 import './styles/bigTools.css';
-const shopUrl = 'https://wzyp.cn/shop/bigTools';
-const promoText = 'GPT Plus成品号 | GPT各套餐代充 可续费 | 其他AI产品 需要的可以点击了解下';
-
-function ShopBanner() {
-  const openShop = async () => {
-    try {
-      await openUrl(shopUrl);
-    } catch {
-      window.open(shopUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
-  return (
-    <aside className="global-promo-center bigtools-promo" aria-label="推广">
-      <button type="button" className="global-promo-slot" onClick={openShop} aria-describedby="shop-tip">
-        <ActionPromoIcon size={19} />
-        <span className="global-ad-slot-badge">推广</span>
-        <span className="global-promo-text">{promoText}</span>
-        <span className="global-ad-slot-action">选购</span>
-      </button>
-      <span className="shop-tip" role="tooltip" id="shop-tip">
-        <img src={kitten} alt="" width="40" height="39" />
-        <span>访问链接时请关闭魔法哦</span>
-      </span>
-    </aside>
-  );
-}
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })));
 const FloatingCardWindow = lazy(() =>
   import('./pages/FloatingCardWindow').then(({ FloatingCardWindow }) => ({ default: FloatingCardWindow })),
@@ -144,6 +119,7 @@ const CloseConfirmDialog = lazy(() =>
 );
 const ACTIVE_PAGE_STORAGE_KEY = 'agtools.active_page';
 interface GeneralConfigTheme {
+  top_right_ad_visible?: boolean;
   theme: string;
   theme_color?: string;
   reduced_motion_enabled: boolean;
@@ -160,7 +136,6 @@ interface GeneralConfig extends GeneralConfigTheme, GeneralConfigLanguage {
   antigravity_legacy_app_path: string;
   codex_app_path: string;
   codex_launch_on_switch: boolean;
-  top_right_ad_visible?: boolean;
   vscode_app_path: string;
   windsurf_app_path: string;
   kiro_app_path: string;
@@ -358,6 +333,8 @@ function isWindowsPlatform(): boolean {
 function MainApp() {
   const { t } = useTranslation();
   const isLinux = /^linux\b/i.test(navigator.platform);
+  const [showShopBanner, setShowShopBanner] = useState(true);
+  const railLayout = useSideNavLayoutStore(state => state.mode);
   const [page, setCurrentPage] = useState<Page>(() =>
     localStorage.getItem(ACTIVE_PAGE_STORAGE_KEY) === 'codex-api-service' ? 'codex-api-service' : 'codex');
   const applyStartupPreference = useCallback((preferred?: string) => {
@@ -1598,6 +1575,7 @@ function MainApp() {
         if (disposed) {
           return;
         }
+        setShowShopBanner(config.top_right_ad_visible ?? true);
         applyTheme(config.theme);
         try {
           document.documentElement.setAttribute(
@@ -2566,6 +2544,7 @@ function MainApp() {
   return (
     <div
       className={`app-container bigtools-shell${isWindowsPlatform() ? ' app-container-windows' : ''}${isLinux ? ' app-container-linux' : ''}`}
+      data-rail-layout={railLayout}
     >
       <AppBackground />
       {/* 更新通知：活跃状态时保持挂载，关闭后继续保留当前更新状态 */}
@@ -2827,7 +2806,7 @@ function MainApp() {
         </div>
       )}
       <aside className="bigtools-rail">
-        <div className="bigtools-brand"><img src="/bigTools.png" alt=""/> <strong>big Tools</strong></div>
+        <div className="bigtools-brand"><img src={brandIcon} alt=""/> <strong>big Tools</strong></div>
         <nav aria-label="Codex">
           <button aria-current={page === 'codex' || page === 'proxy-management' ? 'page' : undefined} onClick={() => setPage('codex')} title="Codex"><CodexIcon size={21}/><span>Codex</span></button>
           <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><NavApiServiceIcon size={20}/><span>Codex API 服务</span></button>
@@ -2840,7 +2819,7 @@ function MainApp() {
         </div>
       </aside>
       <div className="main-wrapper">
-        {(page === 'codex' || page === 'codex-api-service') && <ShopBanner />}
+        {showShopBanner && (page === 'codex' || page === 'codex-api-service') && <ShopBanner />}
         <Suspense fallback={suspenseFallback}>
             <Suspense fallback={page === 'codex' ? suspenseFallback : null}>
               <div

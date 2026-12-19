@@ -93,9 +93,9 @@ impl Drop for PendingReceipt {
 }
 
 impl LaunchRequest {
-    pub(super) fn child_command(&self) -> Command {
+    fn child_command(&self, entry_args: &[&str]) -> Command {
         let mut command = Command::new(&self.executable);
-        command.args(&self.args).envs(self.env.iter().cloned());
+        command.args(entry_args).args(&self.args).envs(self.env.iter().cloned());
         // No launch payload or inherited Codex profile reaches the official client.
         command.env_remove(PAYLOAD_ENV);
         command.env_remove("CODEX_CLI_PATH");
@@ -167,15 +167,20 @@ fn current_package_string(family: bool) -> Result<String, String> {
     }
 }
 
-pub(super) fn matches_package_entry(
+#[cfg(target_os = "windows")]
+fn registered_entry(
     request: &LaunchRequest,
     family: &str,
     root: &Path,
     manifest: &str,
-) -> bool {
-    request.family_name.eq_ignore_ascii_case(family)
-        && super::codex_manifest_app_id(root, Path::new(&request.executable), manifest).as_deref()
-            == Some(request.app_id.as_str())
+) -> Option<super::CodexManifestEntry> {
+    if !request.family_name.eq_ignore_ascii_case(family) {
+        return None;
+    }
+    let mut matches = super::codex_manifest_entries(root, Path::new(&request.executable), manifest)?
+        .into_iter().filter(|entry| entry.app_id.eq_ignore_ascii_case(&request.app_id));
+    let entry = matches.next()?;
+    matches.next().is_none().then_some(entry)
 }
 
 #[cfg(target_os = "windows")]
@@ -195,9 +200,10 @@ fn launch(request: &LaunchRequest) -> LaunchReply {
             }
         }
     };
-    if !matches_package_entry(request, &family, &root, &manifest)
-        || !Path::new(&request.executable).is_file()
-    {
+    let Some(entry) = registered_entry(request, &family, &root, &manifest) else {
+        return LaunchReply::EntryStale;
+    };
+    if !Path::new(&request.executable).is_file() {
         return LaunchReply::EntryStale;
     }
     let validation_us = u64::try_from(started.elapsed().as_micros()).unwrap_or(u64::MAX);
@@ -212,7 +218,14 @@ fn launch(request: &LaunchRequest) -> LaunchReply {
             helper_has_console,
         };
     }
-    match request.child_command().spawn() {
+    // Explorer applies the manifest parameters automatically. Our helper creates
+    // the child itself, so it must forward the registered Skydive switch.
+    let entry_args: &[&str] = match entry.parameters.trim() {
+        "" => &[],
+        "--open-skydive" if entry.app_id.eq_ignore_ascii_case("Skydive") => &["--open-skydive"],
+        _ => return LaunchReply::Failed { message: "Unsupported Codex entry parameters".into() },
+    };
+    match request.child_command(entry_args).spawn() {
         Ok(child) => LaunchReply::Spawned {
             pid: child.id(),
             validation_us,

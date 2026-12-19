@@ -1,5 +1,16 @@
 # big Tools changelog
 
+## [1.0.3] - 2026-12-19
+
+- Choose app or Skydive when the Windows Store installation registers both Codex entries. The choice applies to default and managed desktop launches.
+- Scroll the account list with pagination anchored at the bottom. The API account status sits beside its value, and the sidebar features the robot logo.
+- Updated Windows installer and shortcut icons. The shop banner scatters into particles and reforms when clicked.
+- Choose or migrate the backup directory, select a background or local image, and adjust general preferences in Settings.
+
+This release provides the Windows x64 setup executable. Existing setup.exe installations can use Check for updates in the sidebar.
+
+[Source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.3/NOTICE.md)
+
 ## [1.0.2] - 2026-12-19
 
 ### Windows update test

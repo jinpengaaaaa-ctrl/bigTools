@@ -35,7 +35,7 @@ fn codex_default_store_shell_command(
 fn activate_codex_default_package_with_refresh(
     package: CodexRegisteredLaunch,
     mut activate: impl FnMut(&CodexRegisteredLaunch) -> Result<(), String>,
-    refresh: impl FnOnce() -> Result<CodexRegisteredLaunch, String>,
+    refresh: impl FnOnce(&CodexRegisteredLaunch) -> Result<CodexRegisteredLaunch, String>,
 ) -> Result<CodexRegisteredLaunch, CodexDefaultLaunchFailure> {
     let mut may_have_started = false;
     let result = activate_codex_package_with_refresh(
@@ -87,6 +87,7 @@ fn launch_codex_default_with_path_fallback(
         match attempt(&path) {
             Ok(launched) => Some(Ok(launched)),
             Err(CodexDefaultLaunchFailure::Dispatched(error)) => Some(Err(error)),
+            Err(CodexDefaultLaunchFailure::NotStarted(error)) if error == CODEX_ENTRY_CANCELLED => Some(Err(error)),
             Err(CodexDefaultLaunchFailure::NotStarted(error)) => {
                 missing_only &= error == app_path_missing_error("codex");
                 crate::modules::logger::log_warn(&format!(
@@ -257,10 +258,7 @@ fn try_windows_codex_default_path(
                     run_codex_package_activation(package, codex_home, None, extra_args, &env)
                         .map(|pid| receipt_pid = Some(pid))
                 },
-                || {
-                    query_codex_registered_launch(selected)?
-                        .ok_or_else(|| "No registered Codex GUI application".into())
-                },
+                |previous| refresh_codex_registered_entry(selected, previous),
             )?
         };
         launch_path = PathBuf::from(confirmed.executable);

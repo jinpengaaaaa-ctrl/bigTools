@@ -61,3 +61,21 @@ sidecars/mihomo/bin/
 *.key
 *.password
 *.p12
+
+# Personal runtime data and local secrets
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.secret
+*.credentials
+credentials.json
+accounts.json
+auth.json
+config.local.*
+settings.local.*
+/data/
+/userdata/
+/user-data/
+/runtime-data/

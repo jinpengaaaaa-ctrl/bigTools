@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { TARGET_SPECS } = require('./build_target_latest_json.cjs');
+const { releaseTargets } = require('./release_scope.cjs');
 
 function parseArgs(argv) {
   const args = {};
@@ -105,16 +106,15 @@ function main() {
   );
 
   const scope = args.platforms || 'all';
-  if (!['windows', 'all'].includes(scope)) throw new Error(`Invalid release scope: ${scope}`);
   const platforms = {};
-  for (const [target, pattern] of Object.entries(TARGET_SPECS)) {
-    if (scope === 'windows' && !target.startsWith('windows-')) continue;
+  for (const target of releaseTargets(scope)) {
+    const pattern = TARGET_SPECS[target];
     const name = findAsset(assets, pattern, target);
     platforms[target] = buildPlatformEntry(name, signatures, repo, version);
   }
   // Keep the same legacy aliases for installations without bundle detection.
   const aliases = {
-    'windows-x86_64': 'windows-x86_64-msi',
+    'windows-x86_64': scope === 'windows-x64-nsis' ? 'windows-x86_64-nsis' : 'windows-x86_64-msi',
     'windows-aarch64': 'windows-aarch64-nsis',
     'darwin-x86_64': 'darwin-x86_64-app',
     'darwin-aarch64': 'darwin-aarch64-app',

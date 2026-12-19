@@ -421,6 +421,7 @@ export function CodexAccountsOverviewPanel(
             </div>
           )}
 
+          <div className="bigtools-overview-scroll">
           <div className="bigtools-controls">
           <AccountOverviewToolbar>
             <div className="toolbar-left">
@@ -1164,6 +1165,7 @@ export function CodexAccountsOverviewPanel(
           {!loading && overviewAccounts.length === 0 && hasGroupEntryCards && (
             <RedesignEmptyArt kind="accounts" />
           )}
+          </div>
 
           <PaginationControls
             totalItems={pagination.totalItems}

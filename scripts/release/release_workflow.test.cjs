@@ -135,7 +135,9 @@ test("release caches are separated by platform and available to release tags", (
   const cache = fs.readFileSync(path.join(__dirname, "../../.github/actions/host-build-cache/action.yml"), "utf8");
   const mac = fs.readFileSync(path.join(__dirname, "../../.github/actions/macos-release-cache/action.yml"), "utf8");
   assert.match(mac, /shared-key: macos-tauri-release-v1-.*inputs.target/);
-  assert.match(workflow, /cache_target: windows-aarch64/);
+  const { windowsMatrix } = require('./release_scope.cjs');
+  assert.equal(windowsMatrix('all').find(row => row.arch === 'arm64').cache_target, 'windows-aarch64');
+  assert.deepEqual(windowsMatrix('windows-x64-nsis').map(row => [row.arch, row.bundles, row.portable]), [['x64', 'nsis', false]]);
   assert.match(workflow, /target: linux-.*matrix.label/);
   assert.ok(cache.includes('refs/tags/v'));
   assert.match(cache, /shared-key: host-release-v2-\$\{\{ inputs.target \}\}/);
@@ -228,6 +230,7 @@ function runPublishJob(overrides = {}) {
       ...process.env,
       VERSION: "1.2.3",
       GITHUB_REPOSITORY: "example/big-tools",
+      PUBLISHED_TARGETS: "windows-x86_64-nsis",
       TEST_DRAFT: "true",
       TEST_VIEW_STATUS: "0",
       TEST_EDIT_STATUS: "0",
