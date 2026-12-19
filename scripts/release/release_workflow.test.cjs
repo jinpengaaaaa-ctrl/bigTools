@@ -131,7 +131,7 @@ test("Universal consumes this run's verified thin inputs and does not recompile"
   }
 });
 
-test("release caches are separated by platform and available to release tags", () => {
+test("release caches are separated by platform and only trusted main runs populate them", () => {
   const cache = fs.readFileSync(path.join(__dirname, "../../.github/actions/host-build-cache/action.yml"), "utf8");
   const mac = fs.readFileSync(path.join(__dirname, "../../.github/actions/macos-release-cache/action.yml"), "utf8");
   assert.match(mac, /shared-key: macos-tauri-release-v1-.*inputs.target/);
@@ -139,13 +139,55 @@ test("release caches are separated by platform and available to release tags", (
   assert.equal(windowsMatrix('all').find(row => row.arch === 'arm64').cache_target, 'windows-aarch64');
   assert.deepEqual(windowsMatrix('windows-x64-nsis').map(row => [row.arch, row.bundles, row.portable]), [['x64', 'nsis', false]]);
   assert.match(workflow, /target: linux-.*matrix.label/);
-  assert.ok(cache.includes('refs/tags/v'));
   assert.match(cache, /shared-key: host-release-v2-\$\{\{ inputs.target \}\}/);
   assert.match(cache, /workspaces: "\. -> target"/);
   assert.match(cache, /cache-workspace-crates: "false"/);
-  assert.match(cache, /save-if: .*github.event_name != 'pull_request'.*refs\/heads\/main/);
-  assert.match(cache, /if: runner.os != 'macOS'/);
+  const save = cache.match(/save-if: (.*)/)[1];
+  assert.equal(save, "${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}");
+  assert.match(cache, /github.ref != 'refs\/heads\/main'\s+uses: actions\/cache\/restore@v4/);
+  assert.match(cache, /if: >-\s+runner.os != 'macOS' && github.ref == 'refs\/heads\/main' &&[\s\S]*?uses: actions\/cache@v4/);
+  const tools = [...cache.matchAll(/path: (.+)\s+key: (.+)\s+restore-keys: \|\s+(.+)/g)];
+  assert.equal(tools.length, 2);
+  assert.deepEqual(tools[0].slice(1), tools[1].slice(1));
   assert.doesNotMatch(workflow, /Library\/Caches\/tauri|uses: swatinem\/rust-cache/);
+});
+
+test('Windows cache maintenance matches release settings and cannot sign or publish', () => {
+  const warm = fs.readFileSync(path.join(repoRoot, '.github/workflows/windows-cache.yml'), 'utf8');
+  const cache = fs.readFileSync(path.join(repoRoot, '.github/actions/host-build-cache/action.yml'), 'utf8');
+  const win = jobBody('build-windows', 'build-macos-aarch64');
+  const [x64] = require('./release_scope.cjs').windowsMatrix('windows-x64-nsis');
+  const profiles = text => Object.fromEntries([...text.matchAll(/^\s*(CARGO_PROFILE_RELEASE_\w+): (.+)$/gm)].map(m => m.slice(1)));
+  assert.deepEqual(profiles(warm), profiles(workflow));
+  assert.ok(warm.includes(`runs-on: ${x64.platform}`));
+  assert.ok(warm.includes(`WINDOWS_TARGET: ${x64.target}`));
+  assert.ok(warm.split(/\r?\n/).some(line => line.trim() === `target: ${x64.cache_target}`));
+  assert.equal(warm.match(/dtolnay\/rust-toolchain@\S+/)[0], win.match(/dtolnay\/rust-toolchain@\S+/)[0]);
+  assert.match(warm, /branches: \[main\]/);
+  assert.match(warm, /if: github.ref == 'refs\/heads\/main'/);
+  assert.match(warm, /permissions:\s+contents: read/);
+  assert.doesNotMatch(warm, /secrets\.|gh release|upload-artifact|contents: write|pull_request/);
+  assert.match(warm, /uses: \.\/\.github\/actions\/host-build-cache[\s\S]+warm: "true"/);
+  assert.match(cache, /lookup-only: \$\{\{ inputs.warm \}\}/);
+  assert.match(cache, /value: \$\{\{ steps.rust.outputs.cache-hit \}\}/);
+  assert.match(warm, /if: steps.deps.outputs.cache-hit != 'true'\s+shell: bash\s+run: \|[\s\S]*?createUpdaterArtifacts":false/);
+  assert.doesNotMatch(win, /warm:|lookup-only:/);
+  assert.match(win, /TAURI_SIGNING_PRIVATE_KEY: .*secrets.BIGTOOLS_UPDATER_KEY/);
+  assert.match(win, /node scripts\/tauri.cjs build --ci/);
+  assert.match(workflow, /push:\s+tags:\s+- "v\*"/);
+});
+
+test('Windows and frontend builds reuse npm downloads across version bumps, never node_modules', () => {
+  const install = fs.readFileSync(path.join(repoRoot, '.github/actions/install-release-deps/action.yml'), 'utf8');
+  for (const job of [jobBody('prepare-frontend', 'build-windows'), jobBody('build-windows', 'build-macos-aarch64')]) {
+    assert.match(job, /actions\/setup-node@v4[\s\S]+uses: \.\/\.github\/actions\/install-release-deps/);
+    assert.doesNotMatch(job, /cache: "?npm/);
+  }
+  assert.match(install, /npm config get cache/);
+  assert.match(install, /restore-keys: \$\{\{ steps.npm.outputs.prefix \}\}/);
+  assert.match(install, /actions\/cache\/save@v4\s+if: >-\s+github.ref == 'refs\/heads\/main' &&/);
+  assert.match(install, /npm ci --ignore-scripts --prefer-offline/);
+  assert.doesNotMatch(install, /node_modules/);
 });
 
 test("finalizes from one download, checksums the freshly generated manifest and stops if a signature is missing", {

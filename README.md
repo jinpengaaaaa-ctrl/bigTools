@@ -28,6 +28,8 @@
 
 新版本需同步调整 `package.json`、锁文件、Tauri 配置和双语更新日志。运行 `npm run sync-version`，核对 `Cargo.lock` 中的 `big-tools` 版本，提交后推送同版本的 `vX.Y.Z` 标签。GitHub Actions 将按平台打包，生成签名、校验和及更新清单。发布需要 `BIGTOOLS_UPDATER_KEY` 和 `BIGTOOLS_UPDATER_PASSWORD` 两个 Actions 密钥。请勿在仓库中存储私钥。
 
+Windows x64 发布会复用 `main` 上的依赖缓存。Rust 依赖或构建配置变动后，`Windows release cache` 会自动检查缓存，完全匹配时跳过编译。更换工具链或缓存过期时，也可在 Actions 中选择 `main` 手动运行此工作流。它不读取签名密钥，也不发布软件。缓存缺失时，正式发布仍会正常编译和签名。
+
 ## 许可
 
 big Tools 是独立项目，与 OpenAI 无隶属关系。

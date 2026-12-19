@@ -1,0 +1,76 @@
+name: Windows release cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.lock
+      - '**/Cargo.toml'
+      - .cargo/config.toml
+      - rust-toolchain*
+      - .github/actions/host-build-cache/**
+      - .github/workflows/windows-cache.yml
+      - .github/workflows/release.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-cache-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  warm-windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      # Keep the Rust environment identical to the signed Windows build.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "64"
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      WINDOWS_TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ env.WINDOWS_TARGET }}
+
+      - name: Check Windows release dependencies
+        id: deps
+        uses: ./.github/actions/host-build-cache
+        with:
+          target: windows
+          warm: "true"
+
+      - uses: actions/setup-node@v4
+        if: steps.deps.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Prepare unsigned Windows build on cache miss
+        if: steps.deps.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+          node scripts/tauri.cjs build --ci --target "$WINDOWS_TARGET" --bundles nsis \
+            --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Report maintenance result
+        shell: bash
+        env:
+          HIT: ${{ steps.deps.outputs.cache-hit }}
+        run: |
+          if [[ "$HIT" == true ]]; then
+            echo 'Windows x64 dependencies match. Skipped download and compilation.'
+          else
+            echo 'Rebuilt Windows x64 dependencies for the shared release cache.'
+          fi >> "$GITHUB_STEP_SUMMARY"

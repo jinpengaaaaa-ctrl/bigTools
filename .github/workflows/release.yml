@@ -197,10 +197,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
 
       - name: 📦 Install frontend dependencies
-        run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+        uses: ./.github/actions/install-release-deps
 
       - name: 🏗️ Build production frontend assets
         run: npm run build
@@ -240,6 +239,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: 💾 Host build cache
+        id: deps
         uses: ./.github/actions/host-build-cache
         with:
           target: ${{ matrix.cache_target }}
@@ -248,10 +248,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: "npm"
 
       - name: 📦 Install frontend dependencies
-        run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+        uses: ./.github/actions/install-release-deps
 
       - name: 🔄 Sync versions
         run: npm run sync-version
@@ -359,6 +358,7 @@ jobs:
             echo "### 🪟 Windows ${{ matrix.arch }} packages"
             echo
             echo "**Mode:** ${{ needs.prepare-release.outputs.publish == 'true' && 'GitHub Release' || 'Validation artifact' }}"
+            echo "**Exact Rust dependency cache match:** ${{ steps.deps.outputs.cache-hit || 'unknown' }}"
             echo
             if [ "${#assets[@]}" -gt 0 ]; then
               for asset in "${assets[@]}"; do

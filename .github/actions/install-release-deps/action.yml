@@ -1,0 +1,32 @@
+name: Install release dependencies
+description: Reuse the main branch npm download cache and install exactly the locked packages.
+runs:
+  using: composite
+  steps:
+    # Match setup-node's npm cache. A version bump changes package-lock.json even
+    # when all package tarballs are identical, so also try the platform prefix.
+    - id: npm
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache_dir="$(npm config get cache)"
+        echo "path=$cache_dir" >> "$GITHUB_OUTPUT"
+        echo "prefix=node-cache-${RUNNER_OS}-$(node -p process.arch)-npm-" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache/restore@v4
+      id: downloads
+      with:
+        path: ${{ steps.npm.outputs.path }}
+        key: ${{ steps.npm.outputs.prefix }}${{ hashFiles('package-lock.json') }}
+        restore-keys: ${{ steps.npm.outputs.prefix }}
+
+    - shell: bash
+      run: npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+
+    - uses: actions/cache/save@v4
+      if: >-
+        github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+        steps.downloads.outputs.cache-hit != 'true'
+      with:
+        path: ${{ steps.npm.outputs.path }}
+        key: ${{ steps.downloads.outputs.cache-primary-key }}
