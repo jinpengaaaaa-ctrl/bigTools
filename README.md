@@ -6,13 +6,6 @@
 
 [下载桌面版](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest) · [更新记录](CHANGELOG.zh-CN.md) · [桌面端源码](https://github.com/jinpengaaaaa-ctrl/bigTools/tree/main)
 
-## 安装该软件图示教程
-<img width="1116" height="882" alt="1120dfc6e1aca7b811d6059a9f757e3b" src="https://github.com/user-attachments/assets/cca481a2-d09d-4b38-9e8d-e1d7c5772fdf" />
-<img width="1221" height="847" alt="eb2524df6c179a1bb60511078a8fdc51" src="https://github.com/user-attachments/assets/046b92c4-9d0e-4faf-9767-8fe1c13249ef" />
-<img width="850" height="485" alt="1e3750227b18e7f06b8503aefa830a22" src="https://github.com/user-attachments/assets/bef389f3-36ab-4891-a899-18d306772594" />
-<img width="426" height="314" alt="d50e1ebf66427549ee5cbd7355982731" src="https://github.com/user-attachments/assets/83672f06-94a6-4e8b-ae11-d8ddb70d5684" />
-
-
 ## 选择安装包
 
 | 系统 | 推荐下载 |
