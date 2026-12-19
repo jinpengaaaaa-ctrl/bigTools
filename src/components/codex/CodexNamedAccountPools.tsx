@@ -49,6 +49,7 @@ export function CodexNamedAccountPools({
           disabled={busy}
         />
         <button type="button" className="btn btn-primary btn-sm"
+          data-guide-control="create-key"
           onClick={() => void onCreateKey(selectedPool?.id)}
           disabled={busy || Boolean(poolId && !selectedPool)}>
           <Plus size={14} />

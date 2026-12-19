@@ -12,7 +12,6 @@ import { CodexToolPageHeader } from './CodexToolPageHeader';
 import type { CodexRegisteredPage } from './codexPageRegistry';
 import type { CodexTab } from '../CodexOverviewTabsHeader';
 import {
-  CODEX_TOP_TAB_LIMIT,
   createDefaultCodexTopLayout,
   normalizeCodexTopLayout,
   moveCodexTopLayoutTab,
@@ -22,6 +21,7 @@ import {
 interface CodexTopLayoutPageProps {
   pages: CodexRegisteredPage[];
   layout: CodexTopLayoutPreference;
+  visibleTabCount: number;
   onChange: (layout: CodexTopLayoutPreference) => void;
   onBack: () => void;
 }
@@ -29,6 +29,7 @@ interface CodexTopLayoutPageProps {
 export function CodexTopLayoutPage({
   pages,
   layout,
+  visibleTabCount,
   onChange,
   onBack,
 }: CodexTopLayoutPageProps) {
@@ -64,9 +65,9 @@ export function CodexTopLayoutPage({
             onMouseLeave={() => setDraggingTab(null)}>
             {normalizedOrder.map((tab, index) => {
               const meta = pages.find(page => page.id === tab)!;
-              const isTop = index < CODEX_TOP_TAB_LIMIT;
+              const isTop = index < visibleTabCount;
               return (
-                <div className={`codex-top-layout-item${draggingTab === tab ? ' is-dragging' : ''}${index === CODEX_TOP_TAB_LIMIT ? ' is-more-start' : ''}`} key={tab}
+                <div className={`codex-top-layout-item${draggingTab === tab ? ' is-dragging' : ''}${index === visibleTabCount ? ' is-more-start' : ''}`} key={tab}
                   onMouseEnter={(event) => {
                     if (!draggingTab) return;
                     if (!(event.buttons & 1)) { setDraggingTab(null); return; }
@@ -121,7 +122,7 @@ export function CodexTopLayoutPage({
           <p className="codex-top-layout-hint">
             {t(
               'codex.more.topLayoutHint',
-              '“更多”按钮始终显示在右侧，不参与排序或隐藏。',
+              '窗口变窄时，放不下的按钮会按顺序移入“更多”。',
             )}
           </p>
         </div>

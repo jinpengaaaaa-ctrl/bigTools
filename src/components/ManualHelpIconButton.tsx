@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 interface ManualHelpIconButtonProps {
   className: string;
   onClick?: () => void;
+  label?: string;
+  guideId?: string;
   iconSize?: number;
   book?: boolean;
 }
@@ -15,15 +17,18 @@ function openManualPage() {
 export function ManualHelpIconButton({
   className,
   onClick,
+  label,
+  guideId,
   iconSize = 16,
 }: ManualHelpIconButtonProps) {
   const { t } = useTranslation();
-  const manualTitle = t('manual.navTitle', '功能使用手册');
+  const manualTitle = label ?? t('manual.navTitle', '功能使用手册');
 
   return (
     <button
       type="button"
       className={className}
+      data-guide-help={guideId}
       onClick={onClick ?? openManualPage}
       title={manualTitle}
       aria-label={manualTitle}

@@ -51,6 +51,15 @@ html:not([data-reduced-motion="true"]) .account-page-header .page-tabs.filter-ta
 }
 .account-page-header .page-tabs .filter-tab::after { content: none; }
 .account-page-header .filter-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+.account-page-header .codex-page-navigation { position: relative; }
+.account-page-header .codex-page-navigation .page-tabs.filter-tabs { overflow: clip; }
+.account-page-header .codex-page-navigation :is(.filter-tab, .page-tabs-trailing)[inert] {
+  position: absolute; inset: 0 auto auto 0; width: max-content; visibility: hidden; pointer-events: none;
+}
+@container account-header (950px < width <= 1150px) {
+  .account-page-header .codex-page-navigation .page-tabs.filter-tabs > .filter-tab { padding-inline: 6px; gap: 4px; }
+  .account-page-header .codex-page-navigation.page-tabs-row-with-leading { gap: 6px; }
+}
 @container account-header (max-width: 950px) {
   .account-page-header .page-tabs.filter-tabs > .filter-tab { padding-inline: 5px; gap: 3px; }
   .account-page-header .page-tabs-row.page-tabs-row-with-leading { gap: 5px; }
@@ -70,7 +79,7 @@ html:not([data-reduced-motion="true"]) .account-page-header .page-tabs.filter-ta
 }
 
 .account-page-header .page-more-trigger {
-  height: 34px;
+  height: 32px;
   padding-inline: 10px;
   border-radius: var(--radius-sm);
   box-shadow: none;

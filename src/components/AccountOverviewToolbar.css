@@ -189,9 +189,9 @@
   box-shadow: var(--shadow-sm); background: var(--bg-card);
 }
 .bigtools-shell .bigtools-controls > .toolbar.account-overview-toolbar {
-  --account-control-size: 64px;
+  --account-control-size: 32px;
   --account-search-basis: 168px;
-  margin: 0; padding: 20px 24px; gap: 10px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
+  margin: 0; padding: 16px 20px; gap: 8px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none;
 }
 .bigtools-controls .account-overview-toolbar > .toolbar-left { --account-control-size: 44px; }
 .bigtools-controls .account-overview-toolbar .view-switcher { height: var(--account-control-size); }
@@ -208,46 +208,44 @@
 }
 .bigtools-controls .toolbar-right .account-toolbar-more .account-toolbar-action { --account-control-size: 40px; }
 .bigtools-controls > .toolbar.account-overview-toolbar .bigtools-add-account {
-  height: calc(var(--account-control-size) + 8px); padding: 0 20px; margin-inline-start: auto;
-  color: white; gap: 7px; font-size: 18px; font-weight: 700; white-space: nowrap;
-  border-radius: 14px; box-shadow: 0 3px 7px #2f76ff24;
+  height: 36px; padding: 0 7px; margin-inline-start: auto;
+  color: white; gap: 3px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  border-radius: 9px; box-shadow: 0 3px 7px #2f76ff24;
 }
-.bigtools-controls .bigtools-add-account > svg { width: 36px; height: 36px; stroke-width: 2.5; }
+.bigtools-controls .bigtools-add-account > svg { width: 18px; height: 18px; stroke-width: 2.5; }
 .bigtools-shell .bigtools-controls > .account-selection-toolbar.codex-overview-selection-bar {
-  --account-control-size: 54px; padding: 14px 24px 20px; min-width: 0; margin: 0; gap: 10px;
+  --account-control-size: 27px; padding: 12px 20px 16px; min-width: 0; margin: 0; gap: 10px;
   background: color-mix(in srgb, var(--bg-tertiary) 48%, transparent); border: 0; border-top: 1px solid var(--border-light);
   border-radius: 0 0 15px 15px; box-shadow: none;
 }
-.bigtools-controls .codex-overview-selection-actions .btn { font-size: 16px; gap: 8px; padding-inline: 16px; font-weight: 600; }
+.bigtools-controls .codex-overview-selection-actions { gap: 6px; }
+.bigtools-controls .codex-overview-selection-actions .btn {
+  min-height: var(--account-control-size); font-size: 12px; gap: 3px; padding: 0 6px; font-weight: 600; border-radius: 7px;
+}
 .bigtools-controls .codex-overview-selection-actions .btn.btn-secondary { background: var(--bg-card); }
 .bigtools-controls .codex-overview-selection-actions .btn.icon-only { width: var(--account-control-size); padding: 0; }
-.bigtools-controls .codex-overview-selection-actions .btn > svg { width: 26px; height: 26px; }
+.bigtools-controls .codex-overview-selection-actions .btn > svg { width: 13px; height: 13px; }
 .bigtools-controls .codex-overview-select-all { font-size: 16px; }
 .bigtools-controls .codex-overview-select-all input[type="checkbox"] { width: 20px; height: 20px; }
 @media (max-width: 1580px) {
   .bigtools-shell .bigtools-controls > .toolbar.account-overview-toolbar {
-    --account-control-size: 52px; --account-search-basis: 140px; gap: 8px; padding: 15px 18px;
+    --account-search-basis: 140px; padding: 15px 18px;
   }
   .bigtools-controls .account-overview-toolbar > .toolbar-left { --account-control-size: 38px; }
   .bigtools-controls .account-overview-toolbar > .toolbar-left > .search-box { max-width: 245px; }
   .bigtools-shell .bigtools-controls > .account-selection-toolbar.codex-overview-selection-bar {
-    --account-control-size: 44px; padding: 12px 18px 16px;
+    padding: 12px 18px 16px;
   }
-  .bigtools-controls > .toolbar.account-overview-toolbar .bigtools-add-account { padding-inline: 12px; font-size: 16px; }
-  .bigtools-controls .bigtools-add-account > svg { width: 28px; height: 28px; }
-  .bigtools-controls .codex-overview-selection-actions .btn { font-size: 14px; padding-inline: 10px; }
-  .bigtools-controls .codex-overview-selection-actions .btn > svg { width: 20px; height: 20px; }
 }
 @media (max-width: 1320px), (max-height: 700px) {
   .bigtools-shell .bigtools-controls > .toolbar.account-overview-toolbar {
-    --account-control-size: 44px; --account-search-basis: 118px; padding: 12px 14px; gap: 6px;
+    --account-search-basis: 118px; padding: 12px 14px; gap: 6px;
   }
   .bigtools-shell .bigtools-controls > .account-selection-toolbar.codex-overview-selection-bar {
-    --account-control-size: 38px; padding: 10px 14px 12px;
+    padding: 10px 14px 12px;
   }
   .bigtools-controls .account-overview-toolbar > .toolbar-left { --account-control-size: 36px; }
   .bigtools-controls .account-overview-toolbar .view-btn { min-width: 28px; }
-  .bigtools-controls .codex-overview-selection-actions { gap: 6px; }
 }
 @media (max-width: 1180px) {
   .bigtools-controls .account-overview-toolbar > .toolbar-left {

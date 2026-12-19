@@ -213,3 +213,12 @@
 .account-guide-bubble { border-radius: 16px; background: var(--bg-surface); padding: 16px 18px; }
 .account-guide-heading > span { background: var(--accent-light); color: var(--text-caution); border-radius: 99px; font-weight: 650; padding: 3px 9px; }
 .account-guide-actions .btn-primary { background: var(--gradient-primary); }
+
+.account-guide-paused {
+  position: relative; z-index: 100001; flex: 0 1 auto; align-self: center;
+  min-height: 28px; padding: 3px 7px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer;
+}
+.account-guide-paused:hover { background: var(--bg-hover); }
+.account-guide-paused:focus-visible { outline: 2px solid var(--primary); }
+.modal-header:has(> .account-guide-paused) > .modal-close { order: 1; }

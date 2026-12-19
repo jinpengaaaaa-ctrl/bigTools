@@ -1,5 +1,6 @@
 import { TabMoreIcon } from '../icons/BigToolsIcons';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { countVisibleItems } from '../../utils/accountToolbarLayout';
 import { useTranslation } from 'react-i18next';
 import { Clock3, FolderOpen, Globe2, Layers, PanelTop, Server } from 'lucide-react';
 import { CopilotIcon } from '../icons/CopilotIcon';
@@ -20,6 +21,7 @@ import { T3CodeIcon } from '../icons/T3CodeIcon';
 import { OrcaIcon } from '../icons/OrcaIcon';
 import { GeminiIcon } from '../icons/GeminiIcon';
 import { AccountPageHeader } from './AccountPageHeader';
+import type { GuidePlatform } from '../account-guide/model';
 import { PlatformId } from '../../types/platform';
 import {
   findGroupByPlatform,
@@ -66,10 +68,13 @@ export type PlatformOverviewHeaderId =
 
 interface PlatformOverviewTabsHeaderProps<T extends string> {
   platform: PlatformOverviewHeaderId;
+  guidePlatform?: GuidePlatform;
+  onPrepareGuide?: () => void;
   active: T;
   onTabChange?: (tab: T) => void;
   tabs?: T[];
-  tabPlacement?: Partial<Record<T, 'top' | 'more'>>;
+  visibleTabCount?: number;
+  onVisibleTabCountChange?: (count: number) => void;
   pageRegistry?: { id: T; label: string; icon: ReactNode }[];
 }
 
@@ -181,14 +186,19 @@ const CONFIGS: Record<PlatformOverviewHeaderId, PlatformOverviewConfig> = {
 
 export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTab>({
   platform,
+  guidePlatform,
+  onPrepareGuide,
   active,
   onTabChange,
   tabs,
-  tabPlacement,
+  visibleTabCount = Infinity,
+  onVisibleTabCountChange,
   pageRegistry,
 }: PlatformOverviewTabsHeaderProps<T>) {
   const { t } = useTranslation();
   const [moreOpen, setMoreOpen] = useState(false);
+  const leadingRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement | null>(null);
   const { platformGroups } = usePlatformLayoutStore();
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
@@ -277,10 +287,40 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
   };
   const registry = pageRegistry ? Object.fromEntries(pageRegistry.map(page => [page.id, { key: page.id, label: page.label, icon: page.icon }])) : tabLabels;
   const tabSpecs: TabSpec[] = tabOrder.flatMap((tab) => registry[tab] ? [registry[tab]] : []);
-  const visibleTabSpecs = tabSpecs.filter((tab) => tabPlacement?.[tab.key as T] !== 'more');
-  const moreTabSpecs = tabSpecs.filter((tab) => tabPlacement?.[tab.key as T] === 'more');
+  const moreTabSpecs = tabSpecs.slice(visibleTabCount);
   const moreLabel = t('codex.more.title', '更多');
-  const hasMoreMenu = moreTabSpecs.length > 0 || platform === 'codex';
+  const hasMoreMenu = moreTabSpecs.length > 0;
+
+  useLayoutEffect(() => {
+    const strip = tabsRef.current;
+    const row = strip?.parentElement;
+    const leading = leadingRef.current;
+    const trigger = moreRef.current;
+    if (!row || !strip || !leading || !trigger || !onVisibleTabCountChange) return;
+
+    // The inert items stay measurable, even when the menu is closed. Measure the
+    // entire row so toggling More cannot change the available width calculation.
+    const buttons = Array.from(strip.children);
+    const measure = () => {
+      const rowWidth = row.getBoundingClientRect().width;
+      if (!rowWidth) return;
+      const rowGap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      onVisibleTabCountChange(countVisibleItems(
+        rowWidth - leading.getBoundingClientRect().width - rowGap,
+        buttons.map(button => button.getBoundingClientRect().width),
+        parseFloat(getComputedStyle(strip).columnGap) || 0,
+        trigger.getBoundingClientRect().width + rowGap,
+      ));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const element of [row, leading, trigger, ...buttons]) observer.observe(element);
+    return () => observer.disconnect();
+  }, [tabs, pageRegistry, onVisibleTabCountChange]);
+
+  useEffect(() => {
+    if (!hasMoreMenu) setMoreOpen(false);
+  }, [hasMoreMenu]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -304,8 +344,9 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
   }, [moreOpen]);
 
   return (
-    <AccountPageHeader navigationClass={platform === 'codex' ? 'codex-page-navigation' : ''}>
-      <div className="page-tabs-leading">
+    <AccountPageHeader guidePlatform={guidePlatform} onPrepareGuide={onPrepareGuide}
+      navigationClass={platform === 'codex' ? 'codex-page-navigation' : ''}>
+      <div className="page-tabs-leading" ref={leadingRef}>
         <PlatformGroupSwitcher
           currentPlatformId={currentPlatformId}
           currentLabel={currentDisplayName}
@@ -313,11 +354,13 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
           currentGroupId={currentGroup?.id ?? null}
         />
       </div>
-      {visibleTabSpecs.length > 0 ? (
-        <div className="page-tabs filter-tabs">
-          {visibleTabSpecs.map((tab) => (
+      {tabSpecs.length > 0 ? (
+        <div className="page-tabs filter-tabs" ref={tabsRef}>
+          {tabSpecs.map((tab, index) => (
             <button
               key={tab.key}
+              type="button"
+              inert={index >= visibleTabCount}
               className={`filter-tab${active === tab.key ? ' active' : ''}${tab.key.startsWith('plugin:') ? ' plugin-nav-tab' : ''}`}
               title={tab.label}
               aria-label={tab.label}
@@ -330,8 +373,8 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
           ))}
         </div>
       ) : null}
-      {hasMoreMenu ? (
-        <div className="page-tabs-trailing" ref={moreRef}>
+      {onVisibleTabCountChange || hasMoreMenu ? (
+        <div className="page-tabs-trailing" ref={moreRef} inert={!hasMoreMenu}>
           <button
             type="button"
             className={`page-more-trigger${moreOpen ? ' is-open' : ''}${moreTabSpecs.some((tab) => tab.key === active) ? ' is-active' : ''}`}
@@ -345,7 +388,7 @@ export function PlatformOverviewTabsHeader<T extends string = PlatformOverviewTa
             <TabMoreIcon size={18} />
             <span>{moreLabel}</span>
           </button>
-          {moreOpen ? (
+          {moreOpen && hasMoreMenu ? (
             <div className="page-more-menu" role="menu">
               {moreTabSpecs.map((tab) => (
                 <button

@@ -12,6 +12,12 @@
 }
 .bigtools-brand img { width: 38px; height: 38px; object-fit: contain; }
 .bigtools-rail nav { min-height: 0; overflow-y: auto; padding: 2px; }
+.bigtools-rail-watermark {
+  flex: 1 1 0; min-height: 0; display: grid; place-items: center; margin: 0; overflow: hidden;
+  color: color-mix(in srgb, var(--text-muted) 68%, transparent);
+  font-size: 12px; font-weight: 400; letter-spacing: .03em; white-space: nowrap;
+  pointer-events: none; user-select: none;
+}
 .bigtools-actions { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
 .bigtools-rail button {
   position: relative; display: flex; align-items: center; width: 100%; min-height: 44px;
@@ -28,6 +34,12 @@
   content: ''; width: 7px; height: 7px; position: absolute; right: 10px; border-radius: 50%; background: #ff6b35;
 }
 .bigtools-rail button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.bigtools-rail .bigtools-rail-toggle {
+  position: absolute; top: 27px; right: -10px; width: 30px; min-height: 30px; padding: 0; margin: 0;
+  justify-content: center; border-radius: 9px; border-color: var(--border); background: var(--bg-card);
+  box-shadow: var(--shadow-sm); color: var(--text-secondary);
+}
+.bigtools-rail .bigtools-rail-toggle:hover { color: var(--text-info); background: var(--primary-light); }
 .bigtools-shell > .main-wrapper { margin-inline-start: var(--rail-width); padding: 12px 22px 20px; gap: 0; }
 /* The macOS drag region must not intercept clicks on the centered shop button. */
 .bigtools-shell:not(.app-container-windows) > .drag-region { height: 11px; }
@@ -87,21 +99,14 @@
 [data-reduced-motion="true"] .shop-tip { transition: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .shop-tip { transition: none; transform: none; } }
 .bigtools-check-notice { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 12000; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); padding: 12px 18px; font-size: 14px; border-radius: 14px; box-shadow: var(--shadow-md); pointer-events: none; }
-@media (max-width: 1100px) {
-  .bigtools-shell { --rail-width: 72px; }
-  .bigtools-rail { padding-inline: 10px; }
-  .bigtools-brand { padding-inline: 0; justify-content: center; }
-  .bigtools-rail button { justify-content: center; }
-  .bigtools-rail button[aria-current]::after { top: 5px; right: 5px; }
-  .bigtools-rail span, .bigtools-brand strong { display: none; }
-}
 @media (max-height: 680px) {
   .shop-tip { min-height: 36px; }
   .shop-tip img { width: 33px; height: 32px; }
 }
-.bigtools-shell[data-rail-layout="original"] { --rail-width: 72px; }
+.bigtools-shell[data-rail-layout="original"] { --rail-width: 80px; }
 .bigtools-shell[data-rail-layout="original"] .bigtools-rail { padding-inline: 10px; }
-.bigtools-shell[data-rail-layout="original"] .bigtools-brand { padding-inline: 0; justify-content: center; }
+.bigtools-shell[data-rail-layout="original"] .bigtools-rail-watermark { display: none; }
+.bigtools-shell[data-rail-layout="original"] .bigtools-brand { padding-inline: 0 10px; justify-content: center; }
 .bigtools-shell[data-rail-layout="original"] .bigtools-rail button { justify-content: center; }
 .bigtools-shell[data-rail-layout="original"] .bigtools-rail button[aria-current]::after { top: 5px; right: 5px; }
 .bigtools-shell[data-rail-layout="original"] :is(.bigtools-rail span, .bigtools-brand strong) { display: none; }

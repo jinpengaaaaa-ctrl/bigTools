@@ -47,27 +47,10 @@ export function writeProgress(platform: GuidePlatform, progress: Progress) {
   save(prefix + platform, JSON.stringify(progress));
 }
 
-export type GuideStep = { step: 'idle' | 'add' | 'done' } | { step: 'switch'; id: string | null };
 export type AccountRef = { id: string };
-
-export function initialStep(
-  progress: Progress, accounts: readonly AccountRef[], enabled: boolean, manual: boolean,
-): GuideStep {
-  if (!manual && !enabled) return { step: 'idle' };
-  if (progress.stage === 'switch' && accounts.some(account => account.id === progress.id)) {
-    return { step: 'switch', id: progress.id };
-  }
-  if (manual || progress.stage === 'new') {
-    return { step: 'add' };
-  }
-  return { step: 'idle' };
-}
 
 // Manual navigation may lazy-load a page or reactivate the cached Codex view.
 let requested: GuidePlatform | null = null;
-export function requestGuide(platform: GuidePlatform) {
-  requested = platform;
-}
 export function hasGuideRequest(platform: GuidePlatform) {
   return requested === platform;
 }
@@ -77,7 +60,7 @@ export function takeGuideRequest(platform: GuidePlatform) {
   return true;
 }
 
-type GuideEvent = { platform: GuidePlatform; action: 'added'; id: string; staysOpen: boolean }
+type GuideEvent = { platform: GuidePlatform; action: 'added'; id: string }
   | { platform: GuidePlatform; action: 'used'; id: string }
   | { platform: GuidePlatform; action: 'replay' };
 const listeners = new Set<(event: GuideEvent) => void>();
@@ -87,17 +70,18 @@ export function subscribeGuide(listener: (event: GuideEvent) => void) {
 }
 
 export function replayGuide(platform: GuidePlatform) {
+  requested = platform;
   listeners.forEach(listener => listener({ platform, action: 'replay' }));
 }
 
 // Pass only the returned account ID to the presentation layer, never credentials.
-export function guideAdded(platform: GuidePlatform | null, result: unknown, staysOpen = false) {
+export function guideAdded(platform: GuidePlatform | null, result: unknown) {
   if (!platform) return;
   const account: unknown = Array.isArray(result) ? result[0] : result;
   if (!account || typeof account !== 'object' || !('id' in account)) return;
   const id = account.id;
   if (typeof id !== 'string' || !id) return;
-  listeners.forEach(listener => listener({ platform, action: 'added', id, staysOpen }));
+  listeners.forEach(listener => listener({ platform, action: 'added', id }));
 }
 
 export function guideUsed(platform: GuidePlatform | null, id: string) {
@@ -107,36 +91,4 @@ export function guideUsed(platform: GuidePlatform | null, id: string) {
 export function pageForAccount(items: readonly AccountRef[], id: string, size: number) {
   const index = items.findIndex(account => account.id === id);
   return index < 0 ? null : Math.floor(index / size) + 1;
-}
-
-export function methodKey(platform: GuidePlatform) {
-  switch (platform) {
-    case 't3code':
-    case 'orca': return 'link';
-    case 'claude_manager': return 'desktop';
-    case 'claude_cli': return 'cli';
-    case 'gemini_desktop': return 'login';
-    case 'codex': return 'codex';
-    case 'kiro': return 'kiro';
-    case 'grok':
-    case 'zcode': return 'key';
-    case 'windsurf': return 'devin';
-    case 'zed': return 'token';
-    default: return 'standard';
-  }
-}
-
-export function actionKey(platform: GuidePlatform) {
-  switch (platform) {
-    case 't3code':
-    case 'orca': return 'linked';
-    case 'claude_cli': return 'cli';
-    case 'workbuddy':
-    case 'codebuddy_cn': return 'launch';
-    case 'antigravity':
-    case 'codex':
-    case 'qoder':
-    case 'qoder_cn': return 'choose';
-    default: return 'switch';
-  }
 }

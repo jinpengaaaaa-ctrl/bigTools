@@ -14,13 +14,22 @@ export function countVisibleAccountActions(
   }
   const availableAfterFixed = fixedWidth > 0 ? availableWidth - fixedWidth - gap : availableWidth;
   const actionSpace = availableAfterFixed < moreWidth ? availableWidth : availableAfterFixed;
-  const allActionsWidth = actionWidths.reduce((sum, width) => sum + width + gap, -gap);
-  if (allActionsWidth <= actionSpace) return actionWidths.length;
+  return countVisibleItems(actionSpace, actionWidths, gap, moreWidth + gap);
+}
 
-  let usedWidth = moreWidth;
-  for (const [index, width] of actionWidths.entries()) {
-    usedWidth += width + gap;
-    if (usedWidth > actionSpace) return index;
+/** Reserve the overflow trigger and its gap only if the full row cannot fit. */
+export function countVisibleItems(
+  availableWidth: number,
+  widths: number[],
+  gap: number,
+  overflowSpace: number,
+): number {
+  let used = 0;
+  let visibleWithOverflow = 0;
+  for (const [index, width] of widths.entries()) {
+    used += width + (index ? gap : 0);
+    if (used > availableWidth) return visibleWithOverflow;
+    if (used + overflowSpace <= availableWidth) visibleWithOverflow = index + 1;
   }
-  return actionWidths.length;
+  return widths.length;
 }

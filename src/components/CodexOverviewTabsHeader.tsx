@@ -12,14 +12,16 @@ interface CodexOverviewTabsHeaderProps {
   active: CodexTab;
   onTabChange?: (tab: CodexTab) => void;
   tabs?: CodexTab[];
-  tabPlacement?: Partial<Record<CodexTab, 'top' | 'more'>>;
+  visibleTabCount: number;
+  onVisibleTabCountChange: (count: number) => void;
 }
 
 export function CodexOverviewTabsHeader({
   active,
   onTabChange,
   tabs,
-  tabPlacement,
+  visibleTabCount,
+  onVisibleTabCountChange,
   pageRegistry,
 }: CodexOverviewTabsHeaderProps) {
   useEffect(() => {
@@ -35,10 +37,13 @@ export function CodexOverviewTabsHeader({
     <PlatformOverviewTabsHeader
       pageRegistry={pageRegistry}
       platform="codex"
+      guidePlatform="codex"
+      onPrepareGuide={() => onTabChange?.('overview')}
       active={active}
       onTabChange={onTabChange}
       tabs={tabs}
-      tabPlacement={tabPlacement}
+      visibleTabCount={visibleTabCount}
+      onVisibleTabCountChange={onVisibleTabCountChange}
     />
   );
 }

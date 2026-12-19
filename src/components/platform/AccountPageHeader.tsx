@@ -2,15 +2,18 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ManualHelpIconButton } from '../ManualHelpIconButton';
 import { useModernAccounts } from './AccountAppearance';
+import { replayGuide, type GuidePlatform } from '../account-guide/model';
 
 interface Props {
   children: ReactNode;
   onOpenManual?: () => void;
   version?: ReactNode;
   navigationClass?: string;
+  guidePlatform?: GuidePlatform;
+  onPrepareGuide?: () => void;
 }
 
-export function AccountPageHeader({ children, version, onOpenManual, navigationClass = '' }: Props) {
+export function AccountPageHeader({ children, version, onOpenManual, navigationClass = '', guidePlatform, onPrepareGuide }: Props) {
   const { t } = useTranslation();
   const modern = useModernAccounts();
   const content = (
@@ -18,7 +21,9 @@ export function AccountPageHeader({ children, version, onOpenManual, navigationC
       <div className="page-top-strip">
         <div className="page-top-strip-left">
           <span className="page-top-strip-label">{t('settings.general.accountManagement', 'Account')}</span>
-          <ManualHelpIconButton book className="platform-header-help" onClick={onOpenManual} />
+          <ManualHelpIconButton book className="platform-header-help" guideId={guidePlatform}
+            label={guidePlatform ? t('accountGuide.title') : undefined}
+            onClick={guidePlatform ? () => { onPrepareGuide?.(); replayGuide(guidePlatform); } : onOpenManual} />
         </div>
         {version ? <div className="page-top-strip-right">{version}</div>
           : <div className="page-top-strip-right-placeholder" aria-hidden="true" />}

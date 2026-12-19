@@ -267,6 +267,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                       </span>
                     </button>
                     <button
+                      data-guide-oauth
                       className={`modal-tab ${addTab === "oauth" ? "active" : ""}`}
                       onClick={() => openCodexAddModal("oauth")}
                       disabled={importing || tempLoginRunning}
@@ -621,6 +622,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                             className={
                               oauthMethod === "browser" ? "active" : ""
                             }
+                            data-guide-browser-method
                             onClick={() => void handleSwitchBrowserOAuth()}
                             role="tab"
                             aria-selected={oauthMethod === "browser"}
@@ -803,7 +805,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                               )}
                             </div>
                           ) : oauthUrl ? (
-                            <div className="oauth-url-section">
+                            <div className="oauth-url-section" data-guide-browser-actions>
                               {!oauthProxyEnabled && <div className="oauth-link">
                                 <label>
                                   {t("accounts.oauth.linkLabel", "授权链接")}
@@ -827,6 +829,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                                 <button
                                   type="button"
                                   className="btn btn-primary btn-full"
+                                  data-guide-browser-window={oauthProxyEnabled && !isOauthTimeoutState || undefined}
                                   onClick={isOauthTimeoutState ? handleRetryOauthAfterTimeout : handleOpenOauthUrl}
                                 >
                                   {isOauthTimeoutState ? <RefreshCw size={16} /> : <Globe size={16} />}

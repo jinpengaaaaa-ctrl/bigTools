@@ -1,4 +1,4 @@
-import { NavApiServiceIcon, NavSettingsIcon, NavUpdateIcon } from './components/icons/BigToolsIcons';
+import { NavApiServiceIcon, NavCodexIcon, NavSettingsIcon, NavUpdateIcon } from './components/icons/BigToolsIcons';
 import { CLI_PATH_LABELS, isCliPathApp, readCliLaunchPath, saveCliLaunchPath, type CliPathApp } from './utils/cliLaunchPath';
 import { AcpRuntimeHelp, checkAcpRuntime } from './components/codex/AcpRuntimeHelp';
 import { APP_PATH_LABELS, INSTANCE_START_COMMANDS, LAUNCH_ONLY_COMMANDS, readMissingLaunchPathApp, type LaunchPathApp } from './utils/appLaunchPath';
@@ -23,7 +23,7 @@ import { UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, RefreshCw, X } from 'lucide-react';
+import { FolderOpen, PanelLeftClose, PanelLeftOpen, RefreshCw, X } from 'lucide-react';
 import { BootReadyMarker, VisibleBootPage } from './components/BootReadyMarker';
 import { GlobalModal } from './components/GlobalModal';
 import { WindowsOperationDialog } from './components/WindowsOperationDialog';
@@ -94,7 +94,6 @@ import {
 
 import { ShopBanner } from './components/ShopBanner';
 import { useSideNavLayoutStore } from './stores/useSideNavLayoutStore';
-import { CodexIcon } from './components/icons/CodexIcon';
 import brandIcon from './assets/redesign/brand-icon-bot.png';
 import './styles/bigTools.css';
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })));
@@ -330,16 +329,33 @@ function isWindowsPlatform(): boolean {
   return platform.toLowerCase().includes('win');
 }
 
+const narrowRailQuery = '(max-width: 1100px)';
+
 function MainApp() {
   const { t } = useTranslation();
   const isLinux = /^linux\b/i.test(navigator.platform);
   const [showShopBanner, setShowShopBanner] = useState(true);
   const railLayout = useSideNavLayoutStore(state => state.mode);
-  const [page, setCurrentPage] = useState<Page>(() =>
-    localStorage.getItem(ACTIVE_PAGE_STORAGE_KEY) === 'codex-api-service' ? 'codex-api-service' : 'codex');
-  const applyStartupPreference = useCallback((preferred?: string) => {
-    if (preferred === 'codex' || preferred === 'codex-api-service') setCurrentPage(preferred);
+  const setRailLayout = useSideNavLayoutStore(state => state.setMode);
+  const [autoCollapseRail, setAutoCollapseRail] = useState(() => window.matchMedia(narrowRailQuery).matches);
+  useEffect(() => {
+    const media = window.matchMedia(narrowRailQuery);
+    const updateRail = () => setAutoCollapseRail(media.matches);
+    media.addEventListener('change', updateRail);
+    return () => media.removeEventListener('change', updateRail);
   }, []);
+  const railCollapsed = autoCollapseRail || railLayout === 'original';
+  const railToggleLabel = railCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar');
+  const toggleRail = () => {
+    // Let a manual expansion take precedence until the next width breakpoint.
+    setAutoCollapseRail(false);
+    setRailLayout(railCollapsed ? 'classic' : 'original');
+  };
+  const [savedStartupPage] = useState(() => localStorage.getItem(ACTIVE_PAGE_STORAGE_KEY));
+  const [page, setCurrentPage] = useState<Page>(savedStartupPage === 'codex-api-service' ? 'codex-api-service' : 'codex');
+  const applyStartupPreference = useCallback((preferred?: string) => {
+    if (savedStartupPage !== null && (preferred === 'codex' || preferred === 'codex-api-service')) setCurrentPage(preferred);
+  }, [savedStartupPage]);
   const setPage = useMainWindowNavigation(setCurrentPage, applyStartupPreference);
   useEffect(() => {
     if (page === 'codex' || page === 'codex-api-service') localStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page);
@@ -2544,7 +2560,7 @@ function MainApp() {
   return (
     <div
       className={`app-container bigtools-shell${isWindowsPlatform() ? ' app-container-windows' : ''}${isLinux ? ' app-container-linux' : ''}`}
-      data-rail-layout={railLayout}
+      data-rail-layout={railCollapsed ? 'original' : 'classic'}
     >
       <AppBackground />
       {/* 更新通知：活跃状态时保持挂载，关闭后继续保留当前更新状态 */}
@@ -2806,11 +2822,19 @@ function MainApp() {
         </div>
       )}
       <aside className="bigtools-rail">
-        <div className="bigtools-brand"><img src={brandIcon} alt=""/> <strong>big Tools</strong></div>
-        <nav aria-label="Codex">
-          <button aria-current={page === 'codex' || page === 'proxy-management' ? 'page' : undefined} onClick={() => setPage('codex')} title="Codex"><CodexIcon size={21}/><span>Codex</span></button>
+        <div className="bigtools-brand">
+          <img src={brandIcon} alt=""/> <strong>big Tools</strong>
+          <button type="button" className="bigtools-rail-toggle" onClick={toggleRail}
+            aria-controls="bigtools-navigation" aria-expanded={!railCollapsed}
+            aria-label={railToggleLabel} title={railToggleLabel}>
+            {railCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+        </div>
+        <nav id="bigtools-navigation" aria-label="Codex">
+          <button aria-current={page === 'codex' || page === 'proxy-management' ? 'page' : undefined} onClick={() => setPage('codex')} title="Codex"><NavCodexIcon size={23}/><span>Codex</span></button>
           <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><NavApiServiceIcon size={20}/><span>Codex API 服务</span></button>
         </nav>
+        <p className="bigtools-rail-watermark">其他AI功能开发中。。</p>
         <div className="bigtools-actions">
           <button title="检查更新" onClick={() => updateAction.state === 'hidden' ? void runModalUpdateCheck('manual') : handleQuickUpdateActionClick()}>
             <NavUpdateIcon size={18}/><span>{updateAction.state === 'hidden' ? t('common.shared.externalImport.checkUpdate','检查更新') : `更新 ${updateAction.version ?? ''}`}</span>

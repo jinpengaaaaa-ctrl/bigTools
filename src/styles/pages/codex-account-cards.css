@@ -3252,7 +3252,8 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 
 /* The API service is the first grid item and uses the same column as an account. */
 .bigtools-shell :is(.codex-accounts-grid, .codex-group-entry-grid) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px;
+  /* Three columns at the default 1280px window, four at 1920px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(318px, 24vw, 380px)), 1fr)); gap: 16px;
 }
 .bigtools-shell .codex-accounts-page .codex-account-card.codex-local-access-card {
   --codex-local-card-bg: var(--bg-card); --codex-local-card-hover-border: var(--border-hover);
@@ -3277,13 +3278,13 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
   margin-top: auto; container-type: inline-size; row-gap: 10px;
 }
 .bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer {
-  --card-action-size: clamp(36px, (100cqi - 37px) / 7, 56px);
+  --card-action-size: clamp(21px, (100cqi - 37px) / 14, 28px);
   padding-top: 10px; border-top: 1px solid var(--border-light); width: 100%;
 }
 
 /* Identity, usage and actions keep their original controls and drag handles. */
 .bigtools-shell .codex-accounts-grid .codex-account-card:not(.codex-local-access-card) {
-  border-radius: 15px; gap: 9px; padding: 14px 15px 11px; min-width: 0;
+  border-radius: 15px; gap: 9px; padding: 14px 14px 12px; min-width: 0;
 }
 .bigtools-shell .codex-account-card .card-top { margin: 0; gap: 8px; }
 .bigtools-shell .codex-account-card .account-sub-line { row-gap: 5px; flex-wrap: wrap; }
@@ -3303,24 +3304,26 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 .bigtools-shell .bigtools-quota-well .codex-subscription-footer:is(.active,.missing) :is(.codex-subscription-footer-main, .codex-subscription-footer-date, strong) { color: inherit; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom:not(.codex-local-access-card-bottom) {
   container-type: inline-size;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-top: 1px solid var(--border-light); padding-top: 9px;
+  gap: 10px 6px; border-top: 1px solid var(--border-light); padding-top: 9px;
 }
-.bigtools-shell .codex-card-bottom .codex-account-proxy-card { flex-basis: 100%; }
+.bigtools-shell .codex-card-bottom > .codex-speed-control { grid-column: 2; justify-self: end; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer { width: auto; max-width: 100%; padding: 0; margin: 0 0 0 auto; border: 0; overflow: visible; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer .card-actions { width: auto; gap: 6px; justify-content: flex-end; }
 .bigtools-shell .codex-accounts-grid [data-account-card] .card-footer {
-  --card-action-size: clamp(36px, (100cqi - 43px) / 8, 56px);
-  flex-basis: 100%;
+  --card-action-size: clamp(21px, (100cqi - 43px) / 16, 28px);
 }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn {
-  --button-size: var(--card-action-size, 40px);
+  --button-size: var(--card-action-size, 24px);
   flex: 0 0 var(--button-size); width: var(--button-size); height: var(--button-size); padding: 0;
-  border-radius: 12px; background: var(--bg-tertiary); color: var(--text-info);
+  position: relative; border-radius: 6px; background: var(--bg-tertiary); color: var(--text-info);
+}
+.bigtools-shell .codex-account-card .card-actions .card-action-btn::before {
+  content: ''; position: absolute; inset: -2px;
 }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn:hover:not(:disabled) { background: var(--primary-light); }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn.success { color: var(--text-positive); background: var(--plan-plus-bg); }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 11%, transparent); }
 .bigtools-shell .card-action-btn :is(.lucide-tag, .lucide-database) { color: var(--violet); }
 .bigtools-shell .card-action-btn .lucide-file-text { color: var(--accent); }
-.bigtools-shell .codex-account-card .card-action-btn > svg { width: min(28px, 68%); height: min(28px, 68%); }
-.bigtools-shell .codex-account-card .card-action-btn > .bigtools-icon { width: min(34px, 82%); height: min(34px, 82%); }
+.bigtools-shell .codex-account-card .card-action-btn > svg { width: min(14px, 68%); height: min(14px, 68%); }
+.bigtools-shell .codex-account-card .card-action-btn > .bigtools-icon { width: min(17px, 82%); height: min(17px, 82%); }

@@ -1,5 +1,16 @@
 # big Tools changelog
 
+## [1.0.5] - 2026-12-19
+
+- New installations open on Codex. The guide walks through adding an account, authorizing it in the browser, and finding its launch button.
+- Codex API Service has its own guide to members, client keys, the service switch, and the connection address. Skip either guide at any time or replay it from the question mark beside Account Management.
+- The default window fits three account cards per row. Speed controls sit on the right, and navigation actions move into More as the window narrows.
+- The sidebar can collapse. When expanded, a faint note indicates that more AI features are in development. The README includes a four-step illustrated installation guide.
+
+This release includes the Windows x64 setup executable. Existing x64 setup installations can upgrade using Check for updates in the sidebar.
+
+[Source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.5/NOTICE.md)
+
 ## [1.0.4] - 2026-12-19
 
 - Windows opens the regular Codex desktop app without prompting for Skydive.

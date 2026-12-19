@@ -143,6 +143,7 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
   }, [activeTab]);
   const { layout: savedTopLayout, changeLayout: setTopLayout, storageError, retry } = useCodexTopLayoutPreference();
   const pageRegistry = useMemo(() => codexPageRegistry(t), [t]);
+  const [visibleTabCount, setVisibleTabCount] = useState(pageRegistry.length);
   const topLayout = useMemo(() => normalizeCodexTopLayout(savedTopLayout, pageRegistry.map(page => page.id)), [savedTopLayout, pageRegistry]);
   useEffect(() => {
     if (activeTab === 'proxy') {
@@ -230,7 +231,8 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
         active={activeTab}
         onTabChange={(tab) => tab === 'proxy' ? openProxyManagement({ section: 'accounts', platform: 'codex' }) : setActiveTab(tab)}
         tabs={topLayout.order}
-        tabPlacement={topLayout.placement}
+        visibleTabCount={visibleTabCount}
+        onVisibleTabCountChange={setVisibleTabCount}
       />
 
       {activeTab === "overview" && <CodexDeviceRestrictions accounts={accounts} maskAccountText={maskAccountText} />}
@@ -246,6 +248,7 @@ export function CodexAccountsView(props: CodexAccountsViewProps) {
       {activeTab === "top-layout" && <CodexTopLayoutPage
         pages={pageRegistry}
         layout={topLayout}
+        visibleTabCount={visibleTabCount}
         onChange={setTopLayout}
         onBack={() => setActiveTab("overview")}
       />}

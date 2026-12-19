@@ -1,16 +1,12 @@
 import { readDurableUiSetting, saveDurableUiSetting } from './durableUiSettings';
 import type { CodexTab } from '../components/CodexOverviewTabsHeader';
 
-export type CodexTopTabPlacement = 'top' | 'more';
-
 export interface CodexTopLayoutPreference {
   order: CodexTab[];
-  placement: Record<CodexTab, CodexTopTabPlacement>;
 }
 
 export const CODEX_TOP_LAYOUT_STORAGE_KEY = 'agtools.codex.top_layout.v1';
 export const CODEX_TOP_LAYOUT_UPDATED_EVENT = 'codex:top-layout-updated';
-export const CODEX_TOP_TAB_LIMIT = 5;
 
 export const CODEX_TOP_LAYOUT_TABS: CodexTab[] = [
   'overview',
@@ -46,12 +42,8 @@ export function normalizeCodexTopLayout(value: unknown, availableTabs: CodexTab[
     }
   }
 
-  // Placement is derived, never an independent preference (including legacy data).
-  const placement = Object.fromEntries(order.map((tab, index) => [
-    tab, index < CODEX_TOP_TAB_LIMIT ? 'top' : 'more',
-  ])) as CodexTopLayoutPreference['placement'];
-
-  return { order, placement };
+  // Only the order persists. Placement depends on the live header width.
+  return { order };
 }
 
 export function moveCodexTopLayoutTab(

@@ -614,9 +614,9 @@ export function CodexAccountsOverviewPanel(
                 <Plus size={32} />
                 <span>{t("common.shared.addAccount", "添加账号")}</span>
               </button>
-              <AccountGuide platform="codex" active={props.active} ready={page.guideReady}
-                accounts={accounts} currentId={overviewCurrentAccountId} items={props.filteredAccounts} pagination={pagination}
-                open={props.showAddModal || props.batchImportOpen} close={props.closeCodexAddModal} busy={props.importing || props.addStatus === 'loading'} />
+              <AccountGuide active={props.active} ready={page.guideReady} accounts={accounts} items={filteredAccounts}
+                pagination={pagination} open={props.showAddModal} oauthSelected={props.addTab === 'oauth'}
+                browserSelected={props.oauthMethod === 'browser'} proxyEnabled={props.oauthProxyEnabled} />
               <button
                 className="btn btn-secondary icon-only"
                 onClick={() => { void planOverview.reload(); handleRefreshAll(); }}

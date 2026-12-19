@@ -6,6 +6,24 @@
 
 [下载桌面版](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/latest) · [更新记录](CHANGELOG.zh-CN.md) · [桌面端源码](https://github.com/jinpengaaaaa-ctrl/bigTools/tree/main)
 
+# 安装该软件图示教程
+
+1. 打开仓库首页，点击右侧的 **Releases**。
+
+   ![仓库首页右侧标出的 Releases 入口](docs/install/01-open-releases.png)
+
+2. 选择带有 **Latest** 标记的版本。如果下载列表已折叠，点击 **Show all … assets** 展开。
+
+   ![在发布页面选择版本并展开全部下载文件](docs/install/02-show-assets.png)
+
+3. 根据电脑系统和处理器选择安装包。以 Windows x64 为例，点击文件名以 `x64-setup.exe` 结尾的安装程序。图中的版本号仅作示例。
+
+   ![Windows x64 安装程序在下载列表中的位置](docs/install/03-download-installer.png)
+
+4. 下载完成后，双击安装程序，按窗口提示完成安装。
+
+   ![双击已下载的 Windows 安装程序](docs/install/04-run-installer.png)
+
 ## 选择安装包
 
 | 系统 | 推荐下载 |

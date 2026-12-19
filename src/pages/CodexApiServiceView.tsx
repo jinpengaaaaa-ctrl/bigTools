@@ -35,6 +35,7 @@ import { CodexSpeedControl } from "../components/codex/CodexSpeedControl";
 import { Activity, BadgeDollarSign, ChevronDown, Check, CircleAlert, Copy, FolderPlus, Gauge, Image, Pin, PinOff, Play, Plus, Power, Route, SlidersHorizontal, Trash2, Undo2, Wrench, X } from 'lucide-react';
 import { CodexIcon } from "../components/icons/CodexIcon";
 import { AccountPageHeader } from '../components/platform/AccountPageHeader';
+import { ServiceTabGuide } from '../components/account-guide/ServiceTabGuide';
 import { PlatformGroupSwitcher } from "../components/platform/PlatformGroupSwitcher";
 import { resolveGroupChildName } from "../stores/usePlatformLayoutStore";
 import { getPlatformLabel } from "../utils/platformMeta";
@@ -70,6 +71,13 @@ import type {
 } from "./CodexApiServicePage";
 
 export type CodexApiServiceViewProps = ReturnType<typeof useCodexApiServicePageController> & { active: boolean };
+
+const codexApiGuideSteps = [
+  { tab: 'accounts', control: 'members', titleKey: 'codex.apiService.tabs.accounts', hintKey: 'accountGuide.apiMembersHint' },
+  { tab: 'keys', control: 'create-key', titleKey: 'codex.apiService.tabs.keys', hintKey: 'accountGuide.apiKeysHint' },
+  { tab: 'overview', control: 'power', titleKey: 'codex.localAccess.title', hintKey: 'accountGuide.apiPowerHint' },
+  { tab: 'overview', control: 'address', titleKey: 'codex.localAccess.configTitle', hintKey: 'accountGuide.apiAddressHint' },
+] as const;
 
 /** 渲染 CodexApiServicePage 的界面；业务状态与动作统一由 Controller 提供。 */
 export function CodexApiServiceView(props: CodexApiServiceViewProps) {
@@ -338,8 +346,10 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
   const localAccessStatus = resolveCodexLocalAccessRuntimeStatus(collection, state);
   const keyRecoveryRequired = isCodexGatewayKeyRecoveryError(state?.lastError);
   return (
-    <div className="codex-api-service-page">
-      <AccountPageHeader>
+    <div className="codex-api-service-page" data-guide-page={currentPlatformId}>
+      <ServiceTabGuide service={currentPlatformId} active={props.active} tab={activeTab}
+        onTabChange={setActiveTab} steps={codexApiGuideSteps} />
+      <AccountPageHeader guidePlatform={currentPlatformId}>
         <div className="page-tabs-leading">
           <PlatformGroupSwitcher
             currentPlatformId={currentPlatformId}
@@ -360,6 +370,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
           {serviceTabs.map((tab) => (
             <button
               key={tab.key}
+              data-guide-tab={tab.key}
               className={`filter-tab${activeTab === tab.key ? " active" : ""}`}
               onClick={() => setActiveTab(tab.key)}
             >
@@ -477,6 +488,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
             <button
               type="button"
               className={`btn ${collection?.enabled ? "btn-danger" : "btn-secondary"}`}
+              data-guide-control="power"
               onClick={() => void handleToggleEnabled()}
               disabled={!collection || busy || activating || sidecarRestarting || (!collection.enabled && testDialogRunning)}
             >
@@ -643,7 +655,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                 <h2>{t("codex.localAccess.configTitle", "服务配置")}</h2>
               </div>
               <div className="codex-api-service-config-list">
-                <label>
+                <label data-guide-control="address">
                   <span>Base URL</span>
                   <div className="codex-api-service-copy-row">
                     <code>{baseUrl}</code>
@@ -1704,6 +1716,7 @@ export function CodexApiServiceView(props: CodexApiServiceViewProps) {
                   <button
                     type="button"
                     className="btn btn-primary btn-sm"
+                    data-guide-control="members"
                     onClick={() => setMemberModalOpen(true)}
                     disabled={busy || !collection}
                   >
