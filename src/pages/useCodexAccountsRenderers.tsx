@@ -1258,7 +1258,6 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
             isLocalAccessCurrent ? "current" : ""
           } ${showLocalAccessDetails ? "is-expanded" : "is-collapsed"}`}
         >
-          <div className="bigtools-access-identity">
           <div className="folder-inline-header codex-local-access-header">
             {isGridLocalAccessCard ? (
               <>
@@ -1386,12 +1385,6 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
           </div>
           <div className="account-sub-line">
             <CodexAccountProxyButton account={apiServiceProxyAccount(t("codex.localAccess.title"))} />
-            {isGridLocalAccessCard && (
-              <button type="button" className="bigtools-member-pill" onClick={openLocalAccessMemberPicker} disabled={localAccessBusy}>
-                {localAccessMemberCountLabel} · {t("codex.localAccess.modal.manageMembers")}
-              </button>
-            )}
-          </div>
           </div>
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="summary" />
           <CodexAccountProxyCard account={apiServiceProxyAccount(t("codex.localAccess.title"))} placement="detailed" />
@@ -1527,7 +1520,6 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
                     {t("codex.api.oauthBinding.actionShort", "绑定")}
                   </button>
                 </div>
-                {isGridLocalAccessCard && <div className="bigtools-access-scope">{accessScope}</div>}
                 {quotaRuntimeLine && <div className="codex-local-access-quota-runtime">{quotaRuntimeLine}</div>}
                 {quotaReserveWarningLine && (
                   <div
@@ -1703,7 +1695,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               )}
   
               <div className="codex-card-bottom codex-local-access-card-bottom">
-                {!isGridLocalAccessCard && accessScope}
+                {accessScope}
                 <div
                   className={`card-footer codex-local-access-footer ${
                     importApiServiceGuideCount !== null &&

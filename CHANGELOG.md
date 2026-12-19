@@ -1,5 +1,16 @@
 # big Tools changelog
 
+## [1.0.4] - 2026-12-19
+
+- Windows opens the regular Codex desktop app without prompting for Skydive.
+- Fixed the browser launch error when adding an account. The system default, installed browsers, and custom browsers are available again.
+- Enlarged toolbar and card actions, emphasized Add account, shortened the search field, and increased padding.
+- The API service now occupies the first grid cell. Its empty illustration remains, with network scope and speed controls in the footer.
+
+This release provides the Windows x64 setup executable. Use Check for updates in the sidebar to upgrade.
+
+[Source and attribution](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.4/NOTICE.md)
+
 ## [1.0.3] - 2026-12-19
 
 - Choose app or Skydive when the Windows Store installation registers both Codex entries. The choice applies to default and managed desktop launches.

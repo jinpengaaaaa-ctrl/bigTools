@@ -606,11 +606,13 @@ export function CodexAccountsOverviewPanel(
             </div>
             <div className="toolbar-right">
               <button data-guide-add
-                className="btn btn-primary icon-only"
+                className="btn btn-primary bigtools-add-account"
+                aria-label={t("common.shared.addAccount", "添加账号")}
                 onClick={() => openCodexAddModal("tempLogin")}
                 title={t("common.shared.addAccount", "添加账号")}
               >
-                <Plus size={14} />
+                <Plus size={32} />
+                <span>{t("common.shared.addAccount", "添加账号")}</span>
               </button>
               <AccountGuide platform="codex" active={props.active} ready={page.guideReady}
                 accounts={accounts} currentId={overviewCurrentAccountId} items={props.filteredAccounts} pagination={pagination}

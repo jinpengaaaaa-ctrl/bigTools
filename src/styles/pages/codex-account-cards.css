@@ -2301,7 +2301,7 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
   border-radius: 10px;
 }
 
-.codex-accounts-page .toolbar .btn.icon-only svg {
+.codex-accounts-page .toolbar:not(.account-overview-toolbar) .btn.icon-only svg {
   width: 14px;
   height: 14px;
 }
@@ -3250,62 +3250,35 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
   }
 }
 
-/* The service spans the overview grid. Optional pool summaries and errors flow below it. */
+/* The API service is the first grid item and uses the same column as an account. */
 .bigtools-shell :is(.codex-accounts-grid, .codex-group-entry-grid) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 425px), 1fr)); gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px;
 }
-.bigtools-shell .codex-account-card.codex-local-access-card {
+.bigtools-shell .codex-accounts-page .codex-account-card.codex-local-access-card {
   --codex-local-card-bg: var(--bg-card); --codex-local-card-hover-border: var(--border-hover);
   --codex-local-card-hover-shadow: var(--shadow-md);
-  min-height: 0; background: var(--bg-card); border-color: var(--border); border-radius: 15px;
-  box-shadow: var(--shadow-sm); min-width: 0; padding: 12px 14px; gap: 12px;
+  min-height: 0; min-width: 0; background: var(--bg-card); border-radius: 15px;
+  box-shadow: var(--shadow-sm); padding: 16px 14px 12px; gap: 10px;
 }
-.bigtools-access-identity { display: contents; }
-.bigtools-member-pill {
-  background: var(--primary-light); color: var(--text-info); padding: 4px 9px; font: 600 11px/1.5 var(--font-sans);
-  border: 0; border-radius: 99px; cursor: pointer;
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-header {
+  gap: 6px; flex-wrap: wrap; margin: 0;
 }
-.bigtools-member-pill:hover { box-shadow: inset 0 0 0 1px var(--border-hover); }
-.bigtools-access-scope { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
-.bigtools-shell .codex-local-access-card .codex-local-access-meta {
-  min-width: 0; background: var(--quota-well); border-radius: 12px; padding: 7px 10px; gap: 5px 10px;
-}
-.bigtools-shell .codex-local-access-meta > * { min-width: 0; }
-.bigtools-shell .codex-local-access-row { gap: 4px; }
-.bigtools-shell .codex-local-access-row-actions { gap: 2px; flex: none; }
-.bigtools-shell .codex-local-access-code { flex: 1; width: 0; min-width: 0; font-size: 11px; white-space: normal; overflow-wrap: anywhere; padding-inline: 0; }
-.bigtools-shell .codex-local-access-meta .codex-local-access-oauth-line { margin: 0; }
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-header-actions { gap: 5px; margin-inline-start: auto; }
+.bigtools-shell .codex-local-access-card--grid .account-sub-line { margin: 0; }
+.bigtools-shell .codex-local-access-card .codex-local-access-meta { min-width: 0; gap: 6px; }
+.bigtools-shell .codex-local-access-row { gap: 6px; }
+.bigtools-shell .codex-local-access-row-actions { gap: 3px; flex: none; }
+.bigtools-shell .codex-local-access-code { flex: 1; min-width: 0; font-size: 11px; padding-inline: 0; }
 .bigtools-shell .codex-local-access-card .codex-service-empty-members { text-align: center; }
-@media (min-width: 900px) {
-  .bigtools-shell .codex-account-card.codex-local-access-card--grid {
-    grid-column: 1 / -1; display: grid; align-items: center;
-    grid-template-columns: minmax(242px, .9fr) minmax(0, 2fr) 220px;
-  }
-  .bigtools-shell .codex-local-access-card--grid > * { grid-column: 1 / -1; min-width: 0; }
-  .bigtools-shell .codex-local-access-card--grid > .bigtools-access-identity {
-    display: grid; grid-column: 1; grid-row: 1; gap: 8px;
-  }
-  .bigtools-access-identity .codex-local-access-header { margin: 0; gap: 6px; flex-wrap: wrap; }
-  .bigtools-access-identity .codex-local-access-header-actions { gap: 4px; }
-  .bigtools-access-identity .account-sub-line { flex-wrap: wrap; margin: 0; gap: 7px; }
-  .bigtools-shell .codex-local-access-card--grid > .codex-local-access-meta {
-    grid-column: 2; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
-  }
-  .codex-local-access-meta :is(.codex-local-access-quota-runtime, .codex-local-access-quota-reserve-warning) { grid-column: 1 / -1; }
-  .bigtools-shell .codex-local-access-card--grid > .codex-local-access-card-bottom {
-    grid-column: 3; grid-row: 1; display: block; margin: 0; padding: 0; border: 0;
-  }
-  .bigtools-shell .codex-local-access-card--grid .codex-local-access-footer { border: 0; padding: 0; margin: 0; overflow: visible; }
-  .bigtools-shell .codex-local-access-card--grid .card-actions { justify-content: center; gap: 4px; }
+.bigtools-shell .codex-local-access-card--grid .codex-service-empty-members .bigtools-empty-art {
+  width: 94px; height: 94px; margin-bottom: 8px;
 }
-@media (min-width: 900px) and (max-width: 1220px) {
-  .bigtools-shell .codex-account-card.codex-local-access-card--grid { grid-template-columns: 232px minmax(0, 1fr) 124px; gap: 8px; padding-inline: 10px; }
-  .bigtools-shell .codex-local-access-card--grid > .codex-local-access-meta { column-gap: 6px; padding-inline: 6px; }
-  .bigtools-shell .codex-local-access-card--grid .card-actions { gap: 3px; }
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom {
+  margin-top: auto; container-type: inline-size; row-gap: 10px;
 }
-@media (max-width: 1040px), (min-width: 1101px) and (max-width: 1260px) {
-  .bigtools-shell .codex-local-access-card--grid .codex-local-access-row { flex-wrap: wrap; align-content: center; }
-  .bigtools-shell .codex-local-access-card--grid .codex-local-access-code { order: 3; flex: 1 0 100%; }
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer {
+  --card-action-size: clamp(36px, (100cqi - 37px) / 7, 56px);
+  padding-top: 10px; border-top: 1px solid var(--border-light); width: 100%;
 }
 
 /* Identity, usage and actions keep their original controls and drag handles. */
@@ -3329,17 +3302,25 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 .bigtools-shell .bigtools-quota-well .codex-subscription-footer.missing { background: var(--plan-free-bg); color: var(--plan-free-color); }
 .bigtools-shell .bigtools-quota-well .codex-subscription-footer:is(.active,.missing) :is(.codex-subscription-footer-main, .codex-subscription-footer-date, strong) { color: inherit; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom:not(.codex-local-access-card-bottom) {
+  container-type: inline-size;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-top: 1px solid var(--border-light); padding-top: 9px;
 }
 .bigtools-shell .codex-card-bottom .codex-account-proxy-card { flex-basis: 100%; }
-.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer { width: auto; padding: 0; margin: 0 0 0 auto; border: 0; overflow: visible; }
-.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer .card-actions { width: auto; gap: 4px; justify-content: flex-end; }
+.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer { width: auto; max-width: 100%; padding: 0; margin: 0 0 0 auto; border: 0; overflow: visible; }
+.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer .card-actions { width: auto; gap: 6px; justify-content: flex-end; }
+.bigtools-shell .codex-accounts-grid [data-account-card] .card-footer {
+  --card-action-size: clamp(36px, (100cqi - 43px) / 8, 56px);
+  flex-basis: 100%;
+}
 .bigtools-shell .codex-account-card .card-actions .card-action-btn {
-  flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; background: var(--bg-tertiary); color: var(--text-info);
+  --button-size: var(--card-action-size, 40px);
+  flex: 0 0 var(--button-size); width: var(--button-size); height: var(--button-size); padding: 0;
+  border-radius: 12px; background: var(--bg-tertiary); color: var(--text-info);
 }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn:hover:not(:disabled) { background: var(--primary-light); }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn.success { color: var(--text-positive); background: var(--plan-plus-bg); }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 11%, transparent); }
 .bigtools-shell .card-action-btn :is(.lucide-tag, .lucide-database) { color: var(--violet); }
 .bigtools-shell .card-action-btn .lucide-file-text { color: var(--accent); }
-.bigtools-shell .card-action-btn .bigtools-icon { width: 17px; height: 17px; }
+.bigtools-shell .codex-account-card .card-action-btn > svg { width: min(28px, 68%); height: min(28px, 68%); }
+.bigtools-shell .codex-account-card .card-action-btn > .bigtools-icon { width: min(34px, 82%); height: min(34px, 82%); }

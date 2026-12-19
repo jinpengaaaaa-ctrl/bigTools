@@ -30,8 +30,12 @@ export function AccountOverviewToolbar({ children, className = '' }: {
       const more = container.querySelector<HTMLElement>('.account-toolbar-more');
       if (!more) return;
 
-      const fixed = Array.from(container.querySelectorAll<HTMLElement>(
-        ':scope > :is(.toolbar-left, .toolbar-right) > :not(.account-toolbar-actions)',
+      // When the filters occupy their own row, all of the next row is available for actions.
+      const left = container.querySelector<HTMLElement>(':scope > .toolbar-left');
+      const sharedRow = !left || getComputedStyle(left).display === 'contents';
+      const fixed = Array.from(container.querySelectorAll<HTMLElement>(sharedRow
+        ? ':scope > :is(.toolbar-left, .toolbar-right) > :not(.account-toolbar-actions)'
+        : ':scope > .toolbar-right > :not(.account-toolbar-actions)',
       )).filter(element => element.getClientRects().length);
       const actions = Array.from(container.querySelectorAll<HTMLElement>(
         '.account-toolbar-actions .account-toolbar-action',

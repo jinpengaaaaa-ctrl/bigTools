@@ -93,9 +93,9 @@ impl Drop for PendingReceipt {
 }
 
 impl LaunchRequest {
-    fn child_command(&self, entry_args: &[&str]) -> Command {
+    fn child_command(&self) -> Command {
         let mut command = Command::new(&self.executable);
-        command.args(entry_args).args(&self.args).envs(self.env.iter().cloned());
+        command.args(&self.args).envs(self.env.iter().cloned());
         // No launch payload or inherited Codex profile reaches the official client.
         command.env_remove(PAYLOAD_ENV);
         command.env_remove("CODEX_CLI_PATH");
@@ -177,10 +177,9 @@ fn registered_entry(
     if !request.family_name.eq_ignore_ascii_case(family) {
         return None;
     }
-    let mut matches = super::codex_manifest_entries(root, Path::new(&request.executable), manifest)?
-        .into_iter().filter(|entry| entry.app_id.eq_ignore_ascii_case(&request.app_id));
-    let entry = matches.next()?;
-    matches.next().is_none().then_some(entry)
+    let entries = super::codex_manifest_entries(root, Path::new(&request.executable), manifest)?;
+    let entry = super::regular_codex_entry(&entries, |entry| &entry.app_id)?;
+    entry.app_id.eq_ignore_ascii_case(&request.app_id).then(|| entry.clone())
 }
 
 #[cfg(target_os = "windows")]
@@ -218,14 +217,10 @@ fn launch(request: &LaunchRequest) -> LaunchReply {
             helper_has_console,
         };
     }
-    // Explorer applies the manifest parameters automatically. Our helper creates
-    // the child itself, so it must forward the registered Skydive switch.
-    let entry_args: &[&str] = match entry.parameters.trim() {
-        "" => &[],
-        "--open-skydive" if entry.app_id.eq_ignore_ascii_case("Skydive") => &["--open-skydive"],
-        _ => return LaunchReply::Failed { message: "Unsupported Codex entry parameters".into() },
-    };
-    match request.child_command(entry_args).spawn() {
+    if !entry.parameters.trim().is_empty() {
+        return LaunchReply::Failed { message: "Unsupported Codex entry parameters".into() };
+    }
+    match request.child_command().spawn() {
         Ok(child) => LaunchReply::Spawned {
             pid: child.id(),
             validation_us,

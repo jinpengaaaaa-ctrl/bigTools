@@ -87,7 +87,6 @@ fn launch_codex_default_with_path_fallback(
         match attempt(&path) {
             Ok(launched) => Some(Ok(launched)),
             Err(CodexDefaultLaunchFailure::Dispatched(error)) => Some(Err(error)),
-            Err(CodexDefaultLaunchFailure::NotStarted(error)) if error == CODEX_ENTRY_CANCELLED => Some(Err(error)),
             Err(CodexDefaultLaunchFailure::NotStarted(error)) => {
                 missing_only &= error == app_path_missing_error("codex");
                 crate::modules::logger::log_warn(&format!(

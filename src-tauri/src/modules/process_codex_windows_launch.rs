@@ -47,7 +47,7 @@ fn codex_package_hint_from_manifest(path: &Path, text: &str) -> Option<CodexRegi
     let family_name = codex_store_package_family_from_path(path)?;
     let root = windowsapps_install_location_from_launch_path(path)?;
     let entries = codex_manifest_entries(Path::new(&root), path, text)?;
-    let [entry] = entries.as_slice() else { return None };
+    let entry = regular_codex_entry(&entries, |entry| &entry.app_id)?;
     let app_id = entry.app_id.clone();
     Some(CodexRegisteredLaunch {
         family_name,
@@ -57,6 +57,7 @@ fn codex_package_hint_from_manifest(path: &Path, text: &str) -> Option<CodexRegi
 }
 
 #[cfg(target_os = "windows")]
+#[derive(Clone)]
 struct CodexManifestEntry {
     app_id: String,
     parameters: String,
@@ -317,46 +318,43 @@ fn parse_codex_registered_launch(output: &str) -> Result<Vec<CodexRegisteredLaun
 }
 
 #[cfg(target_os = "windows")]
-const CODEX_ENTRY_CANCELLED: &str = "已取消启动 Codex 客户端";
+fn regular_codex_entry<T>(entries: &[T], id: impl Fn(&T) -> &str) -> Option<&T> {
+    // Older packages may use a different ID for their single desktop entry.
+    if let [entry] = entries {
+        return (!id(entry).eq_ignore_ascii_case("Skydive")).then_some(entry);
+    }
+    let mut regular = entries.iter().filter(|entry| id(entry).eq_ignore_ascii_case("App"));
+    let entry = regular.next()?;
+    regular.next().is_none().then_some(entry)
+}
 
 #[cfg(target_os = "windows")]
 fn select_codex_registered_launch(
-    mut entries: Vec<CodexRegisteredLaunch>,
+    entries: Vec<CodexRegisteredLaunch>,
 ) -> Result<Option<CodexRegisteredLaunch>, String> {
-    use tauri::Manager;
-    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogResult};
-
-    if entries.len() <= 1 {
-        return Ok(entries.pop());
+    if entries.is_empty() {
+        return Ok(None);
     }
-    let regular = entries.iter().position(|entry| entry.app_id.eq_ignore_ascii_case("app"));
-    let skydive = entries.iter().position(|entry| entry.app_id.eq_ignore_ascii_case("Skydive"));
-    let (Some(regular), Some(skydive)) = (regular, skydive) else {
-        return Err("Unrecognized combination of registered Codex entries".into());
-    };
-    if entries.len() != 2
-        || !entries[regular].family_name.eq_ignore_ascii_case(&entries[skydive].family_name)
-        || !entries[regular].executable.eq_ignore_ascii_case(&entries[skydive].executable)
-    {
+    let regular = regular_codex_entry(&entries, |entry| &entry.app_id)
+        .ok_or("No unique Codex desktop entry registered")?;
+    if entries.iter().any(|entry| {
+        !entry.family_name.eq_ignore_ascii_case(&regular.family_name)
+            || !entry.executable.eq_ignore_ascii_case(&regular.executable)
+    }) {
         return Err("Conflicting registered Codex applications".into());
     }
-    // This runs on the launch worker, outside PowerShell's bounded registration query.
-    let app = crate::get_app_handle().ok_or("Codex entry chooser unavailable")?;
-    let zh = config::get_user_config().language.to_ascii_lowercase().starts_with("zh");
-    let (message, normal, special, cancel) = if zh {
-        ("请选择本次要启动的 Codex 入口。", "app（常规桌面端）", "Skydive（特殊启动模式）", "取消")
-    } else {
-        ("Choose a Codex entry for this launch.", "app (desktop)", "Skydive (special mode)", "Cancel")
-    };
-    let mut dialog = app.dialog().message(message).title("big Tools · Codex")
-        .buttons(MessageDialogButtons::YesNoCancelCustom(normal.into(), special.into(), cancel.into()));
-    if let Some(window) = app.get_webview_window("main") {
-        dialog = dialog.parent(&window);
-    }
-    match dialog.blocking_show_with_result() {
-        MessageDialogResult::Custom(button) if button == normal => Ok(Some(entries.swap_remove(regular))),
-        MessageDialogResult::Custom(button) if button == special => Ok(Some(entries.swap_remove(skydive))),
-        _ => Err(CODEX_ENTRY_CANCELLED.into()),
+    Ok(Some(regular.clone()))
+}
+
+#[cfg(all(test, target_os = "windows"))]
+#[test]
+fn codex_prefers_desktop_and_never_falls_back_to_skydive() {
+    let choose = |ids: &[&str]| regular_codex_entry(ids, |id| *id).map(|id| id.to_string());
+    assert_eq!(choose(&["Skydive", "App"]).as_deref(), Some("App"));
+    assert_eq!(choose(&["app", "skydive"]).as_deref(), Some("app"));
+    assert_eq!(choose(&["Desktop"]).as_deref(), Some("Desktop"));
+    for ids in [&["Skydive"][..], &["App", "APP"], &["Unknown", "Skydive"]] {
+        assert!(choose(ids).is_none());
     }
 }
 
@@ -365,7 +363,7 @@ fn refresh_codex_registered_entry(
     path: &Path,
     previous: &CodexRegisteredLaunch,
 ) -> Result<CodexRegisteredLaunch, String> {
-    query_codex_registered_launches(path)?.into_iter().find(|entry| {
+    select_codex_registered_launch(query_codex_registered_launches(path)?)?.filter(|entry| {
         entry.family_name.eq_ignore_ascii_case(&previous.family_name)
             && entry.app_id.eq_ignore_ascii_case(&previous.app_id)
     }).ok_or_else(|| format!("Codex entry {} is no longer registered", previous.app_id))
@@ -404,7 +402,7 @@ fn build_codex_windows_profile_args(
     while let Some(arg) = input.next() {
         if arg == "--user-data-dir" {
             let _ = input.next();
-        } else if !arg.starts_with("--user-data-dir=") {
+        } else if !arg.starts_with("--user-data-dir=") && !arg.eq_ignore_ascii_case("--open-skydive") {
             args.push(arg);
         }
     }
