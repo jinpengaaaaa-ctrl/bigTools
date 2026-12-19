@@ -1,20 +1,20 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ActionHelpIcon } from '../icons/BigToolsIcons';
+import { CodexGuidePreviewDialog, CodexGuideSample } from './CodexGuidePreview';
 import { GuideBubble } from './GuideBubble';
-import { pageForAccount, replayGuide, subscribeGuide, type AccountRef, type GuidePlatform } from './model';
+import { replayGuide, type GuidePlatform } from './model';
+import { useCodexGuideSteps, type CodexGuideStateProps } from './useCodexGuideSteps';
 import { useServiceGuide } from './useServiceGuide';
 
-interface Props {
+interface Props extends Omit<CodexGuideStateProps, 'resumeId' | 'end'> {
   active: boolean;
   ready: boolean;
-  accounts: readonly AccountRef[];
-  items: readonly AccountRef[];
-  pagination: { pageSize: number; currentPage: number; setCurrentPage: (page: number) => void };
-  open: boolean;
-  oauthSelected: boolean;
   browserSelected: boolean;
   proxyEnabled: boolean;
+  sampleGrid: HTMLDivElement | null;
+  onSampleVisible: (visible: boolean) => void;
 }
 
 export function EmptyGuide({ platform }: { platform: GuidePlatform }) {
@@ -24,81 +24,74 @@ export function EmptyGuide({ platform }: { platform: GuidePlatform }) {
   </button>;
 }
 
-export function AccountGuide(props: Props) {
+export function CodexGuideHelpButton() {
   const { t } = useTranslation();
-  const { session, end } = useServiceGuide('codex', props.active, props.ready);
-  return <>
-    <button type="button" className="btn btn-secondary icon-only account-guide-help"
+  return <button type="button" className="btn btn-secondary icon-only account-guide-help"
       aria-label={t('accountGuide.title')} title={t('accountGuide.title')} onClick={() => replayGuide('codex')}>
       <ActionHelpIcon size={15} />
-    </button>
-    {session && <CodexWalkthrough key={session.sequence} {...props}
-      resumeId={session.resumeAccountId} end={end} />}
-  </>;
+    </button>;
 }
 
-type WalkthroughProps = Props & { resumeId: string | null; end: (result: 'complete' | 'skipped') => void };
+export function AccountGuide(props: Props) {
+  const { session, end } = useServiceGuide('codex', props.active, props.ready);
+  return session && <CodexWalkthrough key={session.sequence} {...props} resumeId={session.resumeAccountId} end={end} />;
+}
 
-function CodexWalkthrough({ accounts, items, pagination, open, oauthSelected, browserSelected, proxyEnabled, resumeId, end }: WalkthroughProps) {
+function CodexWalkthrough(props: Props & Pick<CodexGuideStateProps, 'resumeId' | 'end'>) {
   const { t } = useTranslation();
-  const [launch, setLaunch] = useState<{ id: string | null } | null>(() =>
-    resumeId && accounts.some(account => account.id === resumeId) ? { id: resumeId } : null);
-  const wasOpen = useRef(open);
-  const positioned = useRef<string | null>(null);
-  useLayoutEffect(() => subscribeGuide(event => {
-    if (event.platform !== 'codex') return;
-    if (event.action === 'added' && open) setLaunch({ id: event.id });
-    if (event.action === 'used' && launch && (!launch.id || launch.id === event.id)) end('complete');
-  }), [open, launch, end]);
-
+  const { browserSelected, proxyEnabled, end, sampleGrid, onSampleVisible } = props;
+  const { step, demo, accountId, advance } = useCodexGuideSteps(props);
   useLayoutEffect(() => {
-    if (wasOpen.current && !open && !launch) end('skipped');
-    wasOpen.current = open;
-    if (open || !launch?.id || positioned.current === launch.id) return;
-    const page = pageForAccount(items, launch.id, pagination.pageSize);
-    if (page === null) return;
-    positioned.current = launch.id;
-    if (page !== pagination.currentPage) pagination.setCurrentPage(page);
-  }, [open, launch, items, pagination, end]);
-
+    if (demo !== 4) return;
+    onSampleVisible(true);
+    return () => onSampleVisible(false);
+  }, [demo, onSampleVisible]);
   const header = '[data-guide-help="codex"]';
-  const oauthTab = '.codex-add-modal [data-guide-oauth]';
+  const form = demo ? '.codex-guide-preview' : '.codex-add-modal';
+  const oauthTab = `${form} [data-guide-oauth]`;
   let target = '.codex-accounts-page [data-guide-add]';
   let fallback = header;
-  let step = 1;
   let title = t('common.shared.addAccount');
-  let description = t('accountGuide.addHint');
+  let description = t('accountGuide.codexIntroHint');
   let missingDescription: string | undefined;
-  if (launch && !open) {
-    step = 4;
+  if (step === 4) {
     title = t('instances.actions.start');
-    description = t('accountGuide.codexLaunchHint');
-    missingDescription = t('accountGuide.hidden');
-    target = launch.id ? `.codex-accounts-page [data-guide-use="${CSS.escape(launch.id)}"]`
-      : '.codex-accounts-page [data-guide-use]:not(:disabled)';
-  } else if (open && oauthSelected) {
-    step = 3;
-    title = t(!browserSelected ? 'common.shared.oauth.browserAuth' :
-      proxyEnabled ? 'codex.oauthProxy.openWindow' : 'common.shared.oauth.openBrowser');
-    target = browserSelected
-      ? '.codex-add-modal [data-guide-browser-actions] .authorization-browser-submit, .codex-add-modal [data-guide-browser-window]'
-      : '.codex-add-modal [data-guide-browser-method]';
+    description = t(demo ? 'accountGuide.sampleLaunchHint' : 'accountGuide.codexLaunchHint');
+    if (accountId && !demo) {
+      target = `.codex-accounts-page [data-guide-use="${CSS.escape(accountId)}"]`;
+      missingDescription = t('accountGuide.hidden');
+    } else {
+      target = '[data-guide-sample-launch]';
+      fallback = '.codex-guide-sample';
+    }
+  } else if (step === 3) {
+    title = t(!demo && !browserSelected ? 'common.shared.oauth.browserAuth' :
+      !demo && proxyEnabled ? 'codex.oauthProxy.openWindow' : 'common.shared.oauth.openBrowser');
+    target = demo || browserSelected
+      ? `${form} [data-guide-browser-actions] .authorization-browser-submit, ${form} [data-guide-browser-window]`
+      : `${form} [data-guide-browser-method]`;
     fallback = oauthTab;
-    description = t(proxyEnabled ? 'accountGuide.codexProxyHint' : 'accountGuide.codexBrowserHint');
-    missingDescription = t('accountGuide.codexBrowserPending');
-  } else if (open) {
-    step = 2;
+    description = t(demo ? 'accountGuide.demoBrowserHint' : proxyEnabled ? 'accountGuide.codexProxyHint' : 'accountGuide.codexBrowserHint');
+    if (!demo) missingDescription = t('accountGuide.codexBrowserPending');
+  } else if (step === 2) {
     title = t('common.shared.addModal.oauth');
     target = oauthTab;
-    fallback = '.codex-add-modal .modal-header h2';
+    fallback = `${form} .modal-header h2`;
     description = t('accountGuide.codexOAuthHint');
   }
-  return <GuideBubble target={target} fallback={fallback} step={step} total={4} title={title}
-    description={description} missingDescription={missingDescription} onCancel={() => end('skipped')}>
-    {step === 1 && accounts.length > 0 && <button type="button" className="btn btn-secondary btn-sm"
-      onClick={() => setLaunch({ id: null })}>{t('accountGuide.showAction')}</button>}
-    {step === 4 && <button type="button" className="btn btn-primary btn-sm" onClick={() => end('complete')}>
-      {t('accountGuide.finish')}
-    </button>}
+  const cancel = () => end('skipped');
+  const inDialog = demo === 2 || demo === 3;
+  const bubble = <GuideBubble target={target} fallback={fallback} step={step} total={4} title={title}
+    description={description} missingDescription={missingDescription} onCancel={cancel} insideDialog={inDialog}
+    beside={demo === 4 ? '.codex-guide-sample' : undefined}>
+    <button type="button" className="btn btn-primary btn-sm" onClick={advance}>
+      {t(step === 4 ? 'accountGuide.finish' : 'accountGuide.next')}
+    </button>
   </GuideBubble>;
+  if (inDialog) return <CodexGuidePreviewDialog step={demo} onAdvance={advance} onCancel={cancel}>
+    {bubble}
+  </CodexGuidePreviewDialog>;
+  const sample = demo === 4 && <CodexGuideSample onUse={advance} />;
+  return <>{sample && (sampleGrid ? createPortal(sample, sampleGrid) :
+    <div className="codex-accounts-grid codex-guide-samples">{sample}</div>)}{bubble}</>;
 }

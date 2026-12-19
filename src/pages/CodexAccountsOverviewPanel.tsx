@@ -1,6 +1,6 @@
 import { RedesignEmptyArt } from '../components/common/RedesignEmptyArt';
 import { ActionAddIcon, ActionExportIcon, ActionGroupIcon, ActionPrivacyOffIcon, ActionPrivacyOnIcon, ActionRefreshIcon, TabQuotaHistoryIcon } from '../components/icons/BigToolsIcons';
-import { AccountGuide, EmptyGuide } from '../components/account-guide/AccountGuide';
+import { AccountGuide, CodexGuideHelpButton, EmptyGuide } from '../components/account-guide/AccountGuide';
 import { CodexAcpPoolQuota } from "../components/codex/CodexAcpPoolQuota";
 import { AccountOverviewToolbar } from '../components/AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
@@ -393,6 +393,8 @@ export function CodexAccountsOverviewPanel(
   const resetCreditDialogRef = useRef<HTMLDivElement>(null);
   useModalFocusTrap(resetCreditDialogRef, Boolean(resetCreditConfirmAccount));
   const [recycleBinOpen, setRecycleBinOpen] = useState(false);
+  const [guideGrid, setGuideGrid] = useState<HTMLDivElement | null>(null);
+  const [guideSampleVisible, setGuideSampleVisible] = useState(false);
   const recycleBinButton = <AccountRecycleBinButton onOpen={() => setRecycleBinOpen(true)} />;
   useEffect(() => {
     const reload = () => { void reloadCodexGroups(); };
@@ -614,9 +616,7 @@ export function CodexAccountsOverviewPanel(
                 <Plus size={32} />
                 <span>{t("common.shared.addAccount", "添加账号")}</span>
               </button>
-              <AccountGuide active={props.active} ready={page.guideReady} accounts={accounts} items={filteredAccounts}
-                pagination={pagination} open={props.showAddModal} oauthSelected={props.addTab === 'oauth'}
-                browserSelected={props.oauthMethod === 'browser'} proxyEnabled={props.oauthProxyEnabled} />
+              <CodexGuideHelpButton />
               <button
                 className="btn btn-secondary icon-only"
                 onClick={() => { void planOverview.reload(); handleRefreshAll(); }}
@@ -827,6 +827,10 @@ export function CodexAccountsOverviewPanel(
 
           </div>
 
+          <AccountGuide active={props.active} ready={page.guideReady} accounts={accounts} items={filteredAccounts}
+            pagination={pagination} open={props.showAddModal} oauthSelected={props.addTab === 'oauth'}
+            browserSelected={props.oauthMethod === 'browser'} proxyEnabled={props.oauthProxyEnabled}
+            sampleGrid={guideGrid} onSampleVisible={setGuideSampleVisible} />
           {loading && overviewAccounts.length === 0 ? (
             <div className="loading-container">
               <ActionRefreshIcon size={24} className="loading-spinner" />
@@ -986,7 +990,7 @@ export function CodexAccountsOverviewPanel(
               {overviewLayoutMode === "compact" ? (
                 <>
                   {inlineFolderCards && (
-                    <div className="codex-group-entry-grid">
+                    <div className="codex-group-entry-grid" ref={setGuideGrid}>
                       {inlineFolderCards}
                     </div>
                   )}
@@ -1040,7 +1044,7 @@ export function CodexAccountsOverviewPanel(
                   {groupByTag ? (
                     <>
                       {inlineFolderCards && (
-                        <div className="codex-group-entry-grid">
+                        <div className="codex-group-entry-grid" ref={setGuideGrid}>
                           {inlineFolderCards}
                         </div>
                       )}
@@ -1058,7 +1062,7 @@ export function CodexAccountsOverviewPanel(
                       </div>
                     </>
                   ) : (
-                    <div className="codex-accounts-grid">
+                    <div className="codex-accounts-grid" ref={setGuideGrid}>
                       {inlineFolderCards}
                       {renderGridCards(paginatedAccounts)}
                     </div>
@@ -1067,7 +1071,7 @@ export function CodexAccountsOverviewPanel(
               ) : groupByTag ? (
                 <>
                   {inlineFolderCards && (
-                    <div className="codex-group-entry-grid">
+                    <div className="codex-group-entry-grid" ref={setGuideGrid}>
                       {inlineFolderCards}
                     </div>
                   )}
@@ -1120,7 +1124,7 @@ export function CodexAccountsOverviewPanel(
               ) : (
                 <>
                   {inlineFolderCards && (
-                    <div className="codex-group-entry-grid">
+                    <div className="codex-group-entry-grid" ref={setGuideGrid}>
                       {inlineFolderCards}
                     </div>
                   )}
@@ -1184,7 +1188,7 @@ export function CodexAccountsOverviewPanel(
             onNextPage={pagination.goToNextPage}
           />
 
-          {<CodexAddAccountDialog {...props} />}
+          <CodexAddAccountDialog {...props} showingGuideSample={guideSampleVisible} />
 
 
           {quickSwitchAccountId && createPortal(

@@ -1,5 +1,13 @@
 # big Tools changelog
 
+## [1.0.6] - 2026-12-19
+
+- Walk through all four Codex onboarding steps with Next, without signing in. The last step places a sample account beside the default API service card at the same size. Click its triangular launch button to finish the demo.
+- The seven actions at the bottom of the API service card are larger and evenly spaced. Their order and behavior stay the same.
+- This release includes Windows, macOS, and Linux packages, Linux CLI archives, and desktop updater files.
+
+[Desktop source and notices](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.6/NOTICE.md)
+
 ## [1.0.5] - 2026-12-19
 
 - New installations open on Codex. The guide walks through adding an account, authorizing it in the browser, and finding its launch button.

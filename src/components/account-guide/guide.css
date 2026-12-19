@@ -222,3 +222,37 @@
 .account-guide-paused:hover { background: var(--bg-hover); }
 .account-guide-paused:focus-visible { outline: 2px solid var(--primary); }
 .modal-header:has(> .account-guide-paused) > .modal-close { order: 1; }
+
+.codex-guide-preview { z-index: 10002; }
+.codex-guide-preview .modal-header h2 small {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 12px;
+  vertical-align: middle;
+}
+.codex-guide-samples + .empty-state { display: none; }
+.codex-account-card.codex-guide-sample {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  text-align: start;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.codex-account-card.codex-guide-sample:hover { transform: none; }
+.codex-guide-sample [data-guide-sample-launch]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.bigtools-shell .codex-guide-sample .card-actions .card-action-btn { position: static; }
+.codex-guide-sample [data-guide-sample-launch]::after { content: ''; position: absolute; inset: 0; }
+.bigtools-shell .codex-guide-sample .card-actions .card-action-btn::before { content: none; }
+.codex-guide-identity { overflow-wrap: anywhere; }
+.codex-guide-identity small { color: var(--text-secondary); }
+.codex-guide-identity .codex-quota-mini-list { margin-top: 8px; }
+.codex-group-entry-grid:has(> .codex-local-access-card.is-collapsed) > .codex-guide-sample {
+  flex-direction: row; align-items: center; justify-content: space-between;
+}
+.codex-group-entry-grid:has(> .codex-local-access-card.is-collapsed) > .codex-guide-sample .codex-guide-identity { display: none; }
+.codex-group-entry-grid:has(> .codex-local-access-card.is-collapsed) > .codex-guide-sample .card-footer { padding: 0; border: 0; }

@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Oturum açmadan adımları denemek için İleri'ye tıklayın. Kendi hesabınızı eklemek için vurgulanan artı düğmesine tıklayın.",
+    "demoBrowserHint": "Hesap eklerken tarayıcıyı açıp oturum açın ve erişime izin verin. Bu önizlemede başlatma adımını denemek için İleri'ye tıklayın.",
+    "sampleAccount": "Örnek hesap",
+    "sampleLaunchHint": "Kılavuzu tamamlamak için örnek karttaki üçgen başlat düğmesine tıklayın. Hesap kaydedilmez ve Codex başlatılmaz.",
     "next": "İleri",
     "codexOAuthHint": "Codex hesabı ekleme penceresinde OAuth yetkilendirmesini seçin.",
     "codexBrowserHint": "Tarayıcı ile yetkilendirmeyi seçip bağlantıyı tarayıcıda açın. Oturum açıp erişime izin verdikten sonra big Tools’a dönün.",

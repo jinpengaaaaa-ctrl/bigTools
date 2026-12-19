@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Pulsa Siguiente para probar los pasos sin iniciar sesión. Para añadir tu cuenta, pulsa el botón con el signo más resaltado.",
+    "demoBrowserHint": "Al añadir una cuenta, abre el navegador para iniciar sesión y autorizar el acceso. En esta vista previa, pulsa Siguiente para probar el inicio.",
+    "sampleAccount": "Cuenta de ejemplo",
+    "sampleLaunchHint": "Pulsa el triángulo de la tarjeta de ejemplo para terminar la guía. No se guardará ninguna cuenta ni se iniciará Codex.",
     "next": "Siguiente",
     "codexOAuthHint": "En la ventana para añadir una cuenta de Codex, selecciona la autorización OAuth.",
     "codexBrowserHint": "Elige la autorización mediante navegador y abre el enlace en el navegador. Inicia sesión, autoriza el acceso y vuelve a big Tools.",

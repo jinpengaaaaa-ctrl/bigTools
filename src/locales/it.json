@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Seleziona Avanti per provare i passaggi senza accedere. Per aggiungere il tuo account, premi il pulsante con il segno più evidenziato.",
+    "demoBrowserHint": "Quando aggiungi un account, apri il browser per accedere e autorizzarlo. In questa anteprima, seleziona Avanti per provare l’avvio.",
+    "sampleAccount": "Account di esempio",
+    "sampleLaunchHint": "Premi il triangolo sulla scheda di esempio per terminare la guida. Non verrà salvato alcun account e Codex non si avvierà.",
     "next": "Avanti",
     "codexOAuthHint": "Nella finestra per aggiungere un account Codex, scegli l’autorizzazione OAuth.",
     "codexBrowserHint": "Scegli l’autorizzazione tramite browser e apri il collegamento nel browser. Accedi, autorizza l’accesso e torna a big Tools.",

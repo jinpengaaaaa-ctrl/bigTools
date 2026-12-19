@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Wybierz Dalej, aby przejść przez kolejne kroki bez logowania. Aby dodać własne konto, kliknij wyróżniony przycisk z plusem.",
+    "demoBrowserHint": "Podczas dodawania konta otwórz przeglądarkę, zaloguj się i zezwól na dostęp. W tym podglądzie wybierz Dalej, aby wypróbować uruchamianie.",
+    "sampleAccount": "Przykładowe konto",
+    "sampleLaunchHint": "Kliknij trójkątny przycisk na przykładowej karcie, aby zakończyć samouczek. Konto nie zostanie zapisane, a Codex się nie uruchomi.",
     "next": "Dalej",
     "codexOAuthHint": "W oknie dodawania konta Codex wybierz autoryzację OAuth.",
     "codexBrowserHint": "Wybierz autoryzację w przeglądarce i otwórz w niej link. Zaloguj się, zezwól na dostęp i wróć do big Tools.",

@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Chọn Tiếp theo để thử các bước mà không cần đăng nhập. Để thêm tài khoản của bạn, nhấn nút dấu cộng được tô sáng.",
+    "demoBrowserHint": "Khi thêm tài khoản, hãy mở trình duyệt để đăng nhập và cấp quyền. Trong bản xem trước này, chọn Tiếp theo để thử bước khởi chạy.",
+    "sampleAccount": "Tài khoản mẫu",
+    "sampleLaunchHint": "Nhấn nút khởi chạy hình tam giác trên thẻ mẫu để hoàn tất hướng dẫn. Tài khoản sẽ không được lưu và Codex sẽ không khởi chạy.",
     "next": "Tiếp theo",
     "codexOAuthHint": "Trong cửa sổ thêm tài khoản Codex, chọn ủy quyền OAuth.",
     "codexBrowserHint": "Chọn ủy quyền qua trình duyệt rồi mở liên kết trong trình duyệt. Đăng nhập, cho phép truy cập và quay lại big Tools.",

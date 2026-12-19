@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Zvolte Další a projděte si postup bez přihlášení. Vlastní účet přidáte kliknutím na zvýrazněné tlačítko s plusem.",
+    "demoBrowserHint": "Při přidávání účtu otevřete prohlížeč, přihlaste se a povolte přístup. V této ukázce zvolte Další a vyzkoušejte si spuštění.",
+    "sampleAccount": "Ukázkový účet",
+    "sampleLaunchHint": "Kliknutím na trojúhelník na ukázkové kartě dokončíte průvodce. Účet se neuloží a Codex se nespustí.",
     "next": "Další",
     "codexOAuthHint": "V okně pro přidání účtu Codex vyberte autorizaci OAuth.",
     "codexBrowserHint": "Zvolte autorizaci v prohlížeči a otevřete v něm odkaz. Přihlaste se, povolte přístup a vraťte se do big Tools.",

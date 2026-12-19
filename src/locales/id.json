@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Pilih Berikutnya untuk mencoba langkah-langkah ini tanpa masuk. Untuk menambahkan akun sendiri, klik tombol plus yang disorot.",
+    "demoBrowserHint": "Saat menambahkan akun, buka peramban untuk masuk dan memberikan izin. Dalam pratinjau ini, pilih Berikutnya untuk mencoba langkah peluncuran.",
+    "sampleAccount": "Akun contoh",
+    "sampleLaunchHint": "Klik tombol segitiga pada kartu contoh untuk menyelesaikan panduan. Akun tidak akan disimpan dan Codex tidak akan dijalankan.",
     "next": "Berikutnya",
     "codexOAuthHint": "Di jendela penambahan akun Codex, pilih otorisasi OAuth.",
     "codexBrowserHint": "Pilih otorisasi melalui browser dan buka tautannya di browser. Masuk, izinkan akses, lalu kembali ke big Tools.",

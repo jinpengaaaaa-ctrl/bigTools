@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "点「下一步」可以不登录就体验整个流程。要添加自己的账号，请点高亮的加号。",
+    "demoBrowserHint": "实际添加账号时，点「在浏览器中打开」完成登录授权。演示中点「下一步」就能体验如何启动。",
+    "sampleAccount": "示例账号",
+    "sampleLaunchHint": "点示例卡片上的三角形启动按钮，完成指引。此次演示不会保存账号或启动 Codex。",
     "next": "下一步",
     "codexOAuthHint": "在「添加 Codex 账号」窗口中点击「OAuth 授权」。",
     "codexBrowserHint": "选择「浏览器授权」，点击「在浏览器中打开」。在浏览器里完成登录并同意授权，然后回到 big Tools。",

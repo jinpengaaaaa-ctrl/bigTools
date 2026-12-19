@@ -2,9 +2,13 @@ type Rect = Pick<DOMRect, 'top' | 'bottom' | 'left' | 'width'>;
 
 // Keep the highlighted control clickable. Constrain the bubble on the roomier
 // side when long translations cannot fit either above or below the control.
-export function placeGuide(rect: Rect, width: number, height: number, viewportWidth: number, viewportHeight: number) {
+export function placeGuide(rect: Rect, width: number, height: number, viewportWidth: number, viewportHeight: number, besideRight?: number) {
   const margin = 12;
   const gap = 14;
+  if (besideRight !== undefined && besideRight + gap + width + margin <= viewportWidth) {
+    const top = Math.max(margin, Math.min((rect.top + rect.bottom - height) / 2, viewportHeight - height - margin));
+    return { left: besideRight + gap, top, maxHeight: viewportHeight - margin - top };
+  }
   const left = Math.max(margin, Math.min(rect.left + (rect.width - width) / 2, viewportWidth - width - margin));
   const above = rect.top - gap - margin;
   const below = viewportHeight - rect.bottom - gap - margin;

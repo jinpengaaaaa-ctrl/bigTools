@@ -3253,7 +3253,19 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 /* The API service is the first grid item and uses the same column as an account. */
 .bigtools-shell :is(.codex-accounts-grid, .codex-group-entry-grid) {
   /* Three columns at the default 1280px window, four at 1920px. */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(318px, 24vw, 380px)), 1fr)); gap: 16px;
+  --codex-grid-min: clamp(318px, 24vw, 380px);
+  --codex-grid-gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--codex-grid-min)), 1fr)); gap: var(--codex-grid-gap);
+}
+/* Keep the actual service and the tutorial account in two equal cells of the same row. */
+.bigtools-shell :is(.codex-accounts-grid, .codex-group-entry-grid):has(> .codex-local-access-card):has(> .codex-guide-sample) {
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--codex-grid-min), calc((100% - var(--codex-grid-gap)) / 2)), 1fr));
+}
+:is(.codex-accounts-grid, .codex-group-entry-grid):has(> .codex-guide-sample) > .codex-local-access-card {
+  grid-area: 1 / 1; align-self: stretch;
+}
+:is(.codex-accounts-grid, .codex-group-entry-grid):has(> .codex-local-access-card) > .codex-guide-sample {
+  grid-area: 1 / 2; align-self: stretch;
 }
 .bigtools-shell .codex-accounts-page .codex-account-card.codex-local-access-card {
   --codex-local-card-bg: var(--bg-card); --codex-local-card-hover-border: var(--border-hover);
@@ -3276,10 +3288,6 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 }
 .bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom {
   margin-top: auto; container-type: inline-size; row-gap: 10px;
-}
-.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer {
-  --card-action-size: clamp(21px, (100cqi - 37px) / 14, 28px);
-  padding-top: 10px; border-top: 1px solid var(--border-light); width: 100%;
 }
 
 /* Identity, usage and actions keep their original controls and drag handles. */
@@ -3309,6 +3317,15 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
 .bigtools-shell .codex-card-bottom > .codex-speed-control { grid-column: 2; justify-self: end; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer { width: auto; max-width: 100%; padding: 0; margin: 0 0 0 auto; border: 0; overflow: visible; }
 .bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer .card-actions { width: auto; gap: 6px; justify-content: flex-end; }
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer {
+  --card-action-size: 32px;
+  grid-column: 1 / -1; width: 100%; margin: 0; padding-top: 10px; border-top: 1px solid var(--border-light);
+}
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer .card-actions {
+  width: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+}
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-footer .card-action-btn > svg { width: 16px; height: 16px; }
+.bigtools-shell .codex-local-access-card--grid .codex-local-access-footer .card-action-btn > .bigtools-icon { width: 18px; height: 18px; }
 .bigtools-shell .codex-accounts-grid [data-account-card] .card-footer {
   --card-action-size: clamp(21px, (100cqi - 43px) / 16, 28px);
 }

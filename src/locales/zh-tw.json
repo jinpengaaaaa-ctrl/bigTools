@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "點「下一步」即可免登入體驗整個流程。要新增自己的帳號，請點醒目標示的加號。",
+    "demoBrowserHint": "實際新增帳號時，點「在瀏覽器中開啟」完成登入授權。在示範中點「下一步」即可體驗如何啟動。",
+    "sampleAccount": "範例帳號",
+    "sampleLaunchHint": "點範例卡片上的三角形啟動按鈕，完成導覽。這次示範不會儲存帳號或啟動 Codex。",
     "next": "下一步",
     "codexOAuthHint": "在「新增 Codex 帳號」視窗中點選「OAuth 授權」。",
     "codexBrowserHint": "選擇瀏覽器授權，點選在瀏覽器中開啟。完成登入並同意授權後，返回 big Tools。",

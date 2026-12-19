@@ -16,6 +16,8 @@ interface Props {
   description: string;
   missingDescription?: string;
   onCancel: () => void;
+  insideDialog?: boolean;
+  beside?: string;
   children?: ReactNode;
 }
 
@@ -42,7 +44,7 @@ function pauseHostFor(anchor?: HTMLElement) {
   return panel.querySelector<HTMLElement>('.modal-header, header, [class$="-dialog-header"]') ?? panel;
 }
 
-export function GuideBubble({ target, fallback, step, total, title, description, missingDescription, onCancel, children }: Props) {
+export function GuideBubble({ target, fallback, step, total, title, description, missingDescription, onCancel, insideDialog, beside, children }: Props) {
   const { t } = useTranslation();
   const cardRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -86,7 +88,8 @@ export function GuideBubble({ target, fallback, step, total, title, description,
         top: `${rect.top - 4}px`, left: `${rect.left - 4}px`,
         width: `${rect.width + 8}px`, height: `${rect.height + 8}px`,
       });
-      const pos = inView && rect ? placeGuide(rect, card.offsetWidth, card.scrollHeight + 2, width, height) : null;
+      const side = beside ? next?.closest(beside)?.getBoundingClientRect().right : undefined;
+      const pos = inView && rect ? placeGuide(rect, card.offsetWidth, card.scrollHeight + 2, width, height, side) : null;
       if (pos && pos.maxHeight >= 110) {
         Object.assign(card.style, { left: `${pos.left}px`, top: `${pos.top}px`, bottom: 'auto', maxHeight: `${pos.maxHeight}px` });
       } else {
@@ -112,10 +115,10 @@ export function GuideBubble({ target, fallback, step, total, title, description,
       document.removeEventListener('scroll', schedule, true);
       document.removeEventListener('animationend', schedule, true);
     };
-  }, [target, fallback]);
+  }, [target, fallback, beside]);
 
   const cancelLabel = t('accountGuide.skip');
-  return createPortal(<>
+  const bubble = <>
     <div ref={ringRef} className="account-guide-ring" aria-hidden="true" />
     <div ref={cardRef} hidden={Boolean(pauseHost)} className="account-guide-bubble" role="region"
       aria-label={t('accountGuide.title')} aria-live="polite">
@@ -138,5 +141,6 @@ export function GuideBubble({ target, fallback, step, total, title, description,
       title={t('accountGuide.dialogHint')} onClick={onCancel}>
       {t('accountGuide.title')} · {cancelLabel}
     </button>, pauseHost)}
-  </>, document.body);
+  </>;
+  return insideDialog ? bubble : createPortal(bubble, document.body);
 }

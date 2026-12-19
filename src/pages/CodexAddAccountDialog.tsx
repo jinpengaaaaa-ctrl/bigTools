@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, X, Globe, KeyRound, Database, Copy, Check, RotateCw, CircleAlert, Info, Star, Eye, EyeOff, FileText, ExternalLink, FolderPlus, Monitor, Terminal, ShieldCheck, Search } from 'lucide-react';
 import { AuthorizationBrowserButton } from "../components/authorization/AuthorizationBrowserButton";
+import { CodexAddMethodTabs } from "../components/codex/CodexAddMethodTabs";
 import { ModalErrorMessage } from "../components/ModalErrorMessage";
 import { AuthorizationLinkField } from "../components/AuthorizationLinkField";
 import { scrollElementIntoView } from "../utils/reducedMotion";
@@ -20,7 +21,7 @@ import type { CodexAccountsViewProps } from "./CodexAccountsView";
 import { filterCodexSavedProviders } from "./codexAccountsControllerModel";
 
 /** 渲染 CodexAccountsOverviewPanel 的 expr:showAddModal && 业务面板。 */
-export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
+export function CodexAddAccountDialog(props: CodexAccountsViewProps & { showingGuideSample: boolean }) {
   const {
     addMessage,
     addStatus,
@@ -222,13 +223,14 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
     () => setBrowserModeDialog(null),
     browserModeDialogRef,
   );
-  useModalScrollLock(Boolean(showAddModal));
+  useModalScrollLock(showAddModal && !props.showingGuideSample);
   // 官方登录进行中时，ESC 先取消登录再关闭弹框，避免留下无人接管的临时 profile。
   useEscCloseTopmost(tempLoginRunning, () => {
     void handleCancelCodexTempLogin();
     closeCodexAddModal();
   }, addDialogRef);
-  return showAddModal &&
+  // Temporarily show the account grid for the last demo step without closing a real login session.
+  return showAddModal && !props.showingGuideSample &&
             createPortal(
               <>
                 <div className="modal-overlay codex-account-dialog-overlay">
@@ -255,62 +257,8 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                       <X />
                     </button>
                   </div>
-                  <div data-guide-methods className="modal-tabs">
-                    <button
-                      className={`modal-tab ${addTab === "tempLogin" ? "active" : ""}`}
-                      onClick={() => openCodexAddModal("tempLogin")}
-                      disabled={importing || tempLoginRunning}
-                    >
-                      <Monitor size={14} />
-                      <span className="modal-tab-label">
-                        {t("codex.tempLogin.tab", "官方登录")}
-                      </span>
-                    </button>
-                    <button
-                      data-guide-oauth
-                      className={`modal-tab ${addTab === "oauth" ? "active" : ""}`}
-                      onClick={() => openCodexAddModal("oauth")}
-                      disabled={importing || tempLoginRunning}
-                    >
-                      <Globe size={14} />
-                      <span className="modal-tab-label">
-                        {t(
-                          "common.shared.addModal.oauth",
-                          "OAuth Authorization",
-                        )}
-                      </span>
-                    </button>
-                    <button
-                      className={`modal-tab ${addTab === "token" ? "active" : ""}`}
-                      onClick={() => openCodexAddModal("token")}
-                      disabled={importing || tempLoginRunning}
-                    >
-                      <FileText size={14} />
-                      <span className="modal-tab-label">
-                        {t("common.shared.addModal.token", "Token / JSON")}
-                      </span>
-                    </button>
-                    <button
-                      className={`modal-tab ${addTab === "apikey" ? "active" : ""}`}
-                      onClick={() => openCodexAddModal("apikey")}
-                      disabled={importing || tempLoginRunning}
-                    >
-                      <KeyRound size={14} />
-                      <span className="modal-tab-label">
-                        {t(officialUsage ? "codex.openaiUsage.callKey" : "codex.addModal.token")}
-                      </span>
-                    </button>
-                    <button
-                      className={`modal-tab ${addTab === "import" ? "active" : ""}`}
-                      onClick={() => openCodexAddModal("import")}
-                      disabled={importing || tempLoginRunning}
-                    >
-                      <Database size={14} />
-                      <span className="modal-tab-label">
-                        {t("accounts.tabs.import", "本地导入")}
-                      </span>
-                    </button>
-                  </div>
+                  <CodexAddMethodTabs active={addTab} officialUsage={officialUsage}
+                    isDisabled={() => importing || tempLoginRunning} onSelect={openCodexAddModal} />
                   <div className="modal-body">
                     {codexAddTargetGroup && !reauthTargetAccount && (
                       <div className="codex-add-target-group-hint">

@@ -11172,6 +11172,10 @@
     }
   },
   "accountGuide": {
+    "codexIntroHint": "Choose Next to try the steps without signing in. To add your own account, click the highlighted plus button.",
+    "demoBrowserHint": "When adding an account, use Open in browser to sign in and authorize it. In this preview, choose Next to try launching an account.",
+    "sampleAccount": "Sample account",
+    "sampleLaunchHint": "Click the triangle on the sample card to finish the guide. This won’t save an account or launch Codex.",
     "next": "Next",
     "codexOAuthHint": "In Add Codex Account, select OAuth Authorization.",
     "codexBrowserHint": "Choose browser authorization and click Open in browser. Sign in, approve access, then return to big Tools.",
