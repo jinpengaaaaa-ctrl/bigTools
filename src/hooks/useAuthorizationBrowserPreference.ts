@@ -18,7 +18,7 @@ function parseBrowser(value: string | null): AuthorizationBrowser | null {
       return { id: browser.id, name: browser.name };
     }
   } catch {
-    // An unreadable setting is treated as the system default.
+    // An unreadable setting restores automatic browser selection.
   }
   return null;
 }

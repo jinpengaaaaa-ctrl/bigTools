@@ -1946,7 +1946,7 @@ export function useCodexAccountsOAuthController(context: Pick<ReturnType<typeof 
         return;
       }
       try {
-        await openUrl(oauthUrl);
+        await openAuthorizationLink(browser?.id ?? null, oauthUrl);
       } catch {
         await handleCopyOauthUrl();
       }
@@ -1959,11 +1959,7 @@ export function useCodexAccountsOAuthController(context: Pick<ReturnType<typeof 
       setOpeningChromeLoginId(loginId);
       setOauthSelectedError(null);
       try {
-        if (browserId) {
-          await codexService.openCodexOAuthBrowser(loginId, browserId);
-        } else if (oauthUrl) {
-          await openAuthorizationLink(null, oauthUrl);
-        }
+        await codexService.openCodexOAuthBrowser(loginId, browserId);
       } catch (error) {
         if (oauthLoginIdRef.current !== loginId) return;
         const key = String(error).replace(/^Error:\s*/, '') === "CODEX_PRIVATE_BROWSER_SESSION_INVALID"

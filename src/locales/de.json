@@ -912,6 +912,7 @@
         "pickerFailed": "Die Dateiauswahl konnte nicht geöffnet werden.",
         "choose": "Browser auswählen",
         "open": "In {{name}} öffnen",
+        "automatic": "Automatisch (Google Chrome bevorzugen)",
         "systemDefault": "Standardbrowser des Systems",
         "remember": "Für dieses Konto merken",
         "empty": "Keine unterstützten Browser gefunden.",

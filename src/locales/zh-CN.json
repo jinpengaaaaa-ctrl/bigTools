@@ -1002,6 +1002,7 @@
         "pickerFailed": "无法打开文件选择器。",
         "choose": "选择浏览器",
         "open": "用 {{name}} 打开",
+        "automatic": "自动（优先 Google Chrome）",
         "systemDefault": "系统默认浏览器",
         "remember": "记住此账号的选择",
         "empty": "未找到支持的浏览器。",
@@ -11332,9 +11333,7 @@
     "disabled": "请先查看按钮提示和账号状态，确认此账号支持该操作。"
   },
   "antigravityGuide": {
-    "publisherClientMissing": "此版本尚未配置 big Tools 的 Google 登录。发布者完成配置后，只需点击「开始 OAuth 授权」即可在浏览器登录。",
-    "ownClientOption": "我已有专用的 Google 桌面客户端配置",
-    "chooseAndSignIn": "选择配置并在浏览器登录",
+    "publisherClientMissing": "此版本缺少 big Tools 的 Google 登录配置，暂时无法通过浏览器添加账号。这项配置由发布者负责，你无需提供文件。",
     "desktop": "桌面与启动",
     "quota": "配额与预警",
     "connection": "授权与连接",

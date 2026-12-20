@@ -2678,10 +2678,16 @@ pub async fn codex_oauth_open_incognito_browser(auth_url: String) -> Result<(), 
 }
 
 #[tauri::command]
-pub(crate) async fn codex_oauth_open_browser(login_id: String, browser_id: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || codex_oauth::open_oauth_browser(&login_id, &browser_id))
-        .await
-        .map_err(|_| "AUTHORIZATION_BROWSER_OPEN_FAILED")?
+pub(crate) async fn codex_oauth_open_browser(
+    app_handle: AppHandle,
+    login_id: String,
+    browser_id: Option<String>,
+) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        codex_oauth::open_oauth_browser(&app_handle, &login_id, browser_id.as_deref())
+    })
+    .await
+    .map_err(|_| "AUTHORIZATION_BROWSER_OPEN_FAILED")?
 }
 
 /// OAuth：浏览器授权完成后按 loginId 完成登录

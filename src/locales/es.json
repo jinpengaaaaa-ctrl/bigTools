@@ -912,6 +912,7 @@
         "pickerFailed": "No se pudo abrir el selector de archivos.",
         "choose": "Elegir navegador",
         "open": "Abrir en {{name}}",
+        "automatic": "Automático (preferir Google Chrome)",
         "systemDefault": "Navegador predeterminado",
         "remember": "Recordar para esta cuenta",
         "empty": "No se encontraron navegadores compatibles.",

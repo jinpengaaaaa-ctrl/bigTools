@@ -907,6 +907,7 @@
         "pickerFailed": "Không mở được hộp thoại chọn tệp.",
         "choose": "Chọn trình duyệt",
         "open": "Mở bằng {{name}}",
+        "automatic": "Tự động (ưu tiên Google Chrome)",
         "systemDefault": "Trình duyệt mặc định",
         "remember": "Ghi nhớ cho tài khoản này",
         "empty": "Không tìm thấy trình duyệt được hỗ trợ.",

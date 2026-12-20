@@ -907,6 +907,7 @@
         "pickerFailed": "Nie udało się otworzyć okna wyboru pliku.",
         "choose": "Wybierz przeglądarkę",
         "open": "Otwórz w {{name}}",
+        "automatic": "Automatycznie (najpierw Google Chrome)",
         "systemDefault": "Domyślna przeglądarka",
         "remember": "Zapamiętaj dla tego konta",
         "empty": "Nie znaleziono obsługiwanych przeglądarek.",

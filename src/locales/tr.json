@@ -907,6 +907,7 @@
         "pickerFailed": "Dosya seçici açılamadı.",
         "choose": "Tarayıcı seç",
         "open": "{{name}} ile aç",
+        "automatic": "Otomatik (önce Google Chrome)",
         "systemDefault": "Varsayılan tarayıcı",
         "remember": "Bu hesap için hatırla",
         "empty": "Desteklenen tarayıcı bulunamadı.",

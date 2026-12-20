@@ -28,16 +28,57 @@ function shellScripts(job) {
 }
 
 test("desktop test installers and published builds receive the same dedicated Google registration", () => {
-  for (const [job, next] of [
-    ["build-windows", "build-macos-aarch64"], ["build-macos-aarch64", "build-macos-x86_64"],
-    ["build-macos-x86_64", "build-macos-universal"], ["build-linux", "build-linux-cli"],
+  assert.ok(workflow.includes('BIGTOOLS_REQUIRE_GOOGLE_DESKTOP: ${{ vars.BIGTOOLS_REQUIRE_GOOGLE_DESKTOP }}'));
+  const prepare = jobBody("prepare-release", "prepare-frontend");
+  const check = prepare.indexOf('verify_google_desktop.cjs "${{ steps.publish_mode.outputs.PUBLISH }}"');
+  assert.ok(check > 0 && check < prepare.indexOf('gh release create'));
+  for (const [job, next, executable] of [
+    ["build-windows", "build-macos-aarch64", '"target/${WINDOWS_TARGET}/release/big-tools.exe"'],
+    ["build-macos-aarch64", "build-macos-x86_64", "target/aarch64-apple-darwin/release/big-tools"],
+    ["build-macos-x86_64", "build-macos-universal", "target/x86_64-apple-darwin/release/big-tools"],
+    ["build-linux", "build-linux-cli", "target/release/big-tools"],
   ]) {
     const build = jobBody(job, next).split(/\r?\n      - /).find(step => /^name: .*Build .* app\r?\n/.test(step));
     assert.ok(build, "missing desktop build in " + job);
     for (const key of ["BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID", "BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET"]) {
       assert.ok(build.includes(key + ": ${{ secrets." + key + " }}"));
+      assert.ok(prepare.includes(key + ": ${{ secrets." + key + " }}"));
     }
+    const verify = build.indexOf('verify_google_desktop.cjs "${{ needs.prepare-release.outputs.publish }}" ' + executable);
+    assert.ok(verify > build.indexOf(' build --ci') && build.indexOf(' build --ci') >= 0, job);
   }
+});
+
+test("release checks allow unrelated updates but reject missing required, incomplete or stale registrations without exposing values", (t) => {
+  const { verifyGoogleDesktop } = require('./verify_google_desktop.cjs');
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'bigtools-test-registration-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const binary = path.join(folder, 'fixture.bin');
+  const id = 'test-registration.apps.googleusercontent.com';
+  const secret = 'synthetic-registration-value';
+  const env = { BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: id, BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: secret };
+  const required = { BIGTOOLS_REQUIRE_GOOGLE_DESKTOP: 'true' };
+  assert.equal(verifyGoogleDesktop({ env: {}, publish: 'false' }), false);
+  assert.equal(verifyGoogleDesktop({ env: {}, publish: 'true' }), false);
+  assert.equal(verifyGoogleDesktop({ env: required, publish: 'false' }), false);
+  for (const inputs of [required, { BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: id }, { BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: secret },
+    { ...env, BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: 'bad' }, { ...env, BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ' ' }]) {
+    assert.throws(() => verifyGoogleDesktop({ env: inputs, publish: 'true' }), /Missing or invalid/);
+  }
+  assert.throws(() => verifyGoogleDesktop({ env: required }), /Missing or invalid/);
+  assert.equal(verifyGoogleDesktop({ env: { ...required, ...env }, publish: 'true' }), true);
+  assert.equal(verifyGoogleDesktop({ env, publish: 'true' }), true);
+  for (const contents of [id, secret, 'stale']) {
+    fs.writeFileSync(binary, contents);
+    assert.throws(() => verifyGoogleDesktop({ env, binary, publish: 'true' }), /compiled desktop/);
+  }
+  const failed = spawnSync(process.execPath, [path.join(__dirname, 'verify_google_desktop.cjs'), 'true', binary],
+    { env: { ...process.env, ...env }, encoding: 'utf8' });
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /compiled desktop/);
+  for (const value of [id, secret]) assert.ok(!(failed.stdout + failed.stderr).includes(value));
+  fs.writeFileSync(binary, `MZ\0${id}\0${secret}\0`);
+  assert.equal(verifyGoogleDesktop({ env, binary, publish: 'true' }), true);
 });
 
 test("release remains draft until all assets, manifests, and checksums are ready", () => {

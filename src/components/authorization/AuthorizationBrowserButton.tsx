@@ -110,12 +110,16 @@ export function AuthorizationBrowserButton({
 
   const caption = t('common.shared.authorizationBrowser.choose');
   const rememberText = rememberLabel ?? t('common.shared.authorizationBrowser.remember');
-  const browserName = browsers.find((item) => item.id === browser?.id)?.name ?? browser?.name;
+  const systemBrowser = { id: 'system', name: t('common.shared.authorizationBrowser.systemDefault') };
+  const browserName = browser?.id === systemBrowser.id
+    ? systemBrowser.name
+    : browsers.find((item) => item.id === browser?.id)?.name ?? browser?.name;
   const buttonLabel = browserName && !busy
     ? t('common.shared.authorizationBrowser.open', { name: browserName })
     : label;
   const options = [
-    { value: null, label: t('common.shared.authorizationBrowser.systemDefault') },
+    { value: null, label: t('common.shared.authorizationBrowser.automatic') },
+    { value: systemBrowser, label: systemBrowser.name },
     ...[...(listing === 'ready' ? browsers : []), ...customBrowsers].map((item) => ({
       value: item, label: item.name,
     })),

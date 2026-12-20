@@ -71,6 +71,8 @@ sidecars/mihomo/bin/
 *.secret
 *.credentials
 credentials.json
+client_secret*.json
+*.apps.googleusercontent.com.json
 accounts.json
 auth.json
 config.local.*

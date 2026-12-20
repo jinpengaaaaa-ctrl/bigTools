@@ -2,6 +2,7 @@ name: big Tools release
 
 env:
   RELEASE_PLATFORMS: windows
+  BIGTOOLS_REQUIRE_GOOGLE_DESKTOP: ${{ vars.BIGTOOLS_REQUIRE_GOOGLE_DESKTOP }}
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
   CARGO_PROFILE_RELEASE_OPT_LEVEL: "1"
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "64"
@@ -67,6 +68,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Check publisher Google desktop registration
+        env:
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID }}
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET }}
+        run: node scripts/release/verify_google_desktop.cjs "${{ steps.publish_mode.outputs.PUBLISH }}"
 
       - name: 📖 Read app version
         id: app_version
@@ -271,6 +278,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/tauri.cjs build --ci --target "${WINDOWS_TARGET}" --bundles "${WINDOWS_BUNDLES}" --config src-tauri/tauri.prebuilt-frontend.conf.json
+          node scripts/release/verify_google_desktop.cjs "${{ needs.prepare-release.outputs.publish }}" "target/${WINDOWS_TARGET}/release/big-tools.exe"
 
       - name: 📦 Build Windows portable archive
         if: matrix.portable
@@ -423,6 +431,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/tauri.cjs build --ci --target aarch64-apple-darwin --bundles app --config src-tauri/tauri.prebuilt-frontend.conf.json
+          node scripts/release/verify_google_desktop.cjs "${{ needs.prepare-release.outputs.publish }}" target/aarch64-apple-darwin/release/big-tools
 
       - name: 📦 Prepare Universal binary inputs
         shell: bash
@@ -584,6 +593,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/tauri.cjs build --ci --target x86_64-apple-darwin --bundles app --config src-tauri/tauri.prebuilt-frontend.conf.json
+          node scripts/release/verify_google_desktop.cjs "${{ needs.prepare-release.outputs.publish }}" target/x86_64-apple-darwin/release/big-tools
 
       - name: 📦 Prepare Universal binary inputs
         shell: bash
@@ -898,6 +908,7 @@ jobs:
         run: |
           set -euo pipefail
           npx tauri build --ci --config src-tauri/tauri.prebuilt-frontend.conf.json
+          node scripts/release/verify_google_desktop.cjs "${{ needs.prepare-release.outputs.publish }}" target/release/big-tools
 
       - name: 📥 Download release metadata
         uses: actions/download-artifact@v4

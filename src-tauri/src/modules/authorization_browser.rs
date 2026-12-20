@@ -169,6 +169,10 @@ fn installed_application(_: &str) -> Option<PathBuf> {
     None
 }
 
+pub(super) fn installed_chrome() -> Option<PathBuf> {
+    installed_application("chrome")
+}
+
 pub(crate) fn list_browsers() -> Vec<BrowserApplication> {
     BROWSERS
         .iter()
@@ -300,7 +304,7 @@ fn browser_command(id: &str, url: &Url) -> Result<Command, String> {
     Ok(command)
 }
 
-pub(super) fn open_browser(id: &str, url: &Url) -> Result<(), String> {
+fn open_browser(id: &str, url: &Url) -> Result<(), String> {
     let mut command = browser_command(id, url)?;
     #[cfg(target_os = "macos")]
     if command.get_program() == "/usr/bin/open" {
@@ -323,21 +327,56 @@ pub(super) fn open_browser(id: &str, url: &Url) -> Result<(), String> {
     Ok(())
 }
 
+// Only automatic selection can fall back to another browser. An explicit
+// selection may be tied to a particular account or browser profile.
+fn open_with_preference(
+    browser_id: Option<&str>,
+    mut launch: impl FnMut(Option<&str>) -> Result<(), String>,
+) -> Result<(), String> {
+    match browser_id {
+        Some("system") => return launch(None),
+        Some(id) => return launch(Some(id)),
+        None => {}
+    }
+    if launch(Some("chrome")).is_ok() || launch(None).is_ok() {
+        return Ok(());
+    }
+    // A missing or broken system URL handler should not block sign-in.
+    for &(id, _) in BROWSERS {
+        if id != "chrome" && launch(Some(id)).is_ok() {
+            return Ok(());
+        }
+    }
+    Err(OPEN_FAILED.into())
+}
+
+pub(super) fn open_validated_link(
+    app: &tauri::AppHandle,
+    browser_id: Option<&str>,
+    url: &Url,
+) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    open_with_preference(browser_id, |target| match target {
+        Some(id) => open_browser(id, url),
+        None => app
+            .opener()
+            .open_url(url.as_str(), None::<&str>)
+            .map_err(|_| OPEN_FAILED.into()),
+    })
+}
+
 pub(crate) async fn open_link(
     app: &tauri::AppHandle,
     browser_id: Option<String>,
     link: &str,
 ) -> Result<(), String> {
     let url = web_url(link)?;
-    if let Some(id) = browser_id {
-        return tauri::async_runtime::spawn_blocking(move || open_browser(&id, &url))
-            .await
-            .map_err(|_| OPEN_FAILED)?;
-    }
-    use tauri_plugin_opener::OpenerExt;
-    app.opener()
-        .open_url(url.as_str(), None::<&str>)
-        .map_err(|_| OPEN_FAILED.into())
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        open_validated_link(&app, browser_id.as_deref(), &url)
+    })
+    .await
+    .map_err(|_| OPEN_FAILED)?
 }
 
 #[tauri::command]
@@ -366,6 +405,60 @@ pub(crate) async fn authorization_open_link(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn auto_uses_chrome_then_system_then_an_available_browser_and_stops_on_success() {
+        for (success, expected) in [
+            (Some("chrome"), vec![Some("chrome")]),
+            (None, vec![Some("chrome"), None]),
+            (Some("edge"), vec![Some("chrome"), None, Some("edge")]),
+        ] {
+            let mut calls = Vec::new();
+            open_with_preference(None, |target| {
+                calls.push(target.map(str::to_owned));
+                if target == success {
+                    Ok(())
+                } else {
+                    Err(UNAVAILABLE.into())
+                }
+            })
+            .unwrap();
+            assert_eq!(
+                calls.iter().map(Option::as_deref).collect::<Vec<_>>(),
+                expected
+            );
+        }
+        let mut calls = Vec::new();
+        let result = open_with_preference(None, |target| {
+            calls.push(target.map(str::to_owned));
+            Err(OPEN_FAILED.into())
+        });
+        assert_eq!(result.unwrap_err(), OPEN_FAILED);
+        assert_eq!(calls.len(), BROWSERS.len() + 1);
+        assert_eq!(
+            calls.iter().filter(|id| id.as_deref() == Some("chrome")).count(),
+            1
+        );
+    }
+
+    #[test]
+    fn explicit_browser_choices_never_silently_switch_profiles() {
+        for (selection, expected) in [
+            ("system", None),
+            ("firefox", Some("firefox")),
+            ("chrome", Some("chrome")),
+            ("custom:portable", Some("custom:portable")),
+        ] {
+            let mut attempts = 0;
+            let result = open_with_preference(Some(selection), |target| {
+                attempts += 1;
+                assert_eq!(target, expected);
+                Err(UNAVAILABLE.into())
+            });
+            assert_eq!(result.unwrap_err(), UNAVAILABLE);
+            assert_eq!(attempts, 1);
+        }
+    }
 
     #[cfg(any(unix, windows))]
     #[test]

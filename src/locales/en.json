@@ -1002,6 +1002,7 @@
         "pickerFailed": "Could not open the file picker.",
         "choose": "Choose a browser",
         "open": "Open in {{name}}",
+        "automatic": "Automatic (prefer Google Chrome)",
         "systemDefault": "System default browser",
         "remember": "Remember for this account",
         "empty": "No supported browsers found.",
@@ -11332,9 +11333,7 @@
     "disabled": "Check the button hint and account status to see why this action is unavailable."
   },
   "antigravityGuide": {
-    "publisherClientMissing": "Google sign-in has not been configured for this build of big Tools. Once its publisher configures it, Start OAuth will open your browser.",
-    "ownClientOption": "I have a dedicated Google desktop client configuration",
-    "chooseAndSignIn": "Choose configuration and sign in",
+    "publisherClientMissing": "This build has no Google sign-in configuration for big Tools. You cannot add an account through the browser until the publisher enables it. You do not need to supply a file.",
     "desktop": "Desktop and launch",
     "quota": "Quota and alerts",
     "connection": "Authorization and connections",

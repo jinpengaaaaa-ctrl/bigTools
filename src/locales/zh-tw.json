@@ -995,6 +995,7 @@
         "pickerFailed": "無法開啟檔案選擇器。",
         "choose": "選擇瀏覽器",
         "open": "用 {{name}} 開啟",
+        "automatic": "自動（優先使用 Google Chrome）",
         "systemDefault": "系統預設瀏覽器",
         "remember": "記住此帳號的選擇",
         "empty": "找不到支援的瀏覽器。",
@@ -11332,9 +11333,7 @@
     "disabled": "請查看按鈕提示與帳號狀態，確認是否支援此操作。"
   },
   "antigravityGuide": {
-    "publisherClientMissing": "這個版本尚未設定 big Tools 的 Google 登入。發行者完成設定後，只需點選「開始 OAuth 授權」即可在瀏覽器登入。",
-    "ownClientOption": "我有專用的 Google 桌面用戶端設定",
-    "chooseAndSignIn": "選擇設定並在瀏覽器登入",
+    "publisherClientMissing": "此版本缺少 big Tools 的 Google 登入設定，暫時無法透過瀏覽器新增帳號。這項設定由發行者負責，你無須提供檔案。",
     "desktop": "桌面與啟動",
     "quota": "配額與警示",
     "connection": "授權與連線",

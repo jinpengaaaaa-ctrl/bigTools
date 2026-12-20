@@ -4,7 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
 
-export function AntigravityOAuthClientSetting({ onReady }: { onReady?: () => void } = {}) {
+export function AntigravityOAuthClientSetting() {
   const { t } = useTranslation();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,7 +19,6 @@ export function AntigravityOAuthClientSetting({ onReady }: { onReady?: () => voi
       const restart = await invoke<boolean>('import_bigtools_antigravity_oauth_client', { path });
       if (!mounted.current) return;
       setMessage(t(restart ? 'antigravityGuide.clientRestart' : 'antigravityGuide.clientReady'));
-      if (!restart) onReady?.();
     } catch (error) {
       if (mounted.current) setMessage(String(error));
     } finally {
@@ -34,7 +33,7 @@ export function AntigravityOAuthClientSetting({ onReady }: { onReady?: () => voi
     </div>
     <div className="row-control">
       <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void selectClient()}>
-        <FileKey2 size={16} />{t(onReady ? 'antigravityGuide.chooseAndSignIn' : 'antigravityGuide.chooseClient')}
+        <FileKey2 size={16} />{t('antigravityGuide.chooseClient')}
       </button>
     </div>
   </div>;

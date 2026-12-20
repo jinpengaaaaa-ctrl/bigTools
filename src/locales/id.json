@@ -919,6 +919,7 @@
         "pickerFailed": "Pemilih berkas tidak dapat dibuka.",
         "choose": "Pilih browser",
         "open": "Buka di {{name}}",
+        "automatic": "Otomatis (utamakan Google Chrome)",
         "systemDefault": "Browser bawaan sistem",
         "remember": "Ingat untuk akun ini",
         "empty": "Tidak ada browser yang didukung.",

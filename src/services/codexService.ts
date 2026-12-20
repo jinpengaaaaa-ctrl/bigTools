@@ -626,7 +626,7 @@ export async function startCodexOAuthLogin(
   });
 }
 
-export function openCodexOAuthBrowser(loginId: string, browserId: string): Promise<void> {
+export function openCodexOAuthBrowser(loginId: string, browserId: string | null): Promise<void> {
   return invoke('codex_oauth_open_browser', { loginId, browserId });
 }
 

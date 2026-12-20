@@ -912,6 +912,7 @@
         "pickerFailed": "ファイル選択画面を開けませんでした。",
         "choose": "ブラウザーを選択",
         "open": "{{name}} で開く",
+        "automatic": "自動（Google Chrome を優先）",
         "systemDefault": "システムの既定ブラウザー",
         "remember": "このアカウントの選択を記憶",
         "empty": "対応するブラウザーが見つかりません。",

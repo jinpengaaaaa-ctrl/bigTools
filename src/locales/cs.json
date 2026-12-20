@@ -907,6 +907,7 @@
         "pickerFailed": "Výběr souboru se nepodařilo otevřít.",
         "choose": "Vybrat prohlížeč",
         "open": "Otevřít v aplikaci {{name}}",
+        "automatic": "Automaticky (přednostně Google Chrome)",
         "systemDefault": "Výchozí prohlížeč systému",
         "remember": "Zapamatovat pro tento účet",
         "empty": "Nenalezen žádný podporovaný prohlížeč.",

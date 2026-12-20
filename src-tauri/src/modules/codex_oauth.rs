@@ -801,7 +801,11 @@ fn browser_authorization_url(pending: &OAuthState, login_id: &str) -> Result<Str
     Ok(pending.auth_url.clone())
 }
 
-pub(crate) fn open_oauth_browser(login_id: &str, browser_id: &str) -> Result<(), String> {
+pub(crate) fn open_oauth_browser(
+    app: &AppHandle,
+    login_id: &str,
+    browser_id: Option<&str>,
+) -> Result<(), String> {
     hydrate_oauth_state_if_missing();
     let auth_url = {
         let state = OAUTH_STATE.lock().map_err(|_| "AUTHORIZATION_BROWSER_OPEN_FAILED")?;
@@ -815,7 +819,7 @@ pub(crate) fn open_oauth_browser(login_id: &str, browser_id: &str) -> Result<(),
     {
         return Err("CODEX_PRIVATE_BROWSER_SESSION_INVALID".into());
     }
-    browser::open_browser(browser_id, &link)
+    browser::open_validated_link(app, browser_id, &link)
 }
 
 /// 将授权地址包装成官方桌面使用的 hosted login 地址。
@@ -1097,11 +1101,31 @@ fn windows_prog_id_executable(prog_id: &str) -> Option<std::path::PathBuf> {
     parse_windows_command_executable(&expanded).filter(|path| path.is_file())
 }
 
+#[cfg(any(windows, target_os = "linux"))]
+fn try_private_chrome(auth_url: &str) -> Option<(std::path::PathBuf, PrivateBrowserKind)> {
+    let path = browser::installed_chrome()?;
+    let kind = PrivateBrowserKind::Chrome;
+    let mut command = std::process::Command::new(&path);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let mut child = command.args(kind.launch_args(auth_url)).spawn().ok()?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Some((path, kind))
+}
+
 #[cfg(target_os = "windows")]
 fn open_windows_private_browser(
     auth_url: &str,
 ) -> Result<(std::path::PathBuf, PrivateBrowserKind), String> {
     use std::os::windows::process::CommandExt;
+    if let Some(chrome) = try_private_chrome(auth_url) {
+        return Ok(chrome);
+    }
     let default_prog_id = windows_default_browser_prog_id();
     let default_kind = default_prog_id
         .as_deref()
@@ -1282,6 +1306,9 @@ fn open_macos_private_browser(auth_url: &str) -> Result<(String, PrivateBrowserK
     use objc2_foundation::{NSBundle, NSString, NSURL};
 
     let (bundle, kind) = objc2::rc::autoreleasepool(|_| {
+        if let Some(bundle) = browser::installed_chrome() {
+            return Some((bundle.to_string_lossy().into_owned(), PrivateBrowserKind::Chrome));
+        }
         let workspace = NSWorkspace::sharedWorkspace();
         let default = NSURL::URLWithString(&NSString::from_str(auth_url))
             .and_then(|url| workspace.URLForApplicationToOpenURL(&url))
@@ -1350,6 +1377,9 @@ fn linux_browser_names(desktop_id: &str) -> &[&str] {
 fn open_linux_private_browser(
     auth_url: &str,
 ) -> Result<(std::path::PathBuf, PrivateBrowserKind), String> {
+    if let Some(chrome) = try_private_chrome(auth_url) {
+        return Ok(chrome);
+    }
     let candidates = [
         ("microsoft-edge", PrivateBrowserKind::Edge),
         ("microsoft-edge-stable", PrivateBrowserKind::Edge),
