@@ -1,6 +1,6 @@
 [package]
 name = "big-tools"
-version = "1.0.6"
+version = "1.0.7"
 description = "big Tools"
 authors = ["jinpengaaaaa-ctrl", "jlcodes"]
 license = "CC-BY-NC-SA-4.0"

@@ -343,6 +343,11 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
   const [accountRefreshStates, setAccountRefreshStates] = useState(
     () => new Map<string, "pending" | CodexAccountRefreshMessage>(),
   );
+  const cardRefreshTimestamp = (account: (typeof accounts)[number]) => {
+    const balanceTime = apiKeyUsageMap[account.id]?.updatedAt;
+    return Math.max(account.usage_updated_at ?? 0, balanceTime ? Math.floor(balanceTime / 1000) : 0) || undefined;
+  };
+
   const accountRefreshInFlight = useRef(new Set<string>());
   const accountRefreshTimers = useRef(new Map<string, number>());
   useEffect(() => {
@@ -517,7 +522,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
               )}
               <CodexDeviceRestrictionBadge accountId={account.id} />
             </div>
-            <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} createdAt={account.created_at} formatDate={formatDate} />
+            <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={cardRefreshTimestamp(account)} createdAt={account.created_at} formatDate={formatDate} />
             <div className="codex-compact-quotas">
               {isApiKeyAccount ? (
                 (!hideRelayQuota || apiKeyUsageMap[account.id]?.summary?.cockpit || shouldShowCodexApiKeyUsagePanel(account, hideRelayQuota)) &&
@@ -1044,7 +1049,7 @@ export function useCodexAccountsRenderers(context: Pick<ReturnType<typeof useCod
             </div>
             <div className="codex-card-bottom">
               <CodexAccountProxyCard account={account} placement="detailed" />
-              <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} createdAt={account.created_at} formatDate={formatDate} />
+              <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={cardRefreshTimestamp(account)} createdAt={account.created_at} formatDate={formatDate} />
               <CodexSpeedControl scope="account" account={account} disabled={!!switching}
                 onError={(text) => setMessage(text ? { text, tone: "error" } : null)} />
               {renderAccountRefreshFeedback(account.id)}

@@ -1,4 +1,81 @@
 {
+  "agProvider": {
+    "details": "供应商详情",
+    "providerNote": "供应商备注",
+    "refresh": "刷新可用模型",
+    "refreshed": "已刷新，供应商返回 {{count}} 个可用模型。",
+    "checkedModels": "{{time}} · {{count}} 个模型",
+    "exportTitle": "导出供应商配置",
+    "exportHint": "导出的配置不包含 API Key、标签和私人备注。",
+    "binAccounts": "账号",
+    "binProviders": "中转供应商",
+    "binConfirmTitle": "彻底删除中转供应商？",
+    "binConfirmEmpty": "将永久删除回收站中的这 {{count}} 个供应商及其密钥。此操作无法撤销。",
+    "binConfirmDelete": "将永久删除「{{name}}」的配置和密钥。此操作无法撤销。",
+    "binCount": "{{count}} 个供应商",
+    "binHint": "恢复供应商会还原卡片、密钥和备注，不会启动客户端。",
+    "recycleConfirm": "将这张卡片移入回收站？之后可以在回收站的「中转供应商」里恢复。",
+    "add": "添加供应商",
+    "edit": "编辑供应商",
+    "delete": "删除供应商",
+    "confirmDelete": "删除这张 API 卡片？",
+    "search": "搜索账号或供应商",
+    "preset": "供应商",
+    "custom": "自定义配置",
+    "changeTemplate": "更换",
+    "name": "名称",
+    "note": "备注",
+    "notePlaceholder": "例如：公司专用账号",
+    "website": "官网链接（可选）",
+    "namePlaceholder": "我的供应商",
+    "protocol": "协议",
+    "genai": "Gemini 原生（genai）",
+    "url": "请求地址",
+    "keepKey": "留空沿用已保存的密钥",
+    "enterKey": "输入供应商 API Key",
+    "hide": "隐藏密钥",
+    "show": "显示密钥",
+    "models": "模型 ID",
+    "manual": "手动添加",
+    "autoModels": "自动获取模型",
+    "autoModelsHint": "模型 ID 留空时，Antigravity 会在启动时向该地址获取模型列表。",
+    "fetch": "获取模型列表",
+    "enterModel": "输入模型 ID",
+    "addModel": "添加模型",
+    "context": "上下文长度",
+    "default": "默认",
+    "defaultModel": "默认模型",
+    "remove": "移除 {{id}}",
+    "pending": "待应用",
+    "configured": "已配置",
+    "launch": "应用 API 并启动 Antigravity",
+    "restore": "恢复原配置并重启 Antigravity",
+    "started": "已应用 {{name}}，已发送 Antigravity 启动请求。",
+    "restored": "已恢复原配置，已发送 Antigravity 启动请求。",
+    "errors": {
+      "path": "请在设置的 Antigravity 页面指定桌面端启动路径。",
+      "launch": "配置已写入，启动失败。{{reason}}",
+      "http": "获取模型失败（HTTP {{status}}），请检查地址、协议和密钥。",
+      "AG_PROVIDER_TAGS": "最多可设置 10 个标签，每个标签限 20 个字符。",
+      "AG_PROVIDER_NAME": "请输入有效的供应商名称。",
+      "AG_PROVIDER_NOTE": "请填写 500 字以内的单行备注。",
+      "AG_PROVIDER_WEBSITE": "请填写以 http 或 https 开头的官网链接。",
+      "AG_PROVIDER_URL": "请填写 HTTPS 接口地址或本机 HTTP 地址，去掉查询参数和登录信息。",
+      "AG_PROVIDER_KEY": "请检查 API Key 是否有效。",
+      "AG_PROVIDER_KEY_CHANGED": "地址或协议已变更，请重新输入 API Key。",
+      "AG_PROVIDER_MODEL": "请填写有效的模型 ID。",
+      "AG_PROVIDER_CONTEXT": "请填写有效的模型上下文长度。",
+      "AG_PROVIDER_NETWORK": "无法连接供应商，请检查接口地址或手动添加模型。",
+      "AG_PROVIDER_MODELS": "未获取到有效的模型列表，可以手动输入模型 ID。",
+      "AG_PROVIDER_CONFIG_INVALID": "Antigravity 的 config.json 格式有误，请修复后重试。",
+      "AG_PROVIDER_CONFIG_READ": "无法读取 Antigravity 的 config.json，请检查文件权限。",
+      "AG_PROVIDER_CONFIG_CHANGED": "Antigravity 配置已被其他程序修改，请检查后重试。",
+      "AG_PROVIDER_IN_USE": "请先切换到其他卡片或恢复原配置。",
+      "AG_PROVIDER_MISSING": "找不到该供应商，请重新打开账号管理。",
+      "AG_PROVIDER_STORAGE": "无法访问本地供应商数据。",
+      "ANTIGRAVITY_SWITCH_BUSY": "正在切换 Antigravity，请稍后重试。"
+    }
+  },
   "switchNotice": {
     "label": "换号提示",
     "inherit": "跟随服务（{{mode}}）",
@@ -119,7 +196,10 @@
     "cliMissing": "未找到 agy，请安装官方 Antigravity CLI 后重试。",
     "terminalFailed": "无法准备终端。{{error}}",
     "switchedTerminalFailed": "账号已切换，但终端未打开。{{error}}",
-    "quickSwitchSetting": "适用于 Antigravity IDE 快捷切号。通过账号弹框切换时，每次可单独选择是否启动。"
+    "quickSwitchSetting": "适用于 Antigravity IDE 快捷切号。通过账号弹框切换时，每次可单独选择是否启动。",
+    "reloadUnconfirmed": "账号已切换，未能确认后台服务已重载。请手动重启目标客户端。",
+    "quotaAgyOnly": "仅通过 agy 查询额度",
+    "quotaSourceTooltip": "开启后不再调用旧接口或额外查询套餐。agy 未返回套餐时保留上次已知套餐，查询失败时保留上次额度。"
   },
   "pelican": {
     "caseKinds": {
@@ -790,7 +870,10 @@
         "manualCallbackLabel": "手动输入回调地址",
         "manualCallbackPlaceholder": "粘贴完整回调地址，例如：http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "微信开发者工具授权登录",
-        "devtoolsDesc": "使用微信扫描二维码并确认登录，即可添加对应的 CodeBuddy CN 账号。"
+        "devtoolsDesc": "使用微信扫描二维码并确认登录，即可添加对应的 CodeBuddy CN 账号。",
+        "accountSaved": "账号已保存",
+        "accountSaveFailed": "未能保存账号",
+        "checkInApp": "请返回应用查看结果"
       },
       "refreshAll": "刷新全部",
       "refreshSuccess": "刷新成功",
@@ -2081,8 +2164,8 @@
       "grokOpencodeRestartDesc": "覆盖 OpenCode 登录信息后重启，使授权立即生效",
       "grokOpencodeRestartRequiresOverwrite": "请先开启“切换 Grok 时覆盖 OpenCode 登录信息”",
       "ghcpLaunchOnSwitch": "切换 GitHub Copilot 时自动启动 GitHub Copilot App",
-      "antigravityDualSwitchNoRestart": "无感双通道切号（不重启）",
-      "antigravityDualSwitchNoRestartDesc": "切号时同时执行本地落盘与扩展无感切号，不再自动重启 Antigravity IDE。",
+      "antigravityDualSwitchNoRestart": "切号时保留窗口",
+      "antigravityDualSwitchNoRestartDesc": "共享登录时重载目标客户端的后台服务，独立 IDE 使用扩展切号。更换代理时可能需要重启客户端。",
       "codebuddyCnAppPath": "CodeBuddy CN 启动路径",
       "codebuddyCnAppPathDesc": "留空则使用默认路径",
       "codebuddyCnAppPathPlaceholder": "默认路径",
@@ -3038,7 +3121,9 @@
       "claudeAndGptModels": "Claude 与 GPT 模型",
       "weeklyLimit": "每周限额",
       "fiveHourLimit": "5 小时限额"
-    }
+    },
+    "noSwitchRecord": "尚无切换记录",
+    "addedOnDate": "添加于 {{time}}"
   },
   "overview": {
     "title": "账号总览",
@@ -3765,7 +3850,8 @@
         "threadId": "会话 ID",
         "prompt": "续跑提示",
         "invalidId": "请输入有效的会话 UUID。",
-        "promptRequired": "请输入续跑提示。"
+        "promptRequired": "请输入续跑提示。",
+        "waitSeconds": "等待每个会话就绪的最长时间（秒）"
       },
       "syncAllRecords": {
         "action": "同步所有实例记录",
@@ -3890,7 +3976,8 @@
       "startingInstanceAfterReauth": "授权成功，正在重新启动实例...",
       "startInstanceAfterReauthFailed": "授权已更新，但实例启动失败：{{error}}",
       "reauthorizedAndStartedInstance": "重新授权并启动实例成功",
-      "apiTokenUsableDescription": "部分登录凭据需要重新授权。当前 access_token 仍可用于 API 服务。"
+      "apiTokenUsableDescription": "部分登录凭据需要重新授权。当前 access_token 仍可用于 API 服务。",
+      "profileBusy": "此 Codex 配置正在使用中，请等待当前操作完成后重试。"
     },
     "switchProgress": {
       "completed": "切换完成",
@@ -11237,5 +11324,19 @@
     "currentHint": "当前账号已生效，无需再次切换。",
     "hidden": "当前视图中找不到该账号。请检查搜索、筛选和分组，或刷新列表。",
     "disabled": "请先查看按钮提示和账号状态，确认此账号支持该操作。"
+  },
+  "antigravityGuide": {
+    "desktop": "桌面与启动",
+    "quota": "配额与预警",
+    "connection": "授权与连接",
+    "clientTitle": "Google 桌面 OAuth 客户端",
+    "clientHint": "仅接受桌面应用的客户端 JSON，保存在本机系统凭据库。",
+    "chooseClient": "选择客户端文件",
+    "clientReady": "客户端已保存，可以开始授权。",
+    "clientRestart": "客户端已更换，重启 big Tools 后生效。",
+    "add": "在这里授权自己的账号，或导入你选择的账号文件。",
+    "usage": "查看模型、会话和用量趋势。",
+    "instances": "为桌面端或 IDE 管理独立实例。",
+    "wakeup": "在这里安排任务，并在可用性验证中查看账号与模型的结果。"
   }
 }

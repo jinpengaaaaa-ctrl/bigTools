@@ -23,7 +23,7 @@ import { UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, PanelLeftClose, PanelLeftOpen, RefreshCw, X } from 'lucide-react';
+import { ChevronRight, FolderOpen, PanelLeftClose, PanelLeftOpen, RefreshCw, X } from 'lucide-react';
 import { BootReadyMarker, VisibleBootPage } from './components/BootReadyMarker';
 import { GlobalModal } from './components/GlobalModal';
 import { WindowsOperationDialog } from './components/WindowsOperationDialog';
@@ -32,7 +32,8 @@ import { CodexCliDaemonNotice } from './components/CodexCliDaemonNotice';
 import { CodexInstanceLaunchProgressModal } from './components/CodexInstanceLaunchProgressModal';
 import { CodexPelicanHost } from './components/codex/pelican/CodexPelicanHost';
 import { useMainWindowNavigation } from './hooks/useMainWindowNavigation';
-import { type Page } from './types/navigation';
+import { AntigravityIcon } from './components/icons/AntigravityIcon';
+import { isAntigravityPage, isMainWindowNavigablePage, type Page } from './types/navigation';
 import { useAutoRefresh } from './hooks/useAutoRefresh';
 import { useCodexQuotaSync } from './hooks/useCodexQuotaSync';
 import { useGlobalModal } from './hooks/useGlobalModal';
@@ -106,6 +107,11 @@ const CodexAccountsPage = lazy(() =>
 const CodexApiServicePage = lazy(() =>
   import('./pages/CodexApiServicePage').then((module) => ({ default: module.CodexApiServicePage })),
 );
+const AccountsPage = lazy(() => import('./pages/AccountsPage').then(m => ({ default: m.AccountsPage })));
+const AntigravityTokenUsagePage = lazy(() => import('./pages/AntigravityTokenUsagePage').then(m => ({ default: m.AntigravityTokenUsagePage })));
+const InstancesPage = lazy(() => import('./pages/InstancesPage').then(m => ({ default: m.InstancesPage })));
+const WakeupTasksPage = lazy(() => import('./pages/WakeupTasksPage').then(m => ({ default: m.WakeupTasksPage })));
+const WakeupVerificationPage = lazy(() => import('./pages/WakeupVerificationPage').then(m => ({ default: m.WakeupVerificationPage })));
 const ProxyManagementPage = lazy(() => import('./pages/ProxyManagementPage'));
 const UpdateNotification = lazy(() =>
   import('./components/UpdateNotification').then((module) => ({ default: module.UpdateNotification })),
@@ -352,14 +358,15 @@ function MainApp() {
     setRailLayout(railCollapsed ? 'classic' : 'original');
   };
   const [savedStartupPage] = useState(() => localStorage.getItem(ACTIVE_PAGE_STORAGE_KEY));
-  const [page, setCurrentPage] = useState<Page>(savedStartupPage === 'codex-api-service' ? 'codex-api-service' : 'codex');
+  const [page, setCurrentPage] = useState<Page>(savedStartupPage && isMainWindowNavigablePage(savedStartupPage) && (savedStartupPage === 'codex-api-service' || isAntigravityPage(savedStartupPage)) ? savedStartupPage : 'codex');
   const applyStartupPreference = useCallback((preferred?: string) => {
-    if (savedStartupPage !== null && (preferred === 'codex' || preferred === 'codex-api-service')) setCurrentPage(preferred);
+    if (savedStartupPage !== null && preferred && isMainWindowNavigablePage(preferred) && (preferred === 'codex' || preferred === 'codex-api-service' || isAntigravityPage(preferred))) setCurrentPage(preferred);
   }, [savedStartupPage]);
   const setPage = useMainWindowNavigation(setCurrentPage, applyStartupPreference);
   useEffect(() => {
-    if (page === 'codex' || page === 'codex-api-service') localStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page);
+    if (page === 'codex' || page === 'codex-api-service' || isAntigravityPage(page)) localStorage.setItem(ACTIVE_PAGE_STORAGE_KEY, page);
   }, [page]);
+  const codexSelected = page === 'codex' || page === 'codex-api-service';
   // 冷启动：根据用户配置自动恢复 Codex 代理接管状态
   useEffect(() => {
     void useCodexAccountStore.getState().restoreActiveTakeoverIfNeeded();
@@ -2830,9 +2837,27 @@ function MainApp() {
             {railCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </button>
         </div>
-        <nav id="bigtools-navigation" aria-label="Codex">
-          <button aria-current={page === 'codex' || page === 'proxy-management' ? 'page' : undefined} onClick={() => setPage('codex')} title="Codex"><NavCodexIcon size={23}/><span>Codex</span></button>
-          <button aria-current={page === 'codex-api-service' ? 'page' : undefined} onClick={() => setPage('codex-api-service')} title="Codex API 服务"><NavApiServiceIcon size={20}/><span>Codex API 服务</span></button>
+        <nav id="bigtools-navigation" aria-label={t('nav.platforms', 'AI 服务')}>
+          <ul className="bigtools-platforms">
+            <li>
+              <button className="bigtools-platform-entry" aria-label="Codex" aria-current={page === 'codex' ? 'page' : undefined}
+                aria-expanded={codexSelected} aria-controls="bigtools-codex-children"
+                onClick={() => setPage('codex')} title="Codex">
+                <NavCodexIcon size={23}/><span>Codex</span>
+                <ChevronRight className="bigtools-nav-chevron" size={13} aria-hidden="true" />
+              </button>
+              <ul id="bigtools-codex-children" className="bigtools-nav-children" aria-label="Codex" hidden={!codexSelected}>
+                <li><button aria-label="Codex API 服务" aria-current={page === 'codex-api-service' ? 'page' : undefined}
+                  onClick={() => setPage('codex-api-service')} title="Codex API 服务"><NavApiServiceIcon size={18}/><span>Codex API 服务</span></button></li>
+              </ul>
+            </li>
+            <li>
+              <button className="bigtools-platform-entry" aria-label="Antigravity" aria-current={isAntigravityPage(page) ? 'page' : undefined}
+                onClick={() => setPage('overview')} title="Antigravity">
+                <AntigravityIcon className="bigtools-nav-platform-icon" /><span>Antigravity</span>
+              </button>
+            </li>
+          </ul>
         </nav>
         <p className="bigtools-rail-watermark">其他AI功能开发中。。</p>
         <div className="bigtools-actions">
@@ -2865,6 +2890,11 @@ function MainApp() {
                 {page === 'codex-api-service' ? <BootReadyMarker /> : null}
               </div>
             </Suspense>
+          <VisibleBootPage when={page === 'overview'}><AccountsPage onNavigate={setPage} /></VisibleBootPage>
+          <VisibleBootPage when={page === 'antigravity-usage'}><AntigravityTokenUsagePage onNavigate={setPage} /></VisibleBootPage>
+          <VisibleBootPage when={page === 'instances'}><InstancesPage onNavigate={setPage} /></VisibleBootPage>
+          <VisibleBootPage when={page === 'wakeup'}><WakeupTasksPage onNavigate={setPage} /></VisibleBootPage>
+          <VisibleBootPage when={page === 'verification'}><WakeupVerificationPage onNavigate={setPage} /></VisibleBootPage>
           <VisibleBootPage when={page === 'proxy-management'}><ProxyManagementPage /></VisibleBootPage>
           <VisibleBootPage when={page === 'settings'}>
             <SettingsPage />

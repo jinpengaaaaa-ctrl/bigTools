@@ -1,11 +1,11 @@
-import cliIcon from '../assets/icons/antigravity-cli.svg';
+import { SquareTerminal } from 'lucide-react';
 import { ANTIGRAVITY_CLIENT_LABELS, ANTIGRAVITY_DESKTOP_CLIENTS, type AntigravityLaunchClient, type AntigravityRuntimeTarget } from '../utils/antigravityRuntimeTarget';
 import { AntigravityIcon } from './icons/AntigravityIcon';
 import { AntigravityIdeIcon } from './icons/AntigravityIdeIcon';
 import './AntigravityClientTabs.css';
 
 export function AntigravityClientIcon({ client }: { client: AntigravityLaunchClient }) {
-  if (client === 'cli') return <img src={cliIcon} className="antigravity-client-icon" alt="" aria-hidden="true" />;
+  if (client === 'cli') return <SquareTerminal className="ag-client-glyph antigravity-client-icon" aria-hidden="true" />;
   if (client === 'antigravity_ide') return <AntigravityIdeIcon className="antigravity-client-icon" />;
   return <AntigravityIcon className="antigravity-client-icon" />;
 }

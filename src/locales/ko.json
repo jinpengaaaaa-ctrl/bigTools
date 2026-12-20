@@ -119,7 +119,10 @@
     "cliMissing": "agy를 찾을 수 없습니다. 공식 Antigravity CLI를 설치한 후 다시 시도하세요.",
     "terminalFailed": "터미널을 준비하지 못했습니다. {{error}}",
     "switchedTerminalFailed": "계정은 전환되었지만 터미널을 열지 못했습니다. {{error}}",
-    "quickSwitchSetting": "Antigravity IDE 빠른 전환에 적용됩니다. 계정 대화 상자에서는 실행 여부를 매번 선택할 수 있습니다."
+    "quickSwitchSetting": "Antigravity IDE 빠른 전환에 적용됩니다. 계정 대화 상자에서는 실행 여부를 매번 선택할 수 있습니다.",
+    "reloadUnconfirmed": "계정을 전환했으나 서비스 재시작을 확인할 수 없습니다. 선택한 클라이언트를 직접 다시 시작하세요.",
+    "quotaAgyOnly": "agy로만 할당량 확인",
+    "quotaSourceTooltip": "agy만 사용하면 Cockpit은 할당량이나 구독 등급을 직접 조회하지 않습니다. agy가 실패하면 이전 할당량을 유지합니다. 새로 고침 일정은 변경되지 않습니다."
   },
   "pelican": {
     "caseKinds": {
@@ -783,7 +786,10 @@
         "manualCallbackLabel": "수동으로 콜백 URL 입력",
         "manualCallbackPlaceholder": "전체 콜백 URL을 붙여넣으세요. 예: http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "WeChat 개발자 도구로 로그인",
-        "devtoolsDesc": "WeChat으로 QR 코드를 스캔하고 로그인을 확인하면 CodeBuddy CN 계정이 추가됩니다."
+        "devtoolsDesc": "WeChat으로 QR 코드를 스캔하고 로그인을 확인하면 CodeBuddy CN 계정이 추가됩니다.",
+        "accountSaved": "계정이 저장되었습니다",
+        "accountSaveFailed": "계정을 저장하지 못했습니다",
+        "checkInApp": "앱에서 결과를 확인하세요"
       },
       "refreshAll": "전체 새로고침",
       "refreshSuccess": "새로고침 완료",
@@ -1799,8 +1805,8 @@
       "sideNavLayoutDesc": "원래의 사이드바 레이아웃과 클래식 사이드바 레이아웃 간 전환",
       "sideNavLayoutOriginal": "원래 레이아웃",
       "sideNavLayoutClassic": "클래식 레이아웃",
-      "antigravityDualSwitchNoRestart": "재시작 없이 이중 전환",
-      "antigravityDualSwitchNoRestartDesc": "계정 전환 시 로컬 계정 데이터 기록과 확장 프로그램의 원활한 전환을 한 번에 수행하며, Antigravity IDE를 재시작하지 않습니다.",
+      "antigravityDualSwitchNoRestart": "창 유지",
+      "antigravityDualSwitchNoRestartDesc": "공유 로그인 시 선택한 클라이언트의 백그라운드 서비스를 다시 시작합니다. 독립 IDE는 확장 기능을 사용합니다. 프록시 변경 시 재시작이 필요할 수 있습니다.",
       "appAutoLaunch": "로그인 시 big Tools 시작",
       "appAutoLaunchDesc": "로그인 후 자동 실행. Windows 부팅 시 PowerShell 오류가 나면 끄세요.",
       "startupWakeupDisabled": "비활성화",
@@ -3520,7 +3526,8 @@
         "threadId": "세션 ID",
         "prompt": "이어서 실행할 프롬프트",
         "invalidId": "유효한 세션 UUID를 입력하세요.",
-        "promptRequired": "프롬프트를 입력하세요."
+        "promptRequired": "프롬프트를 입력하세요.",
+        "waitSeconds": "각 세션이 준비될 때까지 최대 대기 시간(초)"
       },
       "syncAllRecords": {
         "action": "모든 인스턴스 기록 동기화",
@@ -3645,7 +3652,8 @@
       "startingInstanceAfterReauth": "인증이 업데이트되었습니다. 인스턴스를 다시 시작합니다...",
       "startInstanceAfterReauthFailed": "인증은 업데이트되었지만 인스턴스를 시작하지 못했습니다: {{error}}",
       "reauthorizedAndStartedInstance": "재인증 후 인스턴스를 시작했습니다",
-      "apiTokenUsableDescription": "일부 로그인 자격 증명은 재인증이 필요합니다. 현재 액세스 토큰은 API 서비스에서 계속 사용할 수 있습니다."
+      "apiTokenUsableDescription": "일부 로그인 자격 증명은 재인증이 필요합니다. 현재 액세스 토큰은 API 서비스에서 계속 사용할 수 있습니다.",
+      "profileBusy": "다른 작업에서 이 Codex 프로필을 사용 중입니다. 작업이 끝나면 다시 시도하세요."
     },
     "current": "현재",
     "empty": {

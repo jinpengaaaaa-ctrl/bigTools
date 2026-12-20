@@ -1,4 +1,81 @@
 {
+  "agProvider": {
+    "details": "Provider details",
+    "providerNote": "Provider note",
+    "refresh": "Refresh available models",
+    "refreshed": "The provider returned {{count}} available models.",
+    "checkedModels": "{{time}} · {{count}} models",
+    "exportTitle": "Export provider configuration",
+    "exportHint": "The export excludes the API key, tags and private notes.",
+    "binAccounts": "Accounts",
+    "binProviders": "Providers",
+    "binConfirmTitle": "Permanently delete these providers?",
+    "binConfirmEmpty": "This permanently deletes the {{count}} selected providers and their keys from the recycle bin.",
+    "binConfirmDelete": "This permanently deletes the configuration and key for {{name}}.",
+    "binCount": "Providers ({{count}})",
+    "binHint": "Restoring a provider brings back its card, key and notes without launching the client.",
+    "recycleConfirm": "Move this card to the recycle bin? You can restore it under Providers.",
+    "add": "Add provider",
+    "edit": "Edit provider",
+    "delete": "Delete provider",
+    "confirmDelete": "Delete this API card?",
+    "search": "Search accounts or providers",
+    "preset": "Provider",
+    "custom": "Custom configuration",
+    "changeTemplate": "Change",
+    "note": "Note",
+    "notePlaceholder": "Optional note",
+    "website": "Website (optional)",
+    "name": "Display name",
+    "namePlaceholder": "My provider",
+    "protocol": "API protocol",
+    "url": "Request URL",
+    "genai": "Gemini native (genai)",
+    "keepKey": "Leave blank to keep the saved key",
+    "enterKey": "Enter provider API key",
+    "hide": "Hide key",
+    "show": "Show key",
+    "models": "Model IDs",
+    "manual": "Add manually",
+    "autoModels": "Models from the provider",
+    "autoModelsHint": "Leave the list empty to let Antigravity fetch models from this endpoint on launch.",
+    "fetch": "Fetch models",
+    "enterModel": "Enter a model ID",
+    "addModel": "Add model",
+    "context": "Context window",
+    "default": "Default",
+    "defaultModel": "Default model",
+    "remove": "Remove {{id}}",
+    "pending": "Pending",
+    "configured": "Configured",
+    "launch": "Apply API and launch Antigravity",
+    "restore": "Restore prior settings and restart Antigravity",
+    "started": "Applied {{name}} and requested Antigravity launch.",
+    "restored": "Restored prior settings and requested Antigravity launch.",
+    "errors": {
+      "path": "Set the desktop app path in Antigravity settings.",
+      "launch": "Configuration saved. Launch failed. {{reason}}",
+      "http": "Could not fetch models (HTTP {{status}}). Check the URL, protocol and key.",
+      "AG_PROVIDER_TAGS": "Use up to 10 tags with a maximum of 20 characters each.",
+      "AG_PROVIDER_NAME": "Enter a valid provider name.",
+      "AG_PROVIDER_NOTE": "Use a one-line note of up to 500 characters.",
+      "AG_PROVIDER_WEBSITE": "Enter an HTTP or HTTPS website address.",
+      "AG_PROVIDER_URL": "Use HTTPS or local HTTP without query parameters or credentials.",
+      "AG_PROVIDER_KEY": "Check the API key.",
+      "AG_PROVIDER_KEY_CHANGED": "Enter the API key again for the new address or protocol.",
+      "AG_PROVIDER_MODEL": "Enter a valid model ID.",
+      "AG_PROVIDER_CONTEXT": "Enter a valid context window for this model.",
+      "AG_PROVIDER_NETWORK": "Could not reach the provider. Check the URL or add a model manually.",
+      "AG_PROVIDER_MODELS": "No valid models returned. Enter the model ID manually.",
+      "AG_PROVIDER_CONFIG_INVALID": "Fix the invalid JSON in Antigravity config.json and try again.",
+      "AG_PROVIDER_CONFIG_READ": "Cannot read Antigravity config.json. Check file permissions.",
+      "AG_PROVIDER_CONFIG_CHANGED": "Antigravity settings changed externally. Review them and retry.",
+      "AG_PROVIDER_IN_USE": "Switch to another card or restore prior settings first.",
+      "AG_PROVIDER_MISSING": "Provider not found. Reopen account management.",
+      "AG_PROVIDER_STORAGE": "Cannot access local provider data.",
+      "ANTIGRAVITY_SWITCH_BUSY": "Antigravity is switching. Try again shortly."
+    }
+  },
   "switchNotice": {
     "label": "Switch notices",
     "inherit": "Use default ({{mode}})",
@@ -119,7 +196,10 @@
     "cliMissing": "agy was not found. Install the official Antigravity CLI and try again.",
     "terminalFailed": "Could not prepare the terminal. {{error}}",
     "switchedTerminalFailed": "Account switched, but the terminal could not open. {{error}}",
-    "quickSwitchSetting": "Applies to Antigravity IDE quick switching. The account dialog lets you choose each time."
+    "quickSwitchSetting": "Applies to Antigravity IDE quick switching. The account dialog lets you choose each time.",
+    "reloadUnconfirmed": "Account switched. The background service reload could not be confirmed. Restart the selected client manually.",
+    "quotaAgyOnly": "Check quota only via agy",
+    "quotaSourceTooltip": "Skip legacy and separate plan lookups. Keep the last known plan if agy omits it and the previous quota if the query fails."
   },
   "pelican": {
     "caseKinds": {
@@ -790,7 +870,10 @@
         "manualCallbackLabel": "Manual callback URL",
         "manualCallbackPlaceholder": "Paste the full callback URL, e.g. http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "Sign in with WeChat DevTools",
-        "devtoolsDesc": "Scan the QR code with WeChat and confirm sign-in to add the CodeBuddy CN account."
+        "devtoolsDesc": "Scan the QR code with WeChat and confirm sign-in to add the CodeBuddy CN account.",
+        "accountSaved": "Account saved",
+        "accountSaveFailed": "Could not save account",
+        "checkInApp": "Check the result in the app"
       },
       "refreshAll": "Refresh All",
       "refreshSuccess": "Refresh successful",
@@ -2079,8 +2162,8 @@
       "grokOpencodeRestartDesc": "After overwriting OpenCode login info, restart OpenCode to apply it immediately",
       "grokOpencodeRestartRequiresOverwrite": "Enable \"Overwrite OpenCode login when switching Grok\" first",
       "ghcpLaunchOnSwitch": "Launch GitHub Copilot App when switching GitHub Copilot",
-      "antigravityDualSwitchNoRestart": "Dual switch without restart",
-      "antigravityDualSwitchNoRestartDesc": "On switch, write local account data and call extension seamless switch in one flow, without restarting Antigravity IDE.",
+      "antigravityDualSwitchNoRestart": "Keep windows open",
+      "antigravityDualSwitchNoRestartDesc": "Shared logins reload the selected client’s background service. Independent IDEs use the extension. A proxy change may require a restart.",
       "codebuddyCnAppPath": "CodeBuddy CN App Path",
       "codebuddyCnAppPathDesc": "Leave blank to use the default path",
       "codebuddyCnAppPathPlaceholder": "Default path",
@@ -3038,7 +3121,9 @@
     "desktopInstanceUsage": {
       "mainConflict": "The main Antigravity instance uses this account. Select another account for the secondary instance.",
       "namedConflict": "A running secondary Antigravity instance uses this account. Select another account for the main instance."
-    }
+    },
+    "noSwitchRecord": "No switch recorded",
+    "addedOnDate": "Added {{time}}"
   },
   "overview": {
     "title": "Overview",
@@ -3765,7 +3850,8 @@
         "threadId": "Session ID",
         "prompt": "Continuation prompt",
         "invalidId": "Enter a valid session UUID.",
-        "promptRequired": "Enter a continuation prompt."
+        "promptRequired": "Enter a continuation prompt.",
+        "waitSeconds": "Maximum wait for each session to be ready (seconds)"
       },
       "syncAllRecords": {
         "action": "Sync All Instance Records",
@@ -3890,7 +3976,8 @@
       "startingInstanceAfterReauth": "Authorization updated. Restarting the instance...",
       "startInstanceAfterReauthFailed": "Authorization was updated, but the instance failed to start: {{error}}",
       "reauthorizedAndStartedInstance": "Reauthorized and started the instance",
-      "apiTokenUsableDescription": "Some sign-in credentials require reauthorization. The current access token can still be used by the API Service."
+      "apiTokenUsableDescription": "Some sign-in credentials require reauthorization. The current access token can still be used by the API Service.",
+      "profileBusy": "Another operation is using this Codex profile. Try again when it finishes."
     },
     "switchProgress": {
       "completed": "Switch complete",
@@ -11237,5 +11324,19 @@
     "currentHint": "This account is active. No need to switch again.",
     "hidden": "Account not visible. Check search, filters and groups or refresh the list.",
     "disabled": "Check the button hint and account status to see why this action is unavailable."
+  },
+  "antigravityGuide": {
+    "desktop": "Desktop and launch",
+    "quota": "Quota and alerts",
+    "connection": "Authorization and connections",
+    "clientTitle": "Google desktop OAuth client",
+    "clientHint": "Desktop client JSON only. Credentials are stored in the system keyring on this device.",
+    "chooseClient": "Choose client file",
+    "clientReady": "Client saved. Authorization is available.",
+    "clientRestart": "Restart big Tools to use the new client.",
+    "add": "Authorize your account here or import a file you choose.",
+    "usage": "Review models, sessions and usage over time.",
+    "instances": "Manage separate desktop and IDE instances.",
+    "wakeup": "Schedule tasks here and use verification to check your accounts and models."
   }
 }

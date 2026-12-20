@@ -1,10 +1,11 @@
 {
   "name": "big-tools",
   "private": true,
-  "version": "1.0.6",
+  "version": "1.0.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "preview:local": "node scripts/preview/serve.mjs",
     "test": "node scripts/run_node_tests.cjs",
     "test:scrollbars": "node scripts/test-scrollbars-browser.cjs",
     "test:rust": "cargo test --package big-tools --lib",

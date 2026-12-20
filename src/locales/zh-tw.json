@@ -1,4 +1,81 @@
 {
+  "agProvider": {
+    "details": "供應商詳情",
+    "providerNote": "供應商備註",
+    "refresh": "重新整理可用模型",
+    "refreshed": "已重新整理，供應商傳回 {{count}} 個可用模型。",
+    "checkedModels": "{{time}} · {{count}} 個模型",
+    "exportTitle": "匯出供應商設定",
+    "exportHint": "匯出的設定不包含 API Key、標籤和私人備註。",
+    "binAccounts": "帳號",
+    "binProviders": "中轉供應商",
+    "binConfirmTitle": "永久刪除中轉供應商？",
+    "binConfirmEmpty": "將永久刪除資源回收筒中的這 {{count}} 個供應商及其金鑰。此操作無法復原。",
+    "binConfirmDelete": "將永久刪除「{{name}}」的設定和金鑰。此操作無法復原。",
+    "binCount": "{{count}} 個供應商",
+    "binHint": "還原供應商會還原卡片、金鑰和備註，不會啟動用戶端。",
+    "recycleConfirm": "將這張卡片移入資源回收筒？之後可以在「中轉供應商」中還原。",
+    "add": "新增供應商",
+    "edit": "編輯供應商",
+    "delete": "刪除供應商",
+    "confirmDelete": "刪除這張 API 卡片？",
+    "search": "搜尋帳號或供應商",
+    "preset": "供應商",
+    "custom": "自訂設定",
+    "changeTemplate": "更換",
+    "name": "名稱",
+    "note": "備註",
+    "notePlaceholder": "例如：公司專用帳號",
+    "website": "官網連結（選填）",
+    "namePlaceholder": "我的供應商",
+    "protocol": "協定",
+    "genai": "Gemini 原生（genai）",
+    "url": "請求網址",
+    "keepKey": "留空沿用已儲存的金鑰",
+    "enterKey": "輸入供應商 API Key",
+    "hide": "隱藏金鑰",
+    "show": "顯示金鑰",
+    "models": "模型 ID",
+    "manual": "手動新增",
+    "autoModels": "自動取得模型",
+    "autoModelsHint": "模型 ID 留空時，Antigravity 會在啟動時向此網址取得模型清單。",
+    "fetch": "取得模型清單",
+    "enterModel": "輸入模型 ID",
+    "addModel": "新增模型",
+    "context": "上下文長度",
+    "default": "預設",
+    "defaultModel": "預設模型",
+    "remove": "移除 {{id}}",
+    "pending": "待套用",
+    "configured": "已設定",
+    "launch": "套用 API 並啟動 Antigravity",
+    "restore": "還原原有設定並重新啟動 Antigravity",
+    "started": "已套用 {{name}}，已傳送 Antigravity 啟動要求。",
+    "restored": "已還原原有設定，已傳送 Antigravity 啟動要求。",
+    "errors": {
+      "path": "請在設定的 Antigravity 頁面指定桌面版啟動路徑。",
+      "launch": "設定已寫入，啟動失敗。{{reason}}",
+      "http": "取得模型失敗（HTTP {{status}}），請檢查網址、協定及金鑰。",
+      "AG_PROVIDER_TAGS": "最多可設定 10 個標籤，每個標籤限 20 個字元。",
+      "AG_PROVIDER_NAME": "請輸入有效的供應商名稱。",
+      "AG_PROVIDER_NOTE": "請填寫 500 字以內的單行備註。",
+      "AG_PROVIDER_WEBSITE": "請填寫以 http 或 https 開頭的官網連結。",
+      "AG_PROVIDER_URL": "請填寫 HTTPS 介面網址或本機 HTTP 網址，移除查詢參數及登入資訊。",
+      "AG_PROVIDER_KEY": "請檢查 API Key 是否有效。",
+      "AG_PROVIDER_KEY_CHANGED": "網址或協定已變更，請重新輸入 API Key。",
+      "AG_PROVIDER_MODEL": "請填寫有效的模型 ID。",
+      "AG_PROVIDER_CONTEXT": "請填寫有效的模型上下文長度。",
+      "AG_PROVIDER_NETWORK": "無法連線至供應商，請檢查網址或手動新增模型。",
+      "AG_PROVIDER_MODELS": "查無有效模型清單，可手動輸入模型 ID。",
+      "AG_PROVIDER_CONFIG_INVALID": "Antigravity 的 config.json 格式有誤，請修正後重試。",
+      "AG_PROVIDER_CONFIG_READ": "無法讀取 Antigravity 的 config.json，請檢查檔案權限。",
+      "AG_PROVIDER_CONFIG_CHANGED": "其他程式已變更 Antigravity 設定，請檢查後重試。",
+      "AG_PROVIDER_IN_USE": "請先切換到其他卡片或還原原有設定。",
+      "AG_PROVIDER_MISSING": "找不到該供應商，請重新開啟帳號管理。",
+      "AG_PROVIDER_STORAGE": "無法存取本機供應商資料。",
+      "ANTIGRAVITY_SWITCH_BUSY": "正在切換 Antigravity，請稍後重試。"
+    }
+  },
   "switchNotice": {
     "label": "切換帳號提示",
     "inherit": "沿用服務（{{mode}}）",
@@ -119,7 +196,10 @@
     "cliMissing": "找不到 agy，請安裝官方 Antigravity CLI 後再試。",
     "terminalFailed": "無法準備終端機。{{error}}",
     "switchedTerminalFailed": "帳號已切換，但終端機未開啟。{{error}}",
-    "quickSwitchSetting": "適用於 Antigravity IDE 快速切換帳號。在帳號對話框中，每次都可選擇是否啟動。"
+    "quickSwitchSetting": "適用於 Antigravity IDE 快速切換帳號。在帳號對話框中，每次都可選擇是否啟動。",
+    "reloadUnconfirmed": "帳號已切換，無法確認背景服務已重新載入。請手動重新啟動目標用戶端。",
+    "quotaAgyOnly": "僅透過 agy 查詢額度",
+    "quotaSourceTooltip": "啟用後不再呼叫舊介面或額外查詢方案。agy 未傳回方案時保留上次已知方案，查詢失敗時保留上次額度。"
   },
   "pelican": {
     "caseKinds": {
@@ -783,7 +863,10 @@
         "manualCallbackLabel": "手動輸入回呼網址",
         "manualCallbackPlaceholder": "貼上完整回呼網址，例如：http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "微信開發者工具授權登入",
-        "devtoolsDesc": "使用 WeChat 掃描 QR 碼並確認登入，即可新增對應的 CodeBuddy CN 帳號。"
+        "devtoolsDesc": "使用 WeChat 掃描 QR 碼並確認登入，即可新增對應的 CodeBuddy CN 帳號。",
+        "accountSaved": "帳號已儲存",
+        "accountSaveFailed": "無法儲存帳號",
+        "checkInApp": "請回到應用程式查看結果"
       },
       "refreshAll": "全部刷新",
       "refreshSuccess": "重新整理成功",
@@ -1795,8 +1878,8 @@
       "sideNavLayoutDesc": "切換原始佈局或經典佈局",
       "sideNavLayoutOriginal": "原始佈局",
       "sideNavLayoutClassic": "經典佈局",
-      "antigravityDualSwitchNoRestart": "無感雙通道切號（不重啟）",
-      "antigravityDualSwitchNoRestartDesc": "切號時同時執行本地落盤與擴充套件無感切號，不再自動重啟 Antigravity IDE。",
+      "antigravityDualSwitchNoRestart": "切換帳號時保留視窗",
+      "antigravityDualSwitchNoRestartDesc": "共用登入時重新載入目標用戶端的背景服務，獨立 IDE 使用擴充功能切換。變更代理時可能需要重新啟動用戶端。",
       "appAutoLaunch": "開機時啟動 big Tools",
       "appAutoLaunchDesc": "系統登入後自動啟動應用。若 Windows 開機時出現 PowerShell 錯誤，請先關閉此選項。",
       "startupWakeupDisabled": "關閉",
@@ -2793,7 +2876,9 @@
     "desktopInstanceUsage": {
       "mainConflict": "主執行個體正在使用此帳號，請為次要執行個體選擇其他帳號。",
       "namedConflict": "有執行中的次要執行個體正在使用此帳號，請為主執行個體選擇其他帳號。"
-    }
+    },
+    "noSwitchRecord": "尚無切換紀錄",
+    "addedOnDate": "新增於 {{time}}"
   },
   "overview": {
     "title": "帳號總覽",
@@ -3520,7 +3605,8 @@
         "threadId": "工作階段 ID",
         "prompt": "接續提示",
         "invalidId": "請輸入有效的工作階段 UUID。",
-        "promptRequired": "請輸入接續提示。"
+        "promptRequired": "請輸入接續提示。",
+        "waitSeconds": "等待每個工作階段就緒的最長時間（秒）"
       },
       "syncAllRecords": {
         "action": "同步所有實例記錄",
@@ -3645,7 +3731,8 @@
       "startingInstanceAfterReauth": "授權已更新，正在重新啟動執行個體...",
       "startInstanceAfterReauthFailed": "授權已更新，但執行個體啟動失敗：{{error}}",
       "reauthorizedAndStartedInstance": "重新授權並啟動執行個體成功",
-      "apiTokenUsableDescription": "部分登入憑證需要重新授權。目前的 access_token 仍可用於 API 服務。"
+      "apiTokenUsableDescription": "部分登入憑證需要重新授權。目前的 access_token 仍可用於 API 服務。",
+      "profileBusy": "此 Codex 設定檔正在使用中，請等候目前操作完成後再試。"
     },
     "current": "目前",
     "empty": {
@@ -11237,5 +11324,19 @@
     "currentHint": "此帳號已生效，無須再次切換。",
     "hidden": "目前檢視找不到此帳號。請檢查搜尋、篩選與群組，或重新整理清單。",
     "disabled": "請查看按鈕提示與帳號狀態，確認是否支援此操作。"
+  },
+  "antigravityGuide": {
+    "desktop": "桌面與啟動",
+    "quota": "配額與警示",
+    "connection": "授權與連線",
+    "clientTitle": "Google 桌面 OAuth 用戶端",
+    "clientHint": "僅接受桌面應用程式的用戶端 JSON，儲存於本機系統憑證庫。",
+    "chooseClient": "選擇用戶端檔案",
+    "clientReady": "已儲存用戶端，可以開始授權。",
+    "clientRestart": "已更換用戶端，重新啟動 big Tools 後生效。",
+    "add": "在這裡授權自己的帳號，或匯入你選擇的帳號檔案。",
+    "usage": "查看模型、工作階段和用量趨勢。",
+    "instances": "為桌面端或 IDE 管理獨立執行個體。",
+    "wakeup": "在這裡安排工作，並在可用性驗證中查看帳號與模型的結果。"
   }
 }

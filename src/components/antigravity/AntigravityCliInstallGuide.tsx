@@ -8,7 +8,7 @@ import {
   ExternalLink,
   RefreshCw,
   Settings2,
-  Terminal,
+  SquareTerminal,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -193,7 +193,7 @@ export function AntigravityCliGuideBanner({
     <section className="antigravity-cli-guide-banner" aria-live="polite">
       <div className="antigravity-cli-guide-banner-main">
         <span className="antigravity-cli-guide-banner-icon" aria-hidden="true">
-          <Terminal size={16} />
+          <SquareTerminal className="ag-client-glyph" size={19} />
         </span>
         <div className="antigravity-cli-guide-banner-body">
           <div className="antigravity-cli-guide-banner-title-row">
@@ -388,7 +388,7 @@ export function AntigravityCliInstallModal({
         <div className="modal-header">
           <div className="antigravity-cli-install-heading">
             <span className="antigravity-cli-guide-banner-icon" aria-hidden="true">
-              <Terminal size={16} />
+              <SquareTerminal className="ag-client-glyph" size={19} />
             </span>
             <h2 id="antigravity-cli-install-modal-title">
               {t('accounts.agyQuota.install.modalTitle')}

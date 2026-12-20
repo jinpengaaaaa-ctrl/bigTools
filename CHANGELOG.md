@@ -1,5 +1,14 @@
 # big Tools changelog
 
+## [1.0.7] - 2026-12-20
+
+- Open Antigravity from its own sidebar entry to add accounts or API providers, choose a model, and launch the client. Custom providers default to the Gemini native protocol.
+- Account and provider cards share seven footer actions. Providers support tags, notes, model availability checks, configuration export, and recycle bin recovery. Exports omit the API key, tags, and private notes.
+- Open Codex API Service under Codex in the sidebar. This release also updates Codex account, session, and local API service handling.
+- Windows x64 and ARM64 installers are included, along with an x64 MSI and portable archive. macOS and Linux remain on v1.0.6.
+
+[Desktop source and license notices](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.7/NOTICE.md)
+
 ## [1.0.6] - 2026-12-19
 
 - Walk through all four Codex onboarding steps with Next, without signing in. The last step places a sample account beside the default API service card at the same size. Click its triangular launch button to finish the demo.

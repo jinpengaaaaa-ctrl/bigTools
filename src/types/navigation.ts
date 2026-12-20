@@ -40,9 +40,12 @@ export type Page =
   | '2fa'
   | 'settings';
 
+export const ANTIGRAVITY_PAGES = ['overview', 'antigravity-usage', 'instances', 'wakeup', 'verification'] as const satisfies readonly Page[];
+export const isAntigravityPage = (page: string): boolean => ANTIGRAVITY_PAGES.some(candidate => candidate === page);
+
 /** Pages that tray / floating-card restore may navigate to after main-window recreate. */
 export const MAIN_WINDOW_NAVIGABLE_PAGES: readonly Page[] = [
-  'codex', 'codex-api-service', 'proxy-management', 'settings',
+  'codex', 'codex-api-service', ...ANTIGRAVITY_PAGES, 'proxy-management', 'settings',
 ];
 
 export function isMainWindowNavigablePage(page: string): page is Page {

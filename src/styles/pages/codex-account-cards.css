@@ -3315,20 +3315,15 @@ html[data-reduced-motion="true"] .codex-accounts-grid .codex-account-card[data-c
   gap: 10px 6px; border-top: 1px solid var(--border-light); padding-top: 9px;
 }
 .bigtools-shell .codex-card-bottom > .codex-speed-control { grid-column: 2; justify-self: end; }
-.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer { width: auto; max-width: 100%; padding: 0; margin: 0 0 0 auto; border: 0; overflow: visible; }
-.bigtools-shell .codex-accounts-grid .codex-card-bottom .card-footer .card-actions { width: auto; gap: 6px; justify-content: flex-end; }
-.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer {
+.bigtools-shell .codex-account-card .codex-card-bottom > :is(.card-footer, .codex-local-access-footer) {
   --card-action-size: 32px;
-  grid-column: 1 / -1; width: 100%; margin: 0; padding-top: 10px; border-top: 1px solid var(--border-light);
+  grid-column: 1 / -1; width: 100%; min-width: 0; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border-light); overflow: visible;
 }
-.bigtools-shell .codex-local-access-card--grid .codex-local-access-card-bottom .codex-local-access-footer .card-actions {
+.bigtools-shell .codex-account-card .codex-card-bottom :is(.card-footer, .codex-local-access-footer) .card-actions {
   width: 100%; justify-content: space-between; gap: 6px; flex-wrap: wrap;
 }
-.bigtools-shell .codex-local-access-card--grid .codex-local-access-footer .card-action-btn > svg { width: 16px; height: 16px; }
-.bigtools-shell .codex-local-access-card--grid .codex-local-access-footer .card-action-btn > .bigtools-icon { width: 18px; height: 18px; }
-.bigtools-shell .codex-accounts-grid [data-account-card] .card-footer {
-  --card-action-size: clamp(21px, (100cqi - 43px) / 16, 28px);
-}
+.bigtools-shell .codex-account-card .codex-card-bottom .card-action-btn > svg { width: 16px; height: 16px; }
+.bigtools-shell .codex-account-card .codex-card-bottom .card-action-btn > .bigtools-icon { width: 18px; height: 18px; }
 .bigtools-shell .codex-account-card .card-actions .card-action-btn {
   --button-size: var(--card-action-size, 24px);
   flex: 0 0 var(--button-size); width: var(--button-size); height: var(--button-size); padding: 0;

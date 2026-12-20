@@ -1,7 +1,17 @@
 use serde::{Deserialize, Serialize};
 
-const CLIENT_ID: &str = "";
-const CLIENT_SECRET: &str = "";
+// Credentials are provided by the owner of a Google desktop OAuth registration.
+fn registered_oauth_client() -> Result<(&'static str, &'static str), String> {
+    static CLIENT: std::sync::OnceLock<(String, String)> = std::sync::OnceLock::new();
+    let client = CLIENT.get_or_init(|| (
+        std::env::var("BIGTOOLS_GOOGLE_CLIENT_ID").unwrap_or_default(),
+        std::env::var("BIGTOOLS_GOOGLE_CLIENT_SECRET").unwrap_or_default(),
+    ));
+    if client.0.trim().is_empty() || client.1.trim().is_empty() {
+        return Err("Antigravity 浏览器授权尚未配置。请为 big Tools 配置自己的 Google 桌面 OAuth 客户端并重新启动。".into());
+    }
+    Ok((client.0.trim(), client.1.trim()))
+}
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -77,12 +87,13 @@ fn oauth_client_config(
     preferred: Option<&str>,
 ) -> Result<(&'static str, &'static str, String), String> {
     let key = resolve_oauth_client_key(preferred)?;
-    Ok((CLIENT_ID, CLIENT_SECRET, key))
+    let (id, secret) = registered_oauth_client()?;
+    Ok((id, secret, key))
 }
 
 /// 生成 OAuth 授权 URL
-pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
-    let (client_id, _, _) = oauth_client_config(None).expect("默认 OAuth client 配置无效");
+pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> Result<String, String> {
+    let (client_id, _, _) = oauth_client_config(None)?;
     let scopes = vec![
         "openid",
         "https://www.googleapis.com/auth/cloud-platform",
@@ -110,7 +121,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
     }
 
     let url = url::Url::parse_with_params(AUTH_URL, &params).expect("无效的 Auth URL");
-    url.to_string()
+    Ok(url.to_string())
 }
 
 /// 使用 Authorization Code 交换 Token

@@ -2253,16 +2253,27 @@ pub(crate) async fn reactivate_imported_current_if_needed(imported: &[CodexAccou
     }
 }
 
-pub(crate) fn schedule_imported_codex_quota_refresh(app: &AppHandle, accounts: &[CodexAccount]) {
-    if accounts.is_empty() {
-        return;
-    }
-    let mut seen = std::collections::HashSet::new();
-    let account_ids = accounts
+// Generic provider balances use the provider-specific frontend query; OAuth and managed
+// relay quotas use this worker. Never probe a pending account or refresh a duplicate ID.
+fn imported_quota_account_ids(
+    accounts: &[CodexAccount],
+    supports: impl Fn(&CodexAccount) -> bool,
+) -> Vec<String> {
+    let mut seen = HashSet::new();
+    accounts
         .iter()
-        .filter(|account| !account.is_api_key_auth() && seen.insert(&account.id))
+        .filter(|account| {
+            !codex_account::is_pending_oauth_account(account)
+                && supports(account)
+                && seen.insert(account.id.as_str())
+        })
         .map(|account| account.id.clone())
-        .collect();
+        .collect()
+}
+
+pub(crate) fn schedule_imported_codex_quota_refresh(app: &AppHandle, accounts: &[CodexAccount]) {
+    let account_ids = imported_quota_account_ids(accounts, codex_quota::supports_quota_refresh);
+    if account_ids.is_empty() { return; }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         refresh_imported_codex_accounts(&app, account_ids).await;
@@ -2369,7 +2380,7 @@ pub fn export_codex_accounts(account_ids: Vec<String>) -> Result<String, String>
 
 /// 从本地文件导入 Codex 账号。
 ///
-/// 直导路径：只落盘账号，不做导入前/导入后额度检测，避免单账号也因网络刷新变慢。
+/// 文件导入完成后在后台刷新一次，避免阻塞导入结果。
 #[tauri::command]
 pub async fn import_codex_from_files(
     app: AppHandle,
@@ -2377,9 +2388,7 @@ pub async fn import_codex_from_files(
 ) -> Result<codex_account::CodexFileImportResult, String> {
     let result = codex_account::import_from_files(file_paths).await?;
     reactivate_imported_current_if_needed(&result.imported).await;
-    if !result.imported.is_empty() {
-        let _ = crate::modules::tray::update_tray_menu(&app);
-    }
+    schedule_imported_codex_quota_refresh(&app, &result.imported);
     Ok(result)
 }
 
@@ -2425,7 +2434,7 @@ pub async fn confirm_codex_batch_import(
     .await
     .map_err(|error| error.to_string())??;
     reactivate_imported_current_if_needed(&result.imported).await;
-    let _ = crate::modules::tray::update_tray_menu(&app);
+    schedule_imported_codex_quota_refresh(&app, &result.refresh_after_import);
     Ok(result)
 }
 
@@ -2775,6 +2784,7 @@ pub async fn add_codex_account_with_token(
 /// 通过 API Key 添加账号
 #[tauri::command]
 pub fn add_codex_account_with_api_key(
+    app: AppHandle,
     api_key: String,
     api_base_url: Option<String>,
     api_provider_mode: Option<CodexApiProviderMode>,
@@ -2808,6 +2818,7 @@ pub fn add_codex_account_with_api_key(
         api_model_context_windows,
         api_auth_scheme.clone(),
     )?;
+    schedule_imported_codex_quota_refresh(&app, std::slice::from_ref(&account));
     codex_account::load_account(&account.id).ok_or_else(|| "账号保存后无法读取".to_string())
 }
 
@@ -3370,3 +3381,19 @@ pub async fn codex_save_acp_launch(platform: codex_local_access::AcpLaunchPlatfo
 }
 
 // ─── Codex 账号分组持久化 ────────────────────────────────────────────
+
+
+#[cfg(test)]
+mod imported_account_refresh_tests {
+    use super::*;
+    #[test]
+    fn batch_refreshes_each_supported_import_once_and_skips_pending() {
+        let make = |id: &str| CodexAccount::new(id.into(), format!("{id}@example.invalid"),
+            CodexTokens { id_token: String::new(), access_token: String::new(), refresh_token: None });
+        let personal = make("account");
+        let mut pending = make("pending");
+        pending.authorization_status = Some("pending".into());
+        let members = [personal.clone(), make("relay"), personal, pending, make("provider-balance")];
+        assert_eq!(imported_quota_account_ids(&members, |a| a.id != "provider-balance"), vec!["account", "relay"]);
+    }
+}

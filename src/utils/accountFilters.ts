@@ -25,7 +25,7 @@ export function normalizeAccountTag(tag: string): string {
   return tag.trim().toLowerCase()
 }
 
-export function collectAvailableAccountTags(accounts: Account[]): string[] {
+export function collectAvailableAccountTags(accounts: ReadonlyArray<Pick<Account, 'tags'>>): string[] {
   const values = new Set<string>()
   for (const account of accounts) {
     for (const tag of account.tags || []) {
@@ -86,7 +86,7 @@ export function accountMatchesTypeFilters(
 }
 
 export function accountMatchesTagFilters(
-  account: Account,
+  account: Pick<Account, 'tags'>,
   selectedTags: Set<string>
 ): boolean {
   if (selectedTags.size === 0) return true

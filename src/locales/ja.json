@@ -119,7 +119,10 @@
     "cliMissing": "agy が見つかりません。公式の Antigravity CLI をインストールして再試行してください。",
     "terminalFailed": "ターミナルを準備できませんでした。{{error}}",
     "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}",
-    "quickSwitchSetting": "Antigravity IDE のクイック切り替えに適用します。アカウントのダイアログでは毎回、起動するか選べます。"
+    "quickSwitchSetting": "Antigravity IDE のクイック切り替えに適用します。アカウントのダイアログでは毎回、起動するか選べます。",
+    "reloadUnconfirmed": "アカウントを切り替えました。サービスの再起動を確認できません。対象のクライアントを手動で再起動してください。",
+    "quotaAgyOnly": "agy のみで使用枠を確認",
+    "quotaSourceTooltip": "agy のみの場合、Cockpit は使用枠やプランを直接照会しません。agy が失敗した場合は前回の使用枠を保持します。更新のタイミングは変わりません。"
   },
   "pelican": {
     "caseKinds": {
@@ -783,7 +786,10 @@
         "manualCallbackLabel": "手動でコールバックURLを入力",
         "manualCallbackPlaceholder": "完全なコールバックURLを貼り付けてください。例: http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "WeChat 開発者ツールでログイン",
-        "devtoolsDesc": "WeChat で QR コードを読み取り、ログインを確認すると CodeBuddy CN アカウントが追加されます。"
+        "devtoolsDesc": "WeChat で QR コードを読み取り、ログインを確認すると CodeBuddy CN アカウントが追加されます。",
+        "accountSaved": "アカウントを保存しました",
+        "accountSaveFailed": "アカウントを保存できませんでした",
+        "checkInApp": "アプリで結果を確認してください"
       },
       "refreshAll": "すべて更新",
       "refreshSuccess": "更新しました",
@@ -1799,8 +1805,8 @@
       "sideNavLayoutDesc": "元のサイドバーとクラシックなサイドバーのレイアウトを切り替えます",
       "sideNavLayoutOriginal": "元のレイアウト",
       "sideNavLayoutClassic": "クラシックレイアウト",
-      "antigravityDualSwitchNoRestart": "再起動なしデュアル切替",
-      "antigravityDualSwitchNoRestartDesc": "切替時にローカルのアカウントデータ書き込みと拡張機能のシームレス切替を1つのフローで実行し、Antigravity IDE を再起動しません。",
+      "antigravityDualSwitchNoRestart": "ウィンドウを保持",
+      "antigravityDualSwitchNoRestartDesc": "共有ログインでは対象クライアントのバックグラウンドサービスを再起動し、独立した IDE では拡張機能で切り替えます。プロキシ変更時は再起動が必要な場合があります。",
       "appAutoLaunch": "ログイン時に big Tools を起動",
       "appAutoLaunchDesc": "サインイン後に自動起動。Windows 起動時に PowerShell エラーが出る場合はオフにしてください。",
       "startupWakeupDisabled": "無効",
@@ -3520,7 +3526,8 @@
         "threadId": "セッション ID",
         "prompt": "再開プロンプト",
         "invalidId": "有効なセッション UUID を入力してください。",
-        "promptRequired": "再開プロンプトを入力してください。"
+        "promptRequired": "再開プロンプトを入力してください。",
+        "waitSeconds": "各セッションの準備が整うまでの最大待機時間（秒）"
       },
       "syncAllRecords": {
         "action": "すべてのインスタンス記録を同期",
@@ -3645,7 +3652,8 @@
       "startingInstanceAfterReauth": "認証情報を更新しました。インスタンスを再起動しています...",
       "startInstanceAfterReauthFailed": "認証情報は更新されましたが、インスタンスを起動できませんでした：{{error}}",
       "reauthorizedAndStartedInstance": "再認証してインスタンスを起動しました",
-      "apiTokenUsableDescription": "一部のログイン認証情報には再認証が必要です。現在のアクセストークンは引き続き API サービスで使用できます。"
+      "apiTokenUsableDescription": "一部のログイン認証情報には再認証が必要です。現在のアクセストークンは引き続き API サービスで使用できます。",
+      "profileBusy": "この Codex プロファイルは別の操作で使用中です。操作が完了してから再試行してください。"
     },
     "current": "現在",
     "empty": {

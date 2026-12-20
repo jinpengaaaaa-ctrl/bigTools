@@ -119,7 +119,10 @@
     "cliMissing": "agy wurde nicht gefunden. Installiere die offizielle Antigravity CLI und versuche es erneut.",
     "terminalFailed": "Das Terminal konnte nicht vorbereitet werden. {{error}}",
     "switchedTerminalFailed": "Das Konto wurde gewechselt, aber das Terminal konnte nicht geöffnet werden. {{error}}",
-    "quickSwitchSetting": "Gilt für den Schnellwechsel in Antigravity IDE. Im Kontodialog kannst du jedes Mal über den Start entscheiden."
+    "quickSwitchSetting": "Gilt für den Schnellwechsel in Antigravity IDE. Im Kontodialog kannst du jedes Mal über den Start entscheiden.",
+    "reloadUnconfirmed": "Konto gewechselt. Das Neuladen des Dienstes konnte nicht bestätigt werden. Starten Sie den ausgewählten Client neu.",
+    "quotaAgyOnly": "Kontingent nur über agy abrufen",
+    "quotaSourceTooltip": "Mit „Nur agy“ fragt Cockpit Kontingent und Abo nicht direkt ab. Bei einem Fehler bleibt das letzte Kontingent erhalten. Die Aktualisierungszeiten ändern sich nicht."
   },
   "pelican": {
     "caseKinds": {
@@ -783,7 +786,10 @@
         "manualCallbackLabel": "Callback-URL manuell eingeben",
         "manualCallbackPlaceholder": "Vollständige Callback-URL einfügen, z. B. http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "Anmelden mit WeChat DevTools",
-        "devtoolsDesc": "Scanne den QR-Code mit WeChat und bestätige die Anmeldung, um das CodeBuddy-CN-Konto hinzuzufügen."
+        "devtoolsDesc": "Scanne den QR-Code mit WeChat und bestätige die Anmeldung, um das CodeBuddy-CN-Konto hinzuzufügen.",
+        "accountSaved": "Konto gespeichert",
+        "accountSaveFailed": "Konto konnte nicht gespeichert werden",
+        "checkInApp": "Ergebnis in der App prüfen"
       },
       "refreshAll": "Alle aktualisieren",
       "refreshSuccess": "Aktualisiert",
@@ -1799,8 +1805,8 @@
       "sideNavLayoutDesc": "Wechseln Sie zwischen dem ursprünglichen und dem klassischen Layout der Seitenleiste",
       "sideNavLayoutOriginal": "Ursprüngliches Layout",
       "sideNavLayoutClassic": "Klassisches Layout",
-      "antigravityDualSwitchNoRestart": "Nahtloser Doppelwechsel (ohne Neustart)",
-      "antigravityDualSwitchNoRestartDesc": "Beim Kontowechsel werden lokale Kontodaten geschrieben und der nahtlose Erweiterungswechsel in einem Ablauf ausgeführt, ohne Antigravity IDE neu zu starten.",
+      "antigravityDualSwitchNoRestart": "Fenster offen lassen",
+      "antigravityDualSwitchNoRestartDesc": "Bei gemeinsamer Anmeldung wird der Hintergrunddienst des ausgewählten Clients neu geladen. Separate IDEs nutzen die Erweiterung. Ein Proxywechsel kann einen Neustart erfordern.",
       "appAutoLaunch": "big Tools beim Anmelden starten",
       "appAutoLaunchDesc": "App nach Anmeldung starten. Bei PowerShell-Fehlern unter Windows bitte deaktivieren.",
       "startupWakeupDisabled": "Deaktiviert",
@@ -3520,7 +3526,8 @@
         "threadId": "Sitzungs-ID",
         "prompt": "Aufforderung zum Fortsetzen",
         "invalidId": "Gib eine gültige Sitzungs-UUID ein.",
-        "promptRequired": "Gib eine Aufforderung zum Fortsetzen ein."
+        "promptRequired": "Gib eine Aufforderung zum Fortsetzen ein.",
+        "waitSeconds": "Maximale Wartezeit, bis die jeweilige Sitzung bereit ist (Sekunden)"
       },
       "syncAllRecords": {
         "action": "Alle Instanzdatensätze synchronisieren",
@@ -3645,7 +3652,8 @@
       "startingInstanceAfterReauth": "Autorisierung aktualisiert. Instanz wird neu gestartet...",
       "startInstanceAfterReauthFailed": "Autorisierung aktualisiert, aber die Instanz konnte nicht gestartet werden: {{error}}",
       "reauthorizedAndStartedInstance": "Neu autorisiert und Instanz gestartet",
-      "apiTokenUsableDescription": "Einige Anmeldedaten müssen erneut autorisiert werden. Das aktuelle Zugriffstoken kann weiterhin für den API-Dienst verwendet werden."
+      "apiTokenUsableDescription": "Einige Anmeldedaten müssen erneut autorisiert werden. Das aktuelle Zugriffstoken kann weiterhin für den API-Dienst verwendet werden.",
+      "profileBusy": "Dieses Codex-Profil wird gerade verwendet. Versuche es nach Abschluss des Vorgangs erneut."
     },
     "current": "Aktuell",
     "empty": {

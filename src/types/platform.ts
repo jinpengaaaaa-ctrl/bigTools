@@ -30,7 +30,7 @@ export type PlatformId =
   | 'minimaxcode';
 
 export function isPlatformAvailable(platformId: PlatformId): boolean {
-  return platformId === 'codex' || platformId === 'codex_api_service';
+  return platformId === 'codex' || platformId === 'codex_api_service' || platformId === 'antigravity' || platformId === 'antigravity_ide';
 }
 
 const PLATFORM_IDS: PlatformId[] = [

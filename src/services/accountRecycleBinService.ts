@@ -11,7 +11,7 @@ export interface RecycledAccount {
   deleted_at: number;
 }
 
-export type RecycleBinPlatform = 'codex' | 'antigravity' | 'gemini_desktop';
+export type RecycleBinPlatform = 'codex' | 'antigravity' | 'antigravity_provider' | 'gemini_desktop';
 
 export async function listRecycledAccounts(platform: RecycleBinPlatform): Promise<RecycledAccount[]> {
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -41,7 +41,7 @@ export const restoreRecycledAccount = (platform: RecycleBinPlatform, recycleId: 
 // Clearing takes the confirmed entry IDs so later arrivals stay in the bin.
 export function deleteRecycledAccounts(platform: RecycleBinPlatform, recycleIds: string[], empty: boolean) {
   if (platform === 'gemini_desktop') return deleteGeminiDesktopRecycledAccounts(recycleIds);
-  if (platform === 'antigravity') {
+  if (platform === 'antigravity' || platform === 'antigravity_provider') {
     return invoke<void>(`delete_${platform}_recycled_accounts`, { recycleIds });
   }
   return empty
@@ -52,7 +52,7 @@ export function deleteRecycledAccounts(platform: RecycleBinPlatform, recycleIds:
 // Resolve only after the complete snapshot has been saved. Cancellation must
 // never advance an export-and-delete operation to its destructive step.
 export async function saveRecycledAccounts(platform: RecycleBinPlatform, recycleIds: string[]): Promise<boolean> {
-  if (platform === 'gemini_desktop' || recycleIds.length === 0) return false;
+  if (platform === 'gemini_desktop' || platform === 'antigravity_provider' || recycleIds.length === 0) return false;
   const ids = [...recycleIds];
   const path = await save({
     defaultPath: `${platform}-recycle-bin-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,

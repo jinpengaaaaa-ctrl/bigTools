@@ -717,6 +717,9 @@ fn apply_compat_account_metadata(
     account.last_used = read_json_i64(value, &["last_used", "lastUsed"])
         .or_else(|| summary.map(|item| item.last_used))
         .unwrap_or(account.created_at);
+    account.last_switched_at = read_json_i64(value, &["last_switched_at", "lastSwitchedAt"])
+        .filter(|time| *time > 0)
+        .or(account.last_switched_at);
     account.token_updated_at = read_json_i64(value, &["token_updated_at", "tokenUpdatedAt"])
         .or_else(|| parse_auth_file_last_refresh(value.get("last_refresh")))
         .or(account.token_updated_at);
@@ -1048,6 +1051,14 @@ fn load_account_from_dirs(
     Ok(Some(account))
 }
 
+/// Instance launches commit their account separately from the default Codex profile.
+pub(crate) fn record_instance_switch_time(account_id: &str) -> Result<(), String> {
+    let _guard = CODEX_ACCOUNT_MUTATION_LOCK.lock().map_err(|_| "Codex 账号写入锁已损坏")?;
+    let Some(mut account) = load_account_with_summary(account_id, None)? else { return Ok(()) };
+    account.last_switched_at = Some(chrono::Utc::now().timestamp());
+    save_account_with_tombstone_guard(&account)
+}
+
 /// 保存单个账号详情
 pub fn save_account(account: &CodexAccount) -> Result<(), String> {
     let _guard = CODEX_ACCOUNT_MUTATION_LOCK
@@ -1068,6 +1079,8 @@ pub(crate) fn save_account_preserving_egress_proxy(
     let current = load_account_with_summary(&account.id, None)?
         .ok_or_else(|| format!("账号已删除或无法读取，拒绝后台写回: account_id={}", account.id))?;
     let mut merged = account.clone();
+    // A background snapshot may predate an actual switch.
+    merged.last_switched_at = current.last_switched_at.max(merged.last_switched_at);
     // Token snapshots may carry an older entitlement. A completed subscription
     // query remains authoritative for the same workspace, including during a
     // concurrent quota or official credential write.

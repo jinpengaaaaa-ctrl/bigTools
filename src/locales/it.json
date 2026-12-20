@@ -119,7 +119,10 @@
     "cliMissing": "agy non trovato. Installa la versione ufficiale di Antigravity CLI e riprova.",
     "terminalFailed": "Impossibile preparare il terminale. {{error}}",
     "switchedTerminalFailed": "Account cambiato, ma non è stato possibile aprire il terminale. {{error}}",
-    "quickSwitchSetting": "Si applica al cambio rapido in Antigravity IDE. Nella finestra dell’account puoi scegliere ogni volta se avviare."
+    "quickSwitchSetting": "Si applica al cambio rapido in Antigravity IDE. Nella finestra dell’account puoi scegliere ogni volta se avviare.",
+    "reloadUnconfirmed": "Account cambiato. Impossibile confermare il riavvio del servizio. Riavvia il client selezionato.",
+    "quotaAgyOnly": "Controlla la quota solo con agy",
+    "quotaSourceTooltip": "Con solo agy, Cockpit non interroga direttamente la quota o il piano. Se agy fallisce, resta la quota precedente. La pianificazione non cambia."
   },
   "pelican": {
     "caseKinds": {
@@ -783,7 +786,10 @@
         "manualCallbackLabel": "Inserisci manualmente l'URL di callback",
         "manualCallbackPlaceholder": "Incolla l'URL di callback completo, ad es. http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "Accedi con gli strumenti per sviluppatori WeChat",
-        "devtoolsDesc": "Scansiona il codice QR con WeChat e conferma l’accesso per aggiungere l’account CodeBuddy CN."
+        "devtoolsDesc": "Scansiona il codice QR con WeChat e conferma l’accesso per aggiungere l’account CodeBuddy CN.",
+        "accountSaved": "Account salvato",
+        "accountSaveFailed": "Impossibile salvare l’account",
+        "checkInApp": "Controlla il risultato nell’app"
       },
       "refreshAll": "Aggiorna tutto",
       "refreshSuccess": "Aggiornato",
@@ -1795,8 +1801,8 @@
       "sideNavLayoutDesc": "Passa dal layout originale a quello classico della barra laterale",
       "sideNavLayoutOriginal": "Layout originale",
       "sideNavLayoutClassic": "Layout classico",
-      "antigravityDualSwitchNoRestart": "Cambio doppio senza riavvio",
-      "antigravityDualSwitchNoRestartDesc": "Durante il cambio account, la scrittura dei dati locali e il cambio fluido dell’estensione vengono eseguiti in un unico flusso, senza riavviare Antigravity IDE.",
+      "antigravityDualSwitchNoRestart": "Mantieni le finestre aperte",
+      "antigravityDualSwitchNoRestartDesc": "Con accesso condiviso si ricarica il servizio del client scelto. Gli IDE indipendenti usano l’estensione. Cambiare proxy può richiedere un riavvio.",
       "appAutoLaunch": "Avvia big Tools all'accesso",
       "appAutoLaunchDesc": "Avvia dopo l’accesso. Se Windows mostra errori PowerShell all’avvio, disattiva.",
       "startupWakeupDisabled": "Disattivato",
@@ -3520,7 +3526,8 @@
         "threadId": "ID sessione",
         "prompt": "Messaggio di continuazione",
         "invalidId": "Inserisci un UUID di sessione valido.",
-        "promptRequired": "Inserisci un messaggio di continuazione."
+        "promptRequired": "Inserisci un messaggio di continuazione.",
+        "waitSeconds": "Attesa massima per la disponibilità di ogni sessione (secondi)"
       },
       "syncAllRecords": {
         "action": "Sincronizza i record di tutte le istanze",
@@ -3645,7 +3652,8 @@
       "startingInstanceAfterReauth": "Autorizzazione aggiornata. Riavvio dell’istanza...",
       "startInstanceAfterReauthFailed": "Autorizzazione aggiornata, ma l’istanza non è stata avviata: {{error}}",
       "reauthorizedAndStartedInstance": "Riautorizzato e istanza avviata",
-      "apiTokenUsableDescription": "Alcune credenziali richiedono una nuova autorizzazione. Il token di accesso attuale è ancora utilizzabile dal servizio API."
+      "apiTokenUsableDescription": "Alcune credenziali richiedono una nuova autorizzazione. Il token di accesso attuale è ancora utilizzabile dal servizio API.",
+      "profileBusy": "Un’altra operazione sta usando questo profilo Codex. Riprova al termine."
     },
     "current": "Attuale",
     "empty": {

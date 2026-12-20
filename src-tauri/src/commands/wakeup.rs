@@ -14,6 +14,16 @@ pub async fn wakeup_ensure_runtime_ready(
 }
 
 #[tauri::command]
+pub fn wakeup_cancel_scope(cancel_scope_id: String) -> Result<(), String> {
+    modules::wakeup::cancel_wakeup_scope(&cancel_scope_id)
+}
+
+#[tauri::command]
+pub fn wakeup_release_scope(cancel_scope_id: String) -> Result<(), String> {
+    modules::wakeup::release_wakeup_scope(&cancel_scope_id)
+}
+
+#[tauri::command]
 pub async fn trigger_wakeup(
     account_id: String,
     model: String,

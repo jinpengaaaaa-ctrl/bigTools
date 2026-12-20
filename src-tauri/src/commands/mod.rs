@@ -4,6 +4,7 @@ pub(crate) mod desktop_cli;
 pub mod announcement;
 pub mod antigravity_cli_install;
 pub mod antigravity_legacy_instance;
+pub mod antigravity_providers;
 pub mod antigravity_proxy;
 pub mod platform_account_proxy;
 pub mod antigravity_token_usage;
@@ -47,6 +48,8 @@ pub mod jetbrains;
 pub mod instance_storage_cleanup;
 pub mod kiro;
 pub mod kiro_instance;
+#[cfg(target_os = "linux")]
+mod linux_terminal;
 pub mod logs;
 pub mod oauth;
 pub mod orca;

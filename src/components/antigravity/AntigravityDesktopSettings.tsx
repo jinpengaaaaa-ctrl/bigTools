@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { invoke } from '@tauri-apps/api/core';
-import { X } from 'lucide-react';
+import { Gauge, Languages, PanelsTopLeft, RotateCcw, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDurableUiSetting } from '../../hooks/useDurableUiSetting';
 import { useEscCloseTopmost } from '../../hooks/useEscClose';
@@ -21,9 +21,11 @@ export interface AntigravityDesktopSettings {
   antigravity_desktop_layout: 'software_engineering' | 'knowledge_work';
   antigravity_desktop_permission: 'request_review' | 'default' | 'auto' | 'turbo';
   antigravity_desktop_quota_capsule_enabled: boolean;
+  antigravity_quota_agy_only: boolean;
 }
 
-const clientDefaults: AntigravityDesktopSettings = {
+// Restoring client preferences must not change how Cockpit queries quota.
+const clientDefaults: Omit<AntigravityDesktopSettings, 'antigravity_quota_agy_only'> = {
   antigravity_desktop_chinese_enabled: false,
   antigravity_desktop_layout: 'software_engineering',
   antigravity_desktop_permission: 'request_review',
@@ -32,6 +34,7 @@ const clientDefaults: AntigravityDesktopSettings = {
 
 export function readAntigravityDesktopSettings(config?: Partial<AntigravityDesktopSettings>): AntigravityDesktopSettings {
   return {
+    antigravity_quota_agy_only: config?.antigravity_quota_agy_only ?? false,
     antigravity_desktop_chinese_enabled: config?.antigravity_desktop_chinese_enabled ?? false,
     antigravity_desktop_layout: config?.antigravity_desktop_layout ?? 'software_engineering',
     antigravity_desktop_permission: config?.antigravity_desktop_permission ?? 'auto',
@@ -48,6 +51,7 @@ interface FieldsProps {
 
 interface DesktopSettingField {
   key: string;
+  icon: LucideIcon;
   label: string;
   badge?: string;
   tooltip?: string;
@@ -61,6 +65,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
   const fields: DesktopSettingField[] = [
     {
       key: 'language',
+      icon: Languages,
       label: t('antigravityLaunch.desktopLanguage'),
       tooltip: t('antigravityLaunch.desktopLanguageTooltip'),
       value: settings.antigravity_desktop_chinese_enabled ? 'zh-CN' : 'en',
@@ -72,6 +77,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
     },
     {
       key: 'layout',
+      icon: PanelsTopLeft,
       label: t('antigravityLaunch.desktopLayout'),
       value: settings.antigravity_desktop_layout,
       options: [
@@ -82,6 +88,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
     },
     {
       key: 'permission',
+      icon: ShieldCheck,
       label: t('antigravityLaunch.desktopPermission'),
       value: settings.antigravity_desktop_permission,
       options: [
@@ -94,6 +101,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
     },
     {
       key: 'quotaCapsule',
+      icon: Gauge,
       label: t('antigravityLaunch.desktopQuotaCapsule'),
       badge: t('antigravityLaunch.desktopQuotaCapsuleRecommended'),
       tooltip: t('antigravityLaunch.desktopQuotaCapsuleTooltip'),
@@ -109,6 +117,10 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
       set: (value: string) => onChange({ antigravity_desktop_quota_capsule_enabled: value === 'enabled' }),
     },
   ];
+  const quick = variant === 'quick';
+  const quotaLabel = t('antigravityLaunch.quotaAgyOnly');
+  const quotaHint = t('antigravityLaunch.quotaSourceTooltip');
+  const quotaHintId = useId();
   const classes = {
     overview: ['antigravity-common-setting', 'antigravity-common-setting-label', 'antigravity-common-setting-control', 'antigravity-common-select'],
     general: ['settings-row', 'row-label row-title', 'row-control', 'settings-dropdown'],
@@ -126,6 +138,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
             className={`${labelClass}${field.badge ? ' antigravity-desktop-setting-label-with-badge' : ''}`}
             title={[field.label, field.badge, field.tooltip].filter(Boolean).join(' · ')}
           >
+            {overview && <field.icon size={14} />}
             {field.badge ? (
               <>
                 <span className="antigravity-desktop-setting-label-text">{field.label}</span>
@@ -146,6 +159,31 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
           </div>
         </div>
       ))}
+      {!overview && (
+        <>
+          <div className={rowClass}>
+            <div className={quick ? 'qs-row-label' : 'row-label'} title={quotaLabel}>
+              <div className={quick ? undefined : 'row-title'}>{quotaLabel}</div>
+              {!quick && <div className="row-desc" id={quotaHintId}>{quotaHint}</div>}
+            </div>
+            <div className={controlClass}>
+              <label className={quick ? 'qs-switch' : 'switch'}>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={quotaLabel}
+                  aria-describedby={quotaHintId}
+                  checked={settings.antigravity_quota_agy_only}
+                  disabled={disabled}
+                  onChange={event => onChange({ antigravity_quota_agy_only: event.currentTarget.checked })}
+                />
+                <span className={quick ? 'qs-switch-slider' : 'slider'} />
+              </label>
+            </div>
+          </div>
+          {quick && <div className="qs-hint" id={quotaHintId}>{quotaHint}</div>}
+        </>
+      )}
       <div className={overview ? 'antigravity-common-settings-action' : rowClass}>
         <button
           type="button"
@@ -154,7 +192,7 @@ export function AntigravityDesktopSettingsFields({ settings, onChange, variant, 
           onClick={() => onChange(clientDefaults)}
           title={restoreLabel}
         >
-          <span>{restoreLabel}</span>
+          <RotateCcw size={14} /><span>{restoreLabel}</span>
         </button>
       </div>
     </>

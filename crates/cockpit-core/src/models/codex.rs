@@ -102,6 +102,9 @@ pub struct CodexAccount {
     pub tags: Option<Vec<String>>,
     pub created_at: i64,
     pub last_used: i64,
+    /// Updated only by a successful switch, independently of imports and refreshes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_switched_at: Option<i64>,
 }
 
 /// Codex Token 数据
@@ -310,6 +313,7 @@ impl CodexAccount {
             tags: None,
             created_at: now,
             last_used: now,
+            last_switched_at: None,
         }
     }
 

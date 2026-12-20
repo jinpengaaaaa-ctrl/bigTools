@@ -1,5 +1,5 @@
-import { CSSProperties } from 'react';
-import antigravityIdeIcon from '../../assets/icons/antigravity-ide-app.png';
+import type { CSSProperties } from 'react';
+import { SquareCode } from 'lucide-react';
 
 type AntigravityIdeIconProps = {
   className?: string;
@@ -7,5 +7,5 @@ type AntigravityIdeIconProps = {
 };
 
 export function AntigravityIdeIcon({ className = 'nav-item-icon', style }: AntigravityIdeIconProps) {
-  return <img src={antigravityIdeIcon} className={className} style={style} alt="" aria-hidden="true" />;
+  return <SquareCode className={`ag-client-glyph ${className}`} style={style} aria-hidden="true" />;
 }

@@ -1665,7 +1665,19 @@ input:checked + .slider:before {
   margin-bottom: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
 }
 .bigtools-settings-nav button { font: inherit; font-size: 13px; font-weight: 600; color: var(--text-secondary);
-  padding: 7px 14px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; }
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px;
+  padding: 7px 12px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; }
+.bigtools-settings-nav button:hover { background: var(--bg-hover); }
+.bigtools-settings-nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.antigravity-settings .bigtools-group > h3 { display: flex; align-items: center; gap: 9px; margin: 0; }
+.antigravity-settings .bigtools-group > .row-desc { margin: 0; padding: 12px 24px; }
+.antigravity-settings .platform-launch-path { width: 100%; min-width: 0; }
+.antigravity-settings .settings-row > .switch { flex-shrink: 0; }
+@media (max-width: 880px) {
+  .bigtools-settings-nav button { padding-inline: 9px; }
+  .antigravity-settings .settings-row { flex-wrap: wrap; padding: 14px 16px; }
+  .antigravity-settings .row-control { max-width: 100%; flex-wrap: wrap; }
+}
 .bigtools-settings-nav button[aria-pressed="true"] { background: var(--primary-light); color: var(--text-info); }
 .bigtools-settings :is(.settings-backup-path, .backup-directory-review, .backup-directory-setting p) { overflow-wrap: anywhere; }
 .backup-directory-setting .row-control { display: flex; flex-wrap: wrap; gap: 8px; }

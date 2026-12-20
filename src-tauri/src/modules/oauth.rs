@@ -1,7 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-const CLIENT_ID: &str = "";
-const CLIENT_SECRET: &str = "";
+use super::antigravity_oauth_registration::registered as registered_oauth_client;
 pub(crate) const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -85,12 +84,13 @@ pub(crate) fn oauth_client_config(
     preferred: Option<&str>,
 ) -> Result<(&'static str, &'static str, String), String> {
     let key = resolve_oauth_client_key(preferred)?;
-    Ok((CLIENT_ID, CLIENT_SECRET, key))
+    let (id, secret) = registered_oauth_client()?;
+    Ok((id, secret, key))
 }
 
 /// 生成 OAuth 授权 URL
-pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
-    let (client_id, _, _) = oauth_client_config(None).expect("默认 OAuth client 配置无效");
+pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> Result<String, String> {
+    let (client_id, _, _) = oauth_client_config(None)?;
     let scopes = vec![
         "openid",
         "https://www.googleapis.com/auth/cloud-platform",
@@ -118,7 +118,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
     }
 
     let url = url::Url::parse_with_params(AUTH_URL, &params).expect("无效的 Auth URL");
-    url.to_string()
+    Ok(url.to_string())
 }
 
 /// 使用 Authorization Code 交换 Token

@@ -13,6 +13,7 @@ interface TagEditModalProps {
   initialTags: string[];
   initialNotes?: string;
   availableTags?: string[];
+  allowGlobalActions?: boolean;
   resetKey?: string | null;
   onClose: () => void;
   onSave: (tags: string[], notes?: string) => void | Promise<void>;
@@ -37,7 +38,7 @@ const normalizeTagList = (tags: string[]) => {
   return result;
 };
 
-export const TagEditModal = ({ isOpen, initialTags, initialNotes, availableTags = [], resetKey, onClose, onSave }: TagEditModalProps) => {
+export const TagEditModal = ({ isOpen, initialTags, initialNotes, availableTags = [], allowGlobalActions = true, resetKey, onClose, onSave }: TagEditModalProps) => {
   const { t } = useTranslation();
   const [tags, setTags] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
@@ -321,7 +322,7 @@ export const TagEditModal = ({ isOpen, initialTags, initialNotes, availableTags 
                         <Tag size={12} />
                         {tag}
                       </button>
-                      <button
+                      {allowGlobalActions && <><button
                         type="button"
                         className="tag-suggestion-edit-btn"
                         onClick={(e) => {
@@ -347,7 +348,7 @@ export const TagEditModal = ({ isOpen, initialTags, initialNotes, availableTags 
                         aria-label={t('accounts.tagModal.globalDeleteHint', '全局删除此标签')}
                       >
                         <X size={12} />
-                      </button>
+                      </button></>}
                     </div>
                   ))}
                 </div>

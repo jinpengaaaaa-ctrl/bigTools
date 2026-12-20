@@ -238,6 +238,7 @@ const providers = handlers('../components/codex/CodexModelProviderManager.tsx', 
 
 function preview(instanceId: string, launchMode = 'cli', failure?: string) {
   const events: any[] = [];
+  let accountReads = 0;
   const notices: any[] = [];
   const noop = () => {};
   const account = { id: 'authorized', app_speed: 'fast' };
@@ -268,6 +269,7 @@ function preview(instanceId: string, launchMode = 'cli', failure?: string) {
     window, CustomEvent, shouldDispatchSwitchedCli,
     activeLaunchPreviewAccount: account, launchPreviewInstanceId: instanceId, launchPreviewCliIntent: false,
     codexInstanceStore: { instances, fetchInstances: noop }, displayInstances: instances,
+    fetchAccounts: async () => { accountReads += 1; },
     DEFAULT_CODEX_INSTANCE_ID: '__default__', setLaunchPreviewAccount: noop, setSwitching: noop,
     persistCodexLaunchPreviewLastInstanceId: noop, isCodexApiKeyAccount: () => false,
     resolveCodexProviderBindAccountId: (item: any, fallback?: string) => fallback ?? item.id,
@@ -288,6 +290,7 @@ function preview(instanceId: string, launchMode = 'cli', failure?: string) {
   context.executeCodexAccountSwitch = overview('executeCodexAccountSwitch', context);
   return {
     launch: overview('handleExecuteLaunchPreview', context),
+    accountReads: () => accountReads,
     provider: providers('executeProviderLaunchPreview', context),
     async retry(state: object, onlySwitch = false) {
       context.state = { instanceId, ...state };
@@ -314,6 +317,7 @@ test('ordinary preview switches the default CLI and dispatches one terminal on e
 test('ordinary CLI preview preserves the selected account and speed for an instance retry', async () => {
   const f = preview('second');
   await f.launch(true);
+  assert.equal(f.accountReads(), 1);
   const pendingSwitch = { bindAccountId: 'authorized', appSpeed: 'fast', launchMode: 'cli' };
   const expected = [['start', 'second', pendingSwitch], ['terminal', 'second', { afterSwitch: true }]];
   assert.deepEqual(f.events(), expected);
@@ -422,8 +426,10 @@ test('secondary switches stage the route change with the new binding, including 
   const f = preview('second', 'app');
   const disabled = { enabled: false, version: 1, routes: [] };
   await f.launch(false, { modelRouting: disabled });
+  assert.equal(f.accountReads(), 1);
   assert.deepEqual(f.events(), [['bind', 'second', 'authorized', disabled]]);
   await f.launch(true, { modelRouting });
+  assert.equal(f.accountReads(), 2);
   const pendingSwitch = { bindAccountId: 'authorized', appSpeed: 'fast', modelRouting };
   assert.deepEqual(f.events()[1], ['start', 'second', pendingSwitch]);
   const flow = await retry(t, { instanceId: 'second', operation: 'instance-launch', pendingSwitch: f.events()[1][2] });

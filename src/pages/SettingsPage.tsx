@@ -1,3 +1,5 @@
+import { hasActiveWakeupQuotaReset, loadAntigravityWakeupState, WAKEUP_TASKS_UPDATED } from '../services/antigravityWakeupStateService';
+import { normalizeAntigravityRefreshMinutes } from '../utils/antigravityRefreshInterval';
 import type { AntigravityAutoSwitchFamilyConfig } from '../components/AntigravityAutoSwitchFamilySettings';
 import { readAntigravityDesktopSettings, type AntigravityDesktopSettings } from '../components/antigravity/AntigravityDesktopSettings';
 import { resolveCodexAccountDisplayName } from "../utils/codexAccountDisplayName";
@@ -11,7 +13,8 @@ import { getVersion } from '@tauri-apps/api/app';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { changeLanguage, getCurrentLanguage, normalizeLanguage } from '../i18n';
 import * as codexService from '../services/codexService';
-import { type AccountGroup } from '../services/accountGroupService';
+import { getAccountGroups, type AccountGroup } from '../services/accountGroupService';
+import { listAccounts } from '../services/accountService';
 import {
   getCodexAccountGroups,
   type CodexAccountGroup,
@@ -582,7 +585,7 @@ export function useSettingsPageController() {
   const [webdavAllowedDomains, setWebdavAllowedDomains] = useState('');
   const [reducedMotionEnabled, setReducedMotionEnabled] = useState(false);
   const [uiScale, setUiScale] = useState('1');
-  const [autoRefresh, setAutoRefresh] = useState('5');
+  const [storedAutoRefresh, setAutoRefresh] = useState('5');
   const [codexAutoRefresh, setCodexAutoRefresh] = useState('10');
   const [codexAutoRefreshPlanTypes, setCodexAutoRefreshPlanTypes] = useState<string[]>([...ALL_CODEX_AUTO_REFRESH_PLAN_KEYS]);
   const [claudeAutoRefresh, setClaudeAutoRefresh] = useState('10');
@@ -887,8 +890,8 @@ export function useSettingsPageController() {
   const updateRemindersTouchedRef = useRef(false);
   const updateSettingsSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const updateSettingsSaveVersionRef = useRef(0);
-  const [antigravityAccounts] = useState<Account[]>([]);
-  const [antigravityAccountGroups] = useState<AccountGroup[]>([]);
+  const [antigravityAccounts, setAntigravityAccounts] = useState<Account[]>([]);
+  const [antigravityAccountGroups, setAntigravityAccountGroups] = useState<AccountGroup[]>([]);
   const [codexAccounts, setCodexAccounts] = useState<CodexAccount[]>([]);
   const [codexGroups, setCodexGroups] = useState<CodexAccountGroup[]>([]);
 
@@ -940,6 +943,8 @@ export function useSettingsPageController() {
       };
       load(() => codexService.listCodexAccounts(), setCodexAccounts);
       load(getCodexAccountGroups, setCodexGroups);
+      load(listAccounts, setAntigravityAccounts);
+      load(getAccountGroups, setAntigravityAccountGroups);
     }
 
     return () => {
@@ -1081,7 +1086,10 @@ export function useSettingsPageController() {
   const [networkSaving, setNetworkSaving] = useState(false);
   
   // 检测配额重置任务状态
-  const [hasActiveResetTasks] = useState(false);
+  const [hasActiveResetTasks, setHasActiveResetTasks] = useState(false);
+  const autoRefresh = hasActiveResetTasks
+    ? String(normalizeAntigravityRefreshMinutes(Number(storedAutoRefresh), true))
+    : storedAutoRefresh;
   
   // 加载配置
   useEffect(() => {
@@ -1758,6 +1766,26 @@ export function useSettingsPageController() {
     updateRemindersEnabled,
     updateRemindersLoaded,
   ]);
+
+  useEffect(() => {
+    let disposed = false;
+    let revision = 0;
+    const checkResetTasks = () => {
+      const current = ++revision;
+      void loadAntigravityWakeupState().then((state) => {
+        if (disposed || current !== revision) return;
+        const active = hasActiveWakeupQuotaReset(state);
+        setHasActiveResetTasks(active);
+        if (active) setAutoRefreshCustomMode(false);
+      }).catch((error) => console.error('检测配额重置任务失败:', error));
+    };
+    checkResetTasks();
+    window.addEventListener(WAKEUP_TASKS_UPDATED, checkResetTasks);
+    return () => {
+      disposed = true;
+      window.removeEventListener(WAKEUP_TASKS_UPDATED, checkResetTasks);
+    };
+  }, []);
 
   const applyTheme = (newTheme: string) => {
     if (newTheme === 'system') {

@@ -22,6 +22,9 @@ import { preflightCodexProxyInstance } from "../services/codexProxyEngineService
 import { proxyEnginePrerequisiteKey } from "../utils/codexProxyEnginePrerequisite";
 import {
   Plus,
+  CopyPlus,
+  CirclePlay,
+  CircleStop,
   Play,
   Pencil,
   Copy,
@@ -761,6 +764,10 @@ export function InstancesManager<TAccount extends AccountLike>({
     [stoppingInstanceIds],
   );
   const isGrokApp = appType === "grok";
+  const isAntigravityClient = appType === "antigravity" || appType === "antigravity_ide";
+  const CreateIcon = isAntigravityClient ? CopyPlus : Plus;
+  const StartIcon = isAntigravityClient ? CirclePlay : Play;
+  const StopIcon = isAntigravityClient ? CircleStop : Square;
   const supportsInstanceInitialization = !isGrokApp;
   const isCodexApp = appType === "codex";
   const isClaudeApp = appType === "claude";
@@ -2650,7 +2657,7 @@ export function InstancesManager<TAccount extends AccountLike>({
             title={t("instances.actions.create", "新建实例")}
             aria-label={t("instances.actions.create", "新建实例")}
           >
-            <Plus size={16} />
+            <CreateIcon size={16} />
           </button>
           <button
             className="btn btn-secondary icon-only"
@@ -2670,7 +2677,7 @@ export function InstancesManager<TAccount extends AccountLike>({
                 title={t("instances.actions.startAll", "全部启动")}
                 aria-label={t("instances.actions.startAll", "全部启动")}
               >
-                <Play size={16} />
+                <StartIcon size={16} />
               </button>
             )}
             {supportsStopControl && (
@@ -2681,7 +2688,7 @@ export function InstancesManager<TAccount extends AccountLike>({
                 title={t("instances.actions.stopAll", "全部关闭")}
                 aria-label={t("instances.actions.stopAll", "全部关闭")}
               >
-                <Square size={16} />
+                <StopIcon size={16} />
               </button>
             )}
             {toolbarExtraActions}
@@ -2716,7 +2723,7 @@ export function InstancesManager<TAccount extends AccountLike>({
             )}
           </p>
           <button className="btn btn-primary" onClick={openCreateModal}>
-            <Plus size={16} />
+            <CreateIcon size={16} />
             {t("instances.actions.create", "新建实例")}
           </button>
         </div>
@@ -2931,7 +2938,7 @@ export function InstancesManager<TAccount extends AccountLike>({
                       isInstanceBusy || restartingAll || bulkActionLoading
                     }
                   >
-                    <Play size={16} />
+                    <StartIcon size={16} />
                   </button>
                   {!isTerminalLaunchInstance && (
                     <button
@@ -2960,7 +2967,7 @@ export function InstancesManager<TAccount extends AccountLike>({
                         bulkActionLoading
                       }
                     >
-                      <Square size={16} />
+                      <StopIcon size={16} />
                     </button>
                   )}
                   <button

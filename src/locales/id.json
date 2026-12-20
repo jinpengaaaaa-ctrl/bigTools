@@ -119,7 +119,10 @@
     "cliMissing": "agy tidak ditemukan. Instal Antigravity CLI resmi lalu coba lagi.",
     "terminalFailed": "Terminal tidak dapat disiapkan. {{error}}",
     "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}",
-    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun."
+    "quickSwitchSetting": "Berlaku untuk penggantian cepat di Antigravity IDE. Di dialog akun, Anda dapat memilih untuk menjalankan klien setiap kali mengganti akun.",
+    "reloadUnconfirmed": "Akun diganti. Pemuatan ulang layanan belum dapat dipastikan. Mulai ulang klien yang dipilih.",
+    "quotaAgyOnly": "Periksa kuota hanya lewat agy",
+    "quotaSourceTooltip": "Jika hanya menggunakan agy, Cockpit tidak memeriksa kuota atau langganan secara langsung. Jika agy gagal, kuota sebelumnya tetap ditampilkan. Jadwal penyegaran tidak berubah."
   },
   "pelican": {
     "caseKinds": {
@@ -790,7 +793,10 @@
         "manualCallbackLabel": "URL callback manual",
         "manualCallbackPlaceholder": "Tempel URL callback lengkap, contoh: http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "Masuk dengan alat pengembang WeChat",
-        "devtoolsDesc": "Pindai kode QR dengan WeChat dan konfirmasi proses masuk untuk menambahkan akun CodeBuddy CN."
+        "devtoolsDesc": "Pindai kode QR dengan WeChat dan konfirmasi proses masuk untuk menambahkan akun CodeBuddy CN.",
+        "accountSaved": "Akun tersimpan",
+        "accountSaveFailed": "Gagal menyimpan akun",
+        "checkInApp": "Periksa hasilnya di aplikasi"
       },
       "refreshAll": "Segarkan Semua",
       "refreshSuccess": "Berhasil diperbarui",
@@ -1865,8 +1871,8 @@
       "grokOpencodeRestartDesc": "Setelah menimpa info login OpenCode, mulai ulang OpenCode agar langsung berlaku",
       "grokOpencodeRestartRequiresOverwrite": "Aktifkan dulu \"Timpa login OpenCode saat mengganti Grok\"",
       "ghcpLaunchOnSwitch": "Luncurkan Aplikasi GitHub Copilot saat mengganti GitHub Copilot",
-      "antigravityDualSwitchNoRestart": "Penggantian ganda tanpa mulai ulang",
-      "antigravityDualSwitchNoRestartDesc": "Saat mengganti, tulis data akun lokal dan panggil penggantian mulus ekstensi dalam satu alur, tanpa memulai ulang Antigravity IDE.",
+      "antigravityDualSwitchNoRestart": "Biarkan jendela terbuka",
+      "antigravityDualSwitchNoRestartDesc": "Login bersama memuat ulang layanan latar belakang klien terpilih. IDE mandiri memakai ekstensi. Perubahan proksi mungkin perlu mulai ulang.",
       "defaultTerminal": "Terminal default",
       "defaultTerminalDesc": "Terminal yang digunakan saat membuka CLI.",
       "terminalSystem": "Ikuti sistem",
@@ -3567,7 +3573,8 @@
         "threadId": "ID sesi",
         "prompt": "Perintah untuk melanjutkan",
         "invalidId": "Masukkan UUID sesi yang valid.",
-        "promptRequired": "Masukkan perintah untuk melanjutkan."
+        "promptRequired": "Masukkan perintah untuk melanjutkan.",
+        "waitSeconds": "Waktu tunggu maksimum hingga setiap sesi siap (detik)"
       },
       "syncAllRecords": {
         "action": "Sinkronkan semua catatan instans",
@@ -3692,7 +3699,8 @@
       "startingInstanceAfterReauth": "Otorisasi diperbarui. Memulai ulang instance...",
       "startInstanceAfterReauthFailed": "Otorisasi diperbarui, tetapi instance gagal dimulai: {{error}}",
       "reauthorizedAndStartedInstance": "Diotorisasi ulang dan instance dimulai",
-      "apiTokenUsableDescription": "Sebagian kredensial masuk memerlukan otorisasi ulang. Token akses saat ini masih dapat digunakan untuk layanan API."
+      "apiTokenUsableDescription": "Sebagian kredensial masuk memerlukan otorisasi ulang. Token akses saat ini masih dapat digunakan untuk layanan API.",
+      "profileBusy": "Profil Codex ini sedang digunakan oleh operasi lain. Coba lagi setelah selesai."
     },
     "current": "Saat Ini",
     "account": {

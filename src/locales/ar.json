@@ -119,7 +119,10 @@
     "cliMissing": "لم يُعثر على agy. ثبّت Antigravity CLI الرسمي وحاول مرة أخرى.",
     "terminalFailed": "تعذّر تجهيز الطرفية. {{error}}",
     "switchedTerminalFailed": "تم تبديل الحساب، لكن تعذّر فتح الطرفية. {{error}}",
-    "quickSwitchSetting": "ينطبق على التبديل السريع في Antigravity IDE. يمكنك اختيار التشغيل في كل مرة من نافذة الحساب."
+    "quickSwitchSetting": "ينطبق على التبديل السريع في Antigravity IDE. يمكنك اختيار التشغيل في كل مرة من نافذة الحساب.",
+    "reloadUnconfirmed": "تم تبديل الحساب وتعذّر تأكيد إعادة تشغيل الخدمة. أعد تشغيل العميل المحدد يدويًا.",
+    "quotaAgyOnly": "التحقق من الحصة عبر agy فقط",
+    "quotaSourceTooltip": "عند استخدام agy فقط لا يستعلم Cockpit مباشرة عن الحصة أو الاشتراك. عند فشل agy تبقى الحصة السابقة. لا يتغير جدول التحديث."
   },
   "pelican": {
     "caseKinds": {
@@ -778,7 +781,10 @@
         "manualCallbackLabel": "إدخال رابط رد النداء يدويًا",
         "manualCallbackPlaceholder": "الصق رابط رد النداء الكامل، مثل: http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "تسجيل الدخول عبر أدوات مطوّري WeChat",
-        "devtoolsDesc": "امسح رمز QR باستخدام WeChat وأكّد تسجيل الدخول لإضافة حساب CodeBuddy CN."
+        "devtoolsDesc": "امسح رمز QR باستخدام WeChat وأكّد تسجيل الدخول لإضافة حساب CodeBuddy CN.",
+        "accountSaved": "تم حفظ الحساب",
+        "accountSaveFailed": "تعذر حفظ الحساب",
+        "checkInApp": "تحقق من النتيجة في التطبيق"
       },
       "refreshAll": "تحديث الكل",
       "refreshSuccess": "تم التحديث",
@@ -1842,8 +1848,8 @@
       "sideNavLayoutDesc": "التبديل بين التخطيط الأصلي والكلاسيكي للشريط الجانبي",
       "sideNavLayoutOriginal": "التخطيط الأصلي",
       "sideNavLayoutClassic": "التخطيط الكلاسيكي",
-      "antigravityDualSwitchNoRestart": "تبديل ثنائي بدون إعادة تشغيل",
-      "antigravityDualSwitchNoRestartDesc": "عند تبديل الحساب، يتم تنفيذ كتابة بيانات الحساب محليًا والتبديل السلس عبر الإضافة في تدفق واحد، دون إعادة تشغيل Antigravity IDE.",
+      "antigravityDualSwitchNoRestart": "إبقاء النوافذ مفتوحة",
+      "antigravityDualSwitchNoRestartDesc": "عند مشاركة تسجيل الدخول، تُعاد تهيئة خدمة العميل المحدد في الخلفية. تستخدم بيئات التطوير المستقلة الإضافة. قد يتطلب تغيير الوكيل إعادة التشغيل.",
       "appAutoLaunch": "تشغيل big Tools عند تسجيل الدخول",
       "appAutoLaunchDesc": "تشغيل بعد تسجيل الدخول. إذا ظهر خطأ PowerShell عند إقلاع Windows فعطّله.",
       "startupWakeupDisabled": "معطل",
@@ -3567,7 +3573,8 @@
         "threadId": "معرّف الجلسة",
         "prompt": "مطالبة المتابعة",
         "invalidId": "أدخل معرّف جلسة UUID صالحًا.",
-        "promptRequired": "أدخل مطالبة للمتابعة."
+        "promptRequired": "أدخل مطالبة للمتابعة.",
+        "waitSeconds": "أقصى مدة لانتظار جاهزية كل جلسة (بالثواني)"
       },
       "syncAllRecords": {
         "action": "مزامنة كل سجلات المثيلات",
@@ -3692,7 +3699,8 @@
       "startingInstanceAfterReauth": "تم تحديث التفويض. جارٍ إعادة تشغيل المثيل...",
       "startInstanceAfterReauthFailed": "تم تحديث التفويض، لكن فشل تشغيل المثيل: {{error}}",
       "reauthorizedAndStartedInstance": "تمت إعادة التفويض وتشغيل المثيل",
-      "apiTokenUsableDescription": "تحتاج بعض بيانات تسجيل الدخول إلى إعادة التفويض. ما يزال رمز الوصول الحالي صالحًا للاستخدام مع خدمة API."
+      "apiTokenUsableDescription": "تحتاج بعض بيانات تسجيل الدخول إلى إعادة التفويض. ما يزال رمز الوصول الحالي صالحًا للاستخدام مع خدمة API.",
+      "profileBusy": "تستخدم عملية أخرى ملف تعريف Codex هذا. أعد المحاولة بعد انتهائها."
     },
     "current": "الحالي",
     "empty": {

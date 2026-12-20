@@ -743,9 +743,25 @@ pub async fn prepare_account_for_injection_from_store(
     ensure_managed_account_fresh(account_id).await
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AccountActivation {
+    Switch,
+    ReapplyAfterImport,
+}
+
+impl AccountActivation {
+    fn record(self, account: &mut CodexAccount) {
+        account.update_last_used();
+        if self == Self::Switch {
+            account.last_switched_at = Some(account.last_used);
+        }
+    }
+}
+
 fn switch_account_with_prepared(
     account_id: &str,
     account_for_write: CodexAccount,
+    activation: AccountActivation,
 ) -> Result<CodexAccount, String> {
     let codex_home = get_codex_home();
     let auth_path = codex_home.join("auth.json");
@@ -776,8 +792,7 @@ fn switch_account_with_prepared(
 
     // 更新账号的 last_used
     let mut updated_account = account_for_write.clone();
-    updated_account.update_last_used();
-    updated_account.last_switched_at = Some(updated_account.last_used);
+    activation.record(&mut updated_account);
     save_account(&updated_account)?;
 
     logger::log_info(&format!("已切换到 Codex 账号: {}", updated_account.email));
@@ -903,7 +918,12 @@ pub async fn reactivate_if_imported_matches_current(
             return None;
         }
     };
-    match switch_account_managed(&current_id).await {
+    match switch_account_managed_with_before_commit_internal(
+        &current_id,
+        false,
+        AccountActivation::ReapplyAfterImport,
+        || async { Ok(()) },
+    ).await {
         Ok(account) => {
             logger::log_info(&format!(
                 "[Codex导入] 当前账号已重新激活: id={}, email={}",
@@ -1001,10 +1021,11 @@ async fn prepare_freshly_reauthorized_account_switch_locked(
 async fn commit_account_switch_locked(
     account_id: &str,
     prepared: PreparedCodexAccountSwitch,
+    activation: AccountActivation,
 ) -> Result<CodexAccount, String> {
     match prepared {
         PreparedCodexAccountSwitch::Account(account) => {
-            let updated_account = switch_account_with_prepared(account_id, account)?;
+            let updated_account = switch_account_with_prepared(account_id, account, activation)?;
             let codex_home = get_codex_home();
             activate_provider_gateway_after_switch_if_needed(&codex_home, &updated_account, None).await?;
             crate::modules::t3code_provider_bindings::schedule_codex_proxy_sync();
@@ -1041,8 +1062,7 @@ async fn commit_account_switch_locked(
             save_account_index(&index)?;
 
             let mut updated_account = account.clone();
-            updated_account.update_last_used();
-    updated_account.last_switched_at = Some(updated_account.last_used);
+            activation.record(&mut updated_account);
             save_account(&updated_account)?;
 
             logger::log_info(&format!(
@@ -1153,7 +1173,7 @@ where
         prepare_freshly_reauthorized_account_switch_locked(account_id, expected_token_generation)
             .await?;
     before_commit().await?;
-    let result = commit_account_switch_locked(account_id, prepared).await;
+    let result = commit_account_switch_locked(account_id, prepared, AccountActivation::Switch).await;
     crate::modules::codex_auth_diagnostic::log_event(
         "reauth_switch_finished",
         match &result {
@@ -1185,6 +1205,7 @@ where
     switch_account_managed_with_before_commit_internal(
         account_id,
         retry_known_reauth,
+        AccountActivation::Switch,
         before_commit,
     )
     .await
@@ -1192,6 +1213,7 @@ where
 async fn switch_account_managed_with_before_commit_internal<F, Fut>(
     account_id: &str,
     retry_known_reauth: bool,
+    activation: AccountActivation,
     before_commit: F,
 ) -> Result<CodexAccount, String>
 where
@@ -1199,6 +1221,11 @@ where
     Fut: std::future::Future<Output = Result<(), String>>,
 {
     let _switch_guard = CODEX_ACCOUNT_SWITCH_LOCK.lock().await;
+    if activation == AccountActivation::ReapplyAfterImport
+        && load_account_index().current_account_id.as_deref() != Some(account_id)
+    {
+        return Err("当前账号已变更，跳过导入后的同步".into());
+    }
     if let Some(account) = load_account(account_id) {
         reject_chatgpt_plan_client_injection(&account)?;
     }
@@ -1229,5 +1256,5 @@ where
     let prepared = prepare_account_switch_locked(account_id, retry_known_reauth).await?;
     // 目标凭据已经通过检查并在账号库中落稳，才关闭旧运行态并提交到官方目录。
     before_commit().await?;
-    commit_account_switch_locked(account_id, prepared).await
+    commit_account_switch_locked(account_id, prepared, activation).await
 }

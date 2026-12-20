@@ -15,6 +15,7 @@ interface Props {
   platform?: service.RecycleBinPlatform;
   onClose: () => void;
   onRestored: () => Promise<void>;
+  onProvidersRestored?: () => Promise<void>;
   maskAccountText: (value: string) => string;
 }
 type Confirmation = { kind: 'delete'; account: service.RecycledAccount } | { kind: 'empty'; ids: string[] };
@@ -34,7 +35,16 @@ export function AccountRecycleBinButton({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function AccountRecycleBinModal({ platform = 'codex', onClose, onRestored, maskAccountText }: Props) {
+export function AccountRecycleBinModal(props: Props) {
+  const [providerTab, setProviderTab] = useState(false);
+  const showTabs = props.platform === 'antigravity' && !!props.onProvidersRestored;
+  const platform = showTabs && providerTab ? 'antigravity_provider' : props.platform ?? 'codex';
+  return <RecycleBinContents key={platform} {...props} platform={platform}
+    onRestored={platform === 'antigravity_provider' ? props.onProvidersRestored! : props.onRestored}
+    onChangeCategory={showTabs ? setProviderTab : undefined} />;
+}
+
+function RecycleBinContents({ platform = 'codex', onClose, onRestored, maskAccountText, onChangeCategory }: Props & { onChangeCategory?: (provider: boolean) => void }) {
   const { t } = useTranslation();
   const [accounts, setAccounts] = useState<service.RecycledAccount[]>([]);
   const [search, setSearch] = useState('');
@@ -131,14 +141,15 @@ export function AccountRecycleBinModal({ platform = 'codex', onClose, onRestored
       await service.deleteRecycledAccounts(platform, ids, snapshot.kind === 'empty');
     }, ids);
   };
-  const canExport = platform !== 'gemini_desktop';
+  const isProvider = platform === 'antigravity_provider';
+  const canExport = platform !== 'gemini_desktop' && !isProvider;
   const displayName = (account: service.RecycledAccount) => (
-    platform === 'antigravity' || platform === 'gemini_desktop' ? account.email
+    platform === 'antigravity' || platform === 'gemini_desktop' || isProvider ? account.email
     : resolveCodexAccountDisplayName({ ...account, id: account.account_id }, t('common.apiKeyAccount'))
   );
   const name = (account: service.RecycledAccount) => maskAccountText(displayName(account));
   const accountPlans = useMemo(() => accounts.map((account) => {
-    const tier = getSnapshotPlanBadge(platform, account.account_id, account.plan_type, t);
+    const tier = platform === 'antigravity_provider' ? { label: 'API', title: '', className: 'api' } : getSnapshotPlanBadge(platform, account.account_id, account.plan_type, t);
     const filterValue = 'plan:' + (tier.className === 'unknown' && tier.label === '—' ? '' : tier.label);
     return { account, tier, filterValue };
   }), [accounts, platform, t]);
@@ -161,16 +172,23 @@ export function AccountRecycleBinModal({ platform = 'codex', onClose, onRestored
           <button type="button" className="btn btn-secondary icon-only" onClick={onClose} aria-label={t('common.close')}><X size={18} /></button>
         </div>
         <div className="modal-body">
-          <p className="account-recycle-bin-description">{t(platform === 'antigravity' ? 'accounts.recycleBinDescription' : 'common.recycleBin.description')}</p>
+          {onChangeCategory && <div className="ag-recycle-categories" role="group" aria-label={t('common.recycleBin.title')}>
+            {[false, true].map(provider => <button type="button" key={String(provider)} aria-pressed={isProvider === provider}
+              className={`btn btn-sm ${isProvider === provider ? 'btn-primary' : 'btn-secondary'}`}
+              disabled={busy || !!confirmation} onClick={() => onChangeCategory(provider)}>
+              {t(provider ? 'agProvider.binProviders' : 'agProvider.binAccounts')}
+            </button>)}
+          </div>}
+          <p className="account-recycle-bin-description">{t(isProvider ? 'agProvider.binHint' : platform === 'antigravity' ? 'accounts.recycleBinDescription' : 'common.recycleBin.description')}</p>
           <ModalErrorMessage message={error.message} scrollKey={error.scrollKey} />
           {exported && <p className="account-recycle-bin-notice" role="status"><CheckCircle2 size={15} />{t('common.recycleBin.exported')}</p>}
           {confirmation ? (
             <div className="account-recycle-bin-confirm" role="alert">
               <ShieldAlert size={24} />
-              <h3>{t('common.recycleBin.confirmTitle')}</h3>
+              <h3>{t(isProvider ? 'agProvider.binConfirmTitle' : 'common.recycleBin.confirmTitle')}</h3>
               <p>{confirmation.kind === 'empty'
-                ? t('common.recycleBin.confirmEmpty', { count: confirmation.ids.length })
-                : t('common.recycleBin.confirmDelete', { name: name(confirmation.account) })}</p>
+                ? t(isProvider ? 'agProvider.binConfirmEmpty' : 'common.recycleBin.confirmEmpty', { count: confirmation.ids.length })
+                : t(isProvider ? 'agProvider.binConfirmDelete' : 'common.recycleBin.confirmDelete', { name: name(confirmation.account) })}</p>
               {canExport && <p className="account-recycle-bin-export-hint">{t('common.recycleBin.exportHint')}</p>}
             </div>
           ) : loading ? (
@@ -185,7 +203,7 @@ export function AccountRecycleBinModal({ platform = 'codex', onClose, onRestored
                   <input ref={searchRef} type="text" value={search} placeholder={t('common.shared.search')}
                     aria-label={t('common.shared.search')} onChange={(event) => setSearch(event.target.value)} />
                 </div>
-                <div className="account-recycle-bin-plan-filter">
+                {!isProvider && <div className="account-recycle-bin-plan-filter">
                   <select value={selectedPlan} aria-label={t('common.shared.columns.plan')}
                     onChange={(event) => setSelectedPlan(event.target.value)}>
                     <option value="">{t('common.recycleBin.allPlans')}</option>
@@ -194,12 +212,12 @@ export function AccountRecycleBinModal({ platform = 'codex', onClose, onRestored
                     ))}
                   </select>
                   <ChevronDown size={14} aria-hidden="true" />
-                </div>
+                </div>}
               </div>
               <div className="account-recycle-bin-toolbar">
                 <span role="status">{query || selectedPlan
                   ? t('common.recycleBin.matchCount', { visible: visibleAccounts.length, total: accounts.length })
-                  : t('common.recycleBin.count', { count: accounts.length })}</span>
+                  : t(isProvider ? 'agProvider.binCount' : 'common.recycleBin.count', { count: accounts.length })}</span>
                 {canExport && (
                   <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void execute(() => save(accounts.map((account) => account.id)), [])}><Download size={14} />{t('common.recycleBin.exportAll')}</button>
                 )}

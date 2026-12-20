@@ -129,3 +129,63 @@
     transition: none;
   }
 }
+
+/* Keep the Antigravity palette local, including its portalled dialogs. */
+:is(.ag-surface, .ag-client-glyph, .antigravity-launch-dialog, .antigravity-cli-install-modal, .qs-modal--antigravity) {
+  --ag-blue: #336fd4;
+  --ag-gold: #c48009;
+  --ag-red: #df5149;
+}
+[data-theme="dark"] :is(.ag-surface, .ag-client-glyph, .antigravity-launch-dialog, .antigravity-cli-install-modal, .qs-modal--antigravity) {
+  --ag-blue: #83b4ff;
+  --ag-gold: #ffc657;
+  --ag-red: #ff8580;
+}
+.ag-surface .filter-tab[data-antigravity-tab] { gap: 7px; letter-spacing: 0; }
+.ag-surface .filter-tab[data-antigravity-tab] .tab-icon {
+  width: 19px; height: 19px; flex: none; stroke-width: 2.2; color: var(--ag-blue);
+}
+.ag-surface .filter-tab[data-antigravity-tab] .lucide-bell-ring { color: var(--ag-gold); }
+.ag-surface .lucide-users-round circle,
+.ag-surface .lucide-panels-top-left path:first-of-type,
+.ag-surface .lucide-chart-no-axes-combined path:nth-child(3),
+.ag-surface .lucide-bell-ring path:nth-child(2),
+.ag-surface .lucide-bell-ring path:last-child,
+.ag-surface .lucide-gauge path:first-child,
+.ag-surface .lucide-notebook-pen path:last-child,
+.ag-client-glyph path:first-child { stroke: var(--ag-red); }
+.ag-surface .lucide-users-round path:last-child,
+.ag-surface .lucide-panels-top-left path:last-child,
+.ag-surface .lucide-chart-no-axes-combined path:nth-child(2),
+.ag-surface .lucide-badge-check path:last-child,
+.ag-surface .lucide-history path:last-child,
+.ag-surface .lucide-file-output path:last-child,
+.ag-surface .lucide-tags path:nth-child(2),
+.ag-client-glyph path:nth-child(2) { stroke: var(--ag-gold); }
+.ag-client-glyph, .ag-surface .bigtools-group h3 svg,
+.ag-surface :is(.ag-token-summary__leading, .ag-token-summary__actions, .ag-token-usage__intro-actions, .view-switcher, .ag-account-proxy-btn, .toolbar, .antigravity-card-actions, .action-btn) .lucide,
+:is(.qs-modal--antigravity, .antigravity-cli-install-modal, .antigravity-launch-dialog, .antigravity-settings) .btn-secondary .lucide {
+  color: var(--ag-blue);
+  stroke-width: 2.15;
+}
+.ag-surface :is(.toolbar, .antigravity-card-actions, .action-btn, .ag-token-usage-panel) :is(.lucide-folder-kanban, .lucide-folder-open, .lucide-tags, .lucide-pencil, .lucide-eye-off, .lucide-zap, .lucide-calendar) { color: var(--ag-gold); }
+.ag-surface :is(.toolbar, .antigravity-card-actions, .action-btn) :is(.lucide-trash-2, .lucide-circle-stop, .lucide-triangle-alert, .text-danger) { color: var(--ag-red); }
+.ag-surface .antigravity-card-actions .text-success { color: var(--success); }
+.ag-surface .antigravity-card-actions { width: 100%; justify-content: space-between; gap: 5px; }
+.ag-surface .antigravity-card-actions .card-action-btn .lucide,
+.ag-surface .toolbar .icon-only .lucide { width: 17px; height: 17px; flex-shrink: 0; }
+.ag-surface .usage-editorial-segmented__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.ag-surface .toolbar .btn-primary .lucide,
+.ag-surface .btn-primary .lucide > *,
+.ag-surface .antigravity-card-actions :is(.success, .danger, .is-danger, .is-success):hover:not(:disabled) .lucide {
+  color: inherit; stroke: currentColor;
+}
+.ag-surface .antigravity-common-setting-label > .lucide {
+  display: inline-block; vertical-align: -2px; color: var(--ag-blue); flex-shrink: 0; margin-inline-end: 4px;
+}
+.ag-surface .antigravity-desktop-setting-label-with-badge > .lucide { margin-inline-end: 0; }
+@media (max-width: 1100px) {
+  .ag-surface .page-tabs-row-with-leading { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .ag-surface .page-tabs-row-with-leading .page-tabs { max-width: 100%; overflow-x: auto; }
+  .ag-surface .filter-tab[data-antigravity-tab] { gap: 5px; padding-inline: 10px; }
+}

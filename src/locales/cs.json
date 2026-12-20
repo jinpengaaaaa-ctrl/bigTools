@@ -119,7 +119,10 @@
     "cliMissing": "agy nebyl nalezen. Nainstalujte oficiální Antigravity CLI a zkuste to znovu.",
     "terminalFailed": "Terminál se nepodařilo připravit. {{error}}",
     "switchedTerminalFailed": "Účet byl přepnut, ale terminál se nepodařilo otevřít. {{error}}",
-    "quickSwitchSetting": "Platí pro rychlé přepínání v Antigravity IDE. V dialogu účtu lze pokaždé zvolit, zda se má klient spustit."
+    "quickSwitchSetting": "Platí pro rychlé přepínání v Antigravity IDE. V dialogu účtu lze pokaždé zvolit, zda se má klient spustit.",
+    "reloadUnconfirmed": "Účet přepnut. Opětovné načtení služby nelze potvrdit. Restartujte vybraného klienta.",
+    "quotaAgyOnly": "Zjišťovat kvótu pouze přes agy",
+    "quotaSourceTooltip": "V režimu pouze agy se Cockpit neptá přímo na kvótu ani předplatné. Při selhání agy zůstane předchozí kvóta. Plán obnovování se nemění."
   },
   "pelican": {
     "caseKinds": {
@@ -778,7 +781,10 @@
         "manualCallbackLabel": "Ručně zadat callback URL",
         "manualCallbackPlaceholder": "Vložte celý callback URL, např.: http://localhost:1455/auth/callback?code=...&state=...",
         "devtoolsLogin": "Přihlášení přes vývojářské nástroje WeChat",
-        "devtoolsDesc": "Naskenujte QR kód ve WeChatu a potvrďte přihlášení. Tím přidáte účet CodeBuddy CN."
+        "devtoolsDesc": "Naskenujte QR kód ve WeChatu a potvrďte přihlášení. Tím přidáte účet CodeBuddy CN.",
+        "accountSaved": "Účet byl uložen",
+        "accountSaveFailed": "Účet se nepodařilo uložit",
+        "checkInApp": "Zkontrolujte výsledek v aplikaci"
       },
       "refreshAll": "Obnovit vše",
       "refreshSuccess": "Obnoveno",
@@ -1795,8 +1801,8 @@
       "sideNavLayoutDesc": "Přepnutí mezi původním a klasickým rozložením postranního panelu",
       "sideNavLayoutOriginal": "Původní rozložení",
       "sideNavLayoutClassic": "Klasické rozložení",
-      "antigravityDualSwitchNoRestart": "Duální přepnutí bez restartu",
-      "antigravityDualSwitchNoRestartDesc": "Při přepnutí účtu se v jednom kroku zapíší lokální data účtu a provede plynulé přepnutí rozšíření bez restartu Antigravity IDE.",
+      "antigravityDualSwitchNoRestart": "Ponechat okna otevřená",
+      "antigravityDualSwitchNoRestartDesc": "Při sdíleném přihlášení se znovu načte služba vybraného klienta. Samostatná IDE používají rozšíření. Změna proxy může vyžadovat restart.",
       "appAutoLaunch": "Spustit big Tools po přihlášení",
       "appAutoLaunchDesc": "Spustit po přihlášení. Při chybě PowerShell při startu Windows vypněte.",
       "startupWakeupDisabled": "Vypnuto",
@@ -3520,7 +3526,8 @@
         "threadId": "ID relace",
         "prompt": "Pokyn k pokračování",
         "invalidId": "Zadejte platné UUID relace.",
-        "promptRequired": "Zadejte pokyn k pokračování."
+        "promptRequired": "Zadejte pokyn k pokračování.",
+        "waitSeconds": "Maximální doba čekání na připravenost každé relace (sekundy)"
       },
       "syncAllRecords": {
         "action": "Synchronizovat záznamy všech instancí",
@@ -3645,7 +3652,8 @@
       "startingInstanceAfterReauth": "Autorizace byla aktualizována. Instance se znovu spouští...",
       "startInstanceAfterReauthFailed": "Autorizace byla aktualizována, ale instance se nepodařilo spustit: {{error}}",
       "reauthorizedAndStartedInstance": "Znovu autorizováno a instance spuštěna",
-      "apiTokenUsableDescription": "Některé přihlašovací údaje vyžadují nové ověření. Aktuální přístupový token lze nadále používat pro službu API."
+      "apiTokenUsableDescription": "Některé přihlašovací údaje vyžadují nové ověření. Aktuální přístupový token lze nadále používat pro službu API.",
+      "profileBusy": "Tento profil Codex používá jiná operace. Zkuste to znovu po jejím dokončení."
     },
     "current": "Aktuální",
     "empty": {

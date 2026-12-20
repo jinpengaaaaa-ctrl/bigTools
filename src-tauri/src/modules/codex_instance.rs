@@ -1414,7 +1414,14 @@ pub(crate) fn commit_launch_switch(
             .ok_or("实例不存在")?;
         pending.apply_to_instance(instance)?;
     }
-    save_instance_store(&store)
+    save_instance_store(&store)?;
+    drop(_lock);
+    if !is_api_service_bind_account_id(&pending.bind_account_id) {
+        let normalized = parse_provider_gateway_bind_account_id(&pending.bind_account_id);
+        let id = normalized.as_deref().unwrap_or(&pending.bind_account_id);
+        super::codex_account::record_instance_switch_time(id)?;
+    }
+    Ok(())
 }
 
 #[test]

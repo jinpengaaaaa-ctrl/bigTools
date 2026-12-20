@@ -15,11 +15,12 @@ interface AccountLastUsedProps {
 
 // 时间区统一渲染为轻量自定义下拉，可直接在显示区切换「切换时间 / 刷新时间」。
 // - 全局模式来自 useUiConfigStore.timeDisplayMode；单卡片临时覆盖记录在 store.cardTimeModes（不持久化）。
-// - 有 last_switched_at 时"切换时间"可选，否则禁用；有 refreshAt 时"刷新时间"可选，否则禁用。
-// - 两者皆不可用时回退纯文本"暂无"，避免空下拉。
+// - 切换时间始终可选，有配额快照时也可查看刷新时间。
+// - 没有成功切换的记录时明确标注，不把导入或刷新时间当作切换时间。
 export function AccountLastUsed({
   accountId,
   lastSwitchedAt,
+  createdAt,
   formatDate,
   refreshAt,
 }: AccountLastUsedProps) {
@@ -31,13 +32,18 @@ export function AccountLastUsed({
   const hasRefresh = typeof refreshAt === "number" && refreshAt > 0;
   const switched = typeof lastSwitchedAt === "number" && lastSwitchedAt > 0;
   const mode = cardTimeMode ?? timeDisplayMode;
-  const showRefresh = hasRefresh && (mode === "refresh" || !switched);
+  const showRefresh = hasRefresh && mode === "refresh";
+  const switchLabel = t("accounts.lastSwitchTimeFull", "切换时间：{{time}}", {
+    time: switched ? formatDate(lastSwitchedAt) : t("accounts.noSwitchRecord", "尚无切换记录"),
+  });
 
   if (!switched && !hasRefresh) {
     return (
-      <span className="card-date account-last-used" onClick={(event) => event.stopPropagation()}>
+      <span className="card-date account-last-used"
+        title={createdAt > 0 ? t("accounts.addedOnDate", { time: formatDate(createdAt) }) : undefined}
+        onClick={(event) => event.stopPropagation()}>
         <Clock size={12} />
-        <span>{t("common.none", "暂无")}</span>
+        <span>{switchLabel}</span>
       </span>
     );
   }
@@ -64,10 +70,7 @@ export function AccountLastUsed({
           },
           {
             value: "switch",
-            disabled: !switched,
-            label: switched
-              ? t("accounts.lastSwitchTimeFull", "切换时间：{{time}}", { time: formatDate(lastSwitchedAt!) })
-              : t("common.none", "暂无"),
+            label: switchLabel,
           },
         ]}
         onChange={(value) => setCardTimeMode(accountId, value as "switch" | "refresh")}

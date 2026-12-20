@@ -1918,6 +1918,8 @@ pub struct CodexBatchImportPreview {
 #[serde(rename_all = "camelCase")]
 pub struct CodexBatchImportConfirmResult {
     pub imported: Vec<CodexAccount>,
+    #[serde(skip)]
+    pub refresh_after_import: Vec<CodexAccount>,
     pub failed: Vec<CodexFileImportFailure>,
     pub tag_failures: Vec<CodexFileImportFailure>,
     pub cancelled: bool,
@@ -3276,6 +3278,7 @@ pub fn confirm_codex_batch_import(
     save_codex_batch_import_session_snapshot_best_effort(session_id, &session_snapshot);
 
     let mut imported = Vec::new();
+    let mut refresh_after_import = Vec::new();
     let mut failed = Vec::new();
     let mut tag_failures = Vec::new();
     let total = cached_items.len();
@@ -3370,6 +3373,10 @@ pub fn confirm_codex_batch_import(
                     }
                 }
                 apply_imported_group_assignment(&account, &cached.metadata);
+                // An attempted preflight already counts as this import's one quota request.
+                if cached.preview.quota_status == "skipped" {
+                    refresh_after_import.push(account.clone());
+                }
                 imported.push(account);
             }
             Err(error) => failed.push(CodexFileImportFailure {
@@ -3403,6 +3410,7 @@ pub fn confirm_codex_batch_import(
     remove_codex_batch_import_session_snapshot(session_id);
 
     Ok(CodexBatchImportConfirmResult {
+        refresh_after_import,
         imported,
         failed,
         tag_failures,

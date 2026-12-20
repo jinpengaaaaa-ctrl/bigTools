@@ -1399,7 +1399,7 @@ pub(crate) fn start_antigravity_with_args_proxy(
                 args.push(arg.to_string());
             }
         }
-        let spawn_result = spawn_open_app_with_antigravity_proxy(&app_root, &args, true, proxy);
+        let spawn_result = spawn_open_app_with_antigravity_proxy(&app_root, &args, true, proxy, false);
         let pid = spawn_result
             .map_err(|e| format!("启动 Antigravity IDE 失败: {}", e))?;
         crate::modules::logger::log_info("Antigravity IDE 启动命令已发送（open -n -a）");
@@ -1546,8 +1546,23 @@ pub(crate) fn start_antigravity_legacy_with_args_proxy(
     proxy: &AntigravityLaunchProxy,
 ) -> Result<u32, String> {
     crate::modules::antigravity_composer_status::launch(user_data_dir, extra_args, |args| {
-        start_antigravity_legacy_process(user_data_dir, args, proxy)
+        start_antigravity_legacy_process(user_data_dir, args, proxy, false)
     })
+}
+
+pub(crate) fn start_antigravity_gateway(extra_args: &[String]) -> Result<u32, String> {
+    start_antigravity_legacy_process("", extra_args, &AntigravityLaunchProxy::Follow, true)
+}
+
+// Antigravity resolves these ahead of config.json. Scope changes to this child process.
+fn clear_antigravity_gateway_overrides(cmd: &mut Command) {
+    for name in [
+        "AGY_LLM_GATEWAY_URL", "AGY_LLM_GATEWAY_API_KEY", "AGY_LLM_GATEWAY_WIRE_PROTOCOL",
+        "AGY_LLM_GATEWAY_MODELS", "AGY_LLM_GATEWAY_HEADERS", "AGY_LLM_GATEWAY_CA_CERT",
+        "GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL",
+    ] {
+        cmd.env_remove(name);
+    }
 }
 
 #[cfg(target_os = "windows")]
@@ -1567,6 +1582,7 @@ pub(crate) fn start_named_antigravity_legacy_windows(
             args,
             proxy,
             isolated,
+            false,
         )
     })
 }
@@ -1575,6 +1591,7 @@ fn start_antigravity_legacy_process(
     user_data_dir: &str,
     extra_args: &[String],
     proxy: &AntigravityLaunchProxy,
+    use_gateway_config: bool,
 ) -> Result<u32, String> {
     crate::modules::logger::log_info("正在启动 Antigravity...");
 
@@ -1597,7 +1614,7 @@ fn start_antigravity_legacy_process(
                 args.push(arg.to_string());
             }
         }
-        let spawn_result = spawn_open_app_with_antigravity_proxy(&app_root, &args, true, proxy);
+        let spawn_result = spawn_open_app_with_antigravity_proxy(&app_root, &args, true, proxy, use_gateway_config);
         let pid = spawn_result
             .map_err(|e| format!("启动 Antigravity 失败: {}", e))?;
         crate::modules::logger::log_info("Antigravity 启动命令已发送（open -n -a）");
@@ -1628,12 +1645,16 @@ fn start_antigravity_legacy_process(
             extra_args,
             proxy,
             None,
+            use_gateway_config,
         );
     }
 
     #[cfg(target_os = "linux")]
     {
         let mut cmd = Command::new(&launch_path);
+        if use_gateway_config {
+            clear_antigravity_gateway_overrides(&mut cmd);
+        }
         apply_antigravity_proxy_env_to_command(&mut cmd, proxy);
         if should_detach_child() {
             cmd.stdin(Stdio::null())
@@ -1670,11 +1691,15 @@ fn spawn_antigravity_legacy_windows(
     extra_args: &[String],
     proxy: &AntigravityLaunchProxy,
     isolated: Option<&crate::modules::antigravity_desktop_isolation::IsolatedDesktop>,
+    use_gateway_config: bool,
 ) -> Result<u32, String> {
     use std::os::windows::process::CommandExt;
 
     let launch_path = normalize_actual_path_case(launch_path);
     let mut cmd = Command::new(&launch_path);
+    if use_gateway_config {
+        clear_antigravity_gateway_overrides(&mut cmd);
+    }
     if let Some(parent) = launch_path.parent() {
         cmd.current_dir(parent);
     }

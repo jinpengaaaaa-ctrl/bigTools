@@ -609,7 +609,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
         <div className="row-control">
           <SettingsDropdown ariaLabel={t('settings.general.startupPage')} value={startupPage} onChange={setStartupPage}
             options={[{value:'last', label:t('settings.general.startupPageLast')}, {value:'codex', label:'Codex'},
-              {value:'codex-api-service', label:t('settings.general.startupPageCodexApi')}]} />
+              {value:'codex-api-service', label:t('settings.general.startupPageCodexApi')}, {value:'overview', label:'Antigravity'}]} />
         </div>
       </div>
 
