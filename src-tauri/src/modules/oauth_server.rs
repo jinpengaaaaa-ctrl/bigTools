@@ -11,6 +11,7 @@ type CallbackResult = Result<OAuthCallback, String>;
 
 pub(crate) struct OAuthCallback {
     code: String,
+    verifier: String,
     outcome: Option<oneshot::Sender<Outcome>>,
 }
 
@@ -32,7 +33,7 @@ impl OAuthCallback {
         F: FnOnce(oauth::TokenResponse) -> Fut,
         Fut: std::future::Future<Output = Result<T, String>>,
     {
-        let token = oauth::exchange_code(&self.code, redirect_uri).await;
+        let token = oauth::exchange_code(&self.code, redirect_uri, &self.verifier).await;
         finish_login(self.outcome, token, save).await
     }
 }
@@ -66,6 +67,7 @@ where
 
 struct OAuthFlowState {
     auth_url: String,
+    verifier: String,
     redirect_uri: String,
     expected_state: String,
     cancel_tx: watch::Sender<bool>,
@@ -94,7 +96,7 @@ fn pending_page() -> String {
     format!(
         "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\
     Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n\
-    <!doctype html><html><meta charset='utf-8'><title>Cockpit Tools · Google OAuth</title>\
+    <!doctype html><html><meta charset='utf-8'><title>big Tools · Google OAuth</title>\
     <body style='font-family:sans-serif;text-align:center;padding:3rem;color-scheme:light dark'>\
     <script>history.replaceState(null,'',location.pathname)</script>\
     <main aria-live='polite'><div id='pending'><h1>{}</h1></div>",
@@ -370,8 +372,7 @@ async fn process_callback_request(
     Some(Ok(code))
 }
 
-// Listen on both loopback families before advertising localhost. A single-family
-// machine gets an explicit IP so the browser cannot choose an unbound address.
+// Advertise a bound loopback IP so browser callbacks do not depend on localhost DNS.
 struct OAuthCallbackListeners {
     ipv4: Option<TcpListener>,
     ipv6: Option<TcpListener>,
@@ -380,8 +381,7 @@ struct OAuthCallbackListeners {
 
 fn callback_redirect_uri(port: u16, has_ipv4: bool, has_ipv6: bool) -> String {
     let host = match (has_ipv4, has_ipv6) {
-        (true, true) => "localhost",
-        (true, false) => "127.0.0.1",
+        (true, _) => "127.0.0.1",
         (false, true) => "[::1]",
         (false, false) => unreachable!("OAuth needs a bound loopback listener"),
     };
@@ -461,7 +461,8 @@ async fn ensure_oauth_flow_prepared(app_handle: &tauri::AppHandle) -> Result<Str
     let redirect_uri =
         callback_redirect_uri(port, listeners.ipv4.is_some(), listeners.ipv6.is_some());
     let state_token = uuid::Uuid::new_v4().to_string();
-    let auth_url = oauth::get_auth_url(&redirect_uri, Some(&state_token))?;
+    let (verifier, challenge) = super::antigravity_oauth_registration::pkce_pair()?;
+    let auth_url = oauth::get_auth_url(&redirect_uri, &state_token, &challenge)?;
 
     let (cancel_tx, cancel_rx) = watch::channel(false);
     let (code_tx, code_rx) = oneshot::channel::<CallbackResult>();
@@ -472,6 +473,7 @@ async fn ensure_oauth_flow_prepared(app_handle: &tauri::AppHandle) -> Result<Str
     let tx = code_tx.clone();
     let mut rx = cancel_rx;
     let expected_state = state_token.clone();
+    let browser_verifier = verifier.clone();
     tokio::spawn(async move {
         loop {
             let accept_result = tokio::select! {
@@ -497,6 +499,7 @@ async fn ensure_oauth_flow_prepared(app_handle: &tauri::AppHandle) -> Result<Str
                         tokio::spawn(respond_to_browser(stream, receiver));
                         OAuthCallback {
                             code,
+                            verifier: browser_verifier.clone(),
                             outcome: Some(outcome),
                         }
                     });
@@ -518,6 +521,7 @@ async fn ensure_oauth_flow_prepared(app_handle: &tauri::AppHandle) -> Result<Str
 
     *state = Some(OAuthFlowState {
         auth_url: auth_url.clone(),
+        verifier,
         redirect_uri,
         expected_state: state_token.clone(),
         cancel_tx,
@@ -551,7 +555,7 @@ pub async fn submit_oauth_callback_url(
 ) -> Result<(), String> {
     use tauri::Emitter;
 
-    let (redirect_uri, expected_state, code_tx) = {
+    let (redirect_uri, expected_state, code_tx, verifier) = {
         let lock = get_oauth_flow_state()
             .lock()
             .map_err(|_| "OAuth 状态锁被污染".to_string())?;
@@ -562,6 +566,7 @@ pub async fn submit_oauth_callback_url(
             state.redirect_uri.clone(),
             state.expected_state.clone(),
             state.code_tx.clone(),
+            state.verifier.clone(),
         )
     };
 
@@ -580,6 +585,7 @@ pub async fn submit_oauth_callback_url(
         sender,
         Ok(OAuthCallback {
             code,
+            verifier,
             outcome: None,
         }),
         || {
@@ -664,6 +670,13 @@ pub(crate) async fn complete_oauth_flow(
 mod antigravity_oauth_callback_tests {
     use super::*;
     use tokio::net::TcpStream;
+
+    #[test]
+    fn redirect_uses_a_bound_loopback_ip_for_either_address_family() {
+        for (v4, v6, host) in [(true, true, "127.0.0.1"), (true, false, "127.0.0.1"), (false, true, "[::1]")] {
+            assert_eq!(callback_redirect_uri(12345, v4, v6), format!("http://{host}:12345/oauth-callback"));
+        }
+    }
 
     async fn browser() -> (TcpStream, oneshot::Sender<Outcome>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

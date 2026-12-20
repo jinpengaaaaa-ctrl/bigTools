@@ -1,12 +1,15 @@
-//! A desktop OAuth registration supplied by this installation's owner.
+//! big Tools' distributable desktop registration, with optional installation-specific overrides.
 use std::io::Read;
 use std::path::Path;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use rand::{rngs::OsRng, RngCore};
+use sha2::{Digest, Sha256};
 
 const SERVICE: &str = "cn.wzyp.bigtools.antigravity.google-oauth";
-const MISSING: &str = "请在「设置 → Antigravity → 授权与连接」选择自己的 Google 桌面 OAuth 客户端 JSON，然后重试授权。";
+const MISSING: &str = "AG_OAUTH_CLIENT_MISSING";
 const INVALID: &str = "请选择 Google 桌面应用的 OAuth 客户端 JSON 文件。";
 const STORE_ERROR: &str = "无法访问系统凭据库，请检查系统凭据库是否已解锁。";
 const LIMIT: usize = 65536;
@@ -35,18 +38,48 @@ fn own_entry() -> Result<keyring::Entry, String> {
 
 static ACTIVE: OnceLock<Registration> = OnceLock::new();
 
+pub(super) fn pkce_pair() -> Result<(String, String), String> {
+    let mut random = [0u8; 32];
+    OsRng.try_fill_bytes(&mut random).map_err(|_| "无法生成 Google 授权请求，请重试。")?;
+    let verifier = URL_SAFE_NO_PAD.encode(random);
+    let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+    Ok((verifier, challenge))
+}
+fn optional_pair(id: Option<&str>, secret: Option<&str>) -> Result<Option<Registration>, String> {
+    let (id, secret) = (id.unwrap_or_default(), secret.unwrap_or_default());
+    if id.is_empty() && secret.is_empty() { return Ok(None) }
+    Registration { client_id: id.into(), client_secret: secret.into() }.validate().map(Some)
+}
+
+fn saved_registration() -> Result<Option<Registration>, String> {
+    let saved = match own_entry()?.get_password() {
+        Ok(raw) => raw,
+        Err(keyring::Error::NoEntry) => return Ok(None),
+        Err(_) => return Err(STORE_ERROR.into()),
+    };
+    serde_json::from_str::<Registration>(&saved).map_err(|_| INVALID.to_owned())?.validate().map(Some)
+}
+
+fn resolve_client(
+    local_env: Option<Registration>,
+    saved: impl FnOnce() -> Result<Option<Registration>, String>,
+    published: impl FnOnce() -> Result<Option<Registration>, String>,
+) -> Result<Registration, String> {
+    if let Some(client) = local_env { return Ok(client) }
+    if let Some(client) = saved()? { return Ok(client) }
+    published()?.ok_or_else(|| MISSING.to_owned())
+}
+
 pub(super) fn registered() -> Result<(&'static str, &'static str), String> {
     if ACTIVE.get().is_none() {
-        let id = std::env::var("BIGTOOLS_GOOGLE_CLIENT_ID").unwrap_or_default();
-        let secret = std::env::var("BIGTOOLS_GOOGLE_CLIENT_SECRET").unwrap_or_default();
-        let client = if !id.is_empty() || !secret.is_empty() {
-            Registration { client_id: id, client_secret: secret }.validate()?
-        } else {
-            let saved = own_entry()?.get_password().map_err(|e| match e {
-                keyring::Error::NoEntry => MISSING.to_owned(), _ => STORE_ERROR.to_owned(),
-            })?;
-            serde_json::from_str::<Registration>(&saved).map_err(|_| INVALID.to_owned())?.validate()?
-        };
+        let local_env = optional_pair(
+            std::env::var("BIGTOOLS_GOOGLE_CLIENT_ID").ok().as_deref(),
+            std::env::var("BIGTOOLS_GOOGLE_CLIENT_SECRET").ok().as_deref(),
+        )?;
+        let client = resolve_client(local_env, saved_registration, || optional_pair(
+            option_env!("BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID"),
+            option_env!("BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET"),
+        ))?;
         let _ = ACTIVE.set(client);
     }
     let client = ACTIVE.get().ok_or_else(|| MISSING.to_owned())?;
@@ -83,5 +116,24 @@ mod tests {
         assert!(serde_json::from_slice::<DesktopFile>(empty).unwrap().installed.validate().is_err());
         assert!(serde_json::from_str::<DesktopFile>(r#"{"web":{}}"#).is_err());
         assert!(serde_json::from_str::<DesktopFile>(r#"{"type":"service_account"}"#).is_err());
+    }
+
+    #[test]
+    fn fresh_install_uses_publisher_but_preserves_local_choices_and_keyring_errors() {
+        let pair = |name: &str| optional_pair(Some(&format!("{name}.apps.googleusercontent.com")), Some("fixture")).unwrap();
+        assert!(resolve_client(None, || Ok(None), || Ok(pair("publisher"))).unwrap().client_id.starts_with("publisher."));
+        assert!(resolve_client(None, || Ok(pair("local")), || panic!()).unwrap().client_id.starts_with("local."));
+        assert!(resolve_client(pair("env"), || panic!(), || panic!()).unwrap().client_id.starts_with("env."));
+        assert_eq!(resolve_client(None, || Err(STORE_ERROR.into()), || panic!()).err().as_deref(), Some(STORE_ERROR));
+        assert_eq!(resolve_client(None, || Ok(None), || Ok(None)).err().as_deref(), Some(MISSING));
+        assert!(optional_pair(Some("only.apps.googleusercontent.com"), None).is_err());
+    }
+
+    #[test]
+    fn each_login_has_a_new_rfc7636_s256_challenge() {
+        let (verifier, challenge) = pkce_pair().unwrap();
+        assert_eq!(verifier.len(), 43);
+        assert_eq!(URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes())), challenge);
+        assert_ne!(pkce_pair().unwrap().0, verifier);
     }
 }

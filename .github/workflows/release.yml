@@ -263,6 +263,8 @@ jobs:
       - name: 🏗️ Build Windows app
         shell: bash
         env:
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID }}
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.BIGTOOLS_UPDATER_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.BIGTOOLS_UPDATER_PASSWORD }}
@@ -413,6 +415,8 @@ jobs:
       - name: 🏗️ Build macOS Apple Silicon app
         shell: bash
         env:
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID }}
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.BIGTOOLS_UPDATER_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.BIGTOOLS_UPDATER_PASSWORD }}
@@ -572,6 +576,8 @@ jobs:
       - name: 🏗️ Build macOS Intel app
         shell: bash
         env:
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID }}
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.BIGTOOLS_UPDATER_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.BIGTOOLS_UPDATER_PASSWORD }}
@@ -881,6 +887,8 @@ jobs:
       - name: 🏗️ Build Linux app
         shell: bash
         env:
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID }}
+          BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET: ${{ secrets.BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.BIGTOOLS_UPDATER_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.BIGTOOLS_UPDATER_PASSWORD }}

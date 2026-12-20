@@ -464,6 +464,8 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   >('idle')
   const [addMessage, setAddMessage] = useState('')
   const [oauthUrl, setOauthUrl] = useState('')
+  const [oauthPrepareError, setOauthPrepareError] = useState('')
+  const [oauthPrepareRetry, setOauthPrepareRetry] = useState(0)
   const [oauthUrlCopied, setOauthUrlCopied] = useState(false)
   const [oauthCallbackInput, setOauthCallbackInput] = useState('')
   const [oauthCallbackSubmitting, setOauthCallbackSubmitting] = useState(false)
@@ -1393,6 +1395,12 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       setOauthUrlCopied(false)
       setOauthCallbackInput('')
       setOauthCallbackSubmitting(false)
+      if (reason === 'AG_OAUTH_CLIENT_MISSING') {
+        setOauthPrepareError(reason)
+        setAddStatus('idle')
+        setAddMessage('')
+        return
+      }
       setAddStatus('error')
       setAddMessage(t('accounts.oauth.failed', {
         error: reason.startsWith('AUTHORIZATION_BROWSER_') ? t(browserErrorKey(reason)) : rawError,
@@ -1434,6 +1442,8 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
   useEffect(() => {
     const stopUrl = subscribeTauriEvent<string>('oauth-url-generated', (event) => {
+      if (!showAddModalRef.current || addTabRef.current !== 'oauth') return
+      setOauthPrepareError('')
       setOauthUrl(String(event.payload || ''))
     })
     const stopCallback = subscribeTauriEvent('oauth-callback-received', completeReceivedOAuth)
@@ -1445,19 +1455,29 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   }, [completeReceivedOAuth])
 
   useEffect(() => {
-    if (!showAddModal || addTab !== 'oauth' || oauthUrl) return
+    if (!showAddModal || addTab !== 'oauth' || oauthUrl) {
+      setOauthPrepareError('')
+      return
+    }
+    let current = true
+    setOauthPrepareError('')
     accountService
       .prepareOAuthUrl()
       .then((url) => {
+        if (!current) {
+          if (!showAddModalRef.current || addTabRef.current !== 'oauth') void accountService.cancelOAuthLogin().catch(() => {})
+          return
+        }
         if (typeof url === 'string' && url.length > 0) {
           setOauthUrl(url)
           setOauthCallbackError(null)
         }
       })
       .catch((e) => {
-        console.error('准备 OAuth 链接失败:', e)
+        if (current) setOauthPrepareError(String(e).replace(/^Error:\s*/, ''))
       })
-  }, [showAddModal, addTab, oauthUrl])
+    return () => { current = false }
+  }, [showAddModal, addTab, oauthUrl, oauthPrepareRetry])
 
   useEffect(() => {
     if (showAddModal && addTab === 'oauth') return
@@ -3440,6 +3460,8 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     handleImportFromFiles,
     handleOAuthComplete,
     handleOAuthStart,
+    retryOAuthPreparation: () => setOauthPrepareRetry(n => n + 1),
+    oauthPrepareError,
     handleRefresh,
     handleRefreshAll,
     handleRemoveFromGroup,

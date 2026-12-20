@@ -32,7 +32,7 @@ async fn save_oauth_account(
          可能原因：您之前已授权过此应用\n\n\
          解决方案：\n\
          1. 访问 https://myaccount.google.com/permissions\n\
-         2. 撤销 'Antigravity Tools' 的访问权限\n\
+         2. 核对授权页上的应用名称，撤销该应用先前的授权\n\
          3. 重新进行 OAuth 授权"
             .to_string();
         modules::logger::log_error(&msg);

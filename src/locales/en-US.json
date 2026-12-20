@@ -1,5 +1,10 @@
 {
   "agProvider": {
+    "returnedModels": "This key returned {{count}} models for the selected protocol.",
+    "filterModels": "Search model IDs, e.g. gemini-4",
+    "checkCompatible": "Check this provider’s compatible catalog",
+    "compatibleModels": "The compatible catalog returned {{count}} models. Additional IDs are shown below. Check with the provider before using one with Gemini native.",
+    "noRemainingModels": "No more matching models. Change your search or add an ID confirmed by your provider.",
     "details": "Provider details",
     "providerNote": "Provider note",
     "refresh": "Refresh available models",
@@ -53,6 +58,7 @@
     "started": "Applied {{name}} and requested Antigravity launch.",
     "restored": "Restored prior settings and requested Antigravity launch.",
     "errors": {
+      "AG_PROVIDER_PAGINATION": "The provider did not finish paginating. Retry to get a complete model list.",
       "path": "Set the desktop app path in Antigravity settings.",
       "launch": "Configuration saved. Launch failed. {{reason}}",
       "http": "Could not fetch models (HTTP {{status}}). Check the URL, protocol and key.",
@@ -11326,6 +11332,9 @@
     "disabled": "Check the button hint and account status to see why this action is unavailable."
   },
   "antigravityGuide": {
+    "publisherClientMissing": "Google sign-in has not been configured for this build of big Tools. Once its publisher configures it, Start OAuth will open your browser.",
+    "ownClientOption": "I have a dedicated Google desktop client configuration",
+    "chooseAndSignIn": "Choose configuration and sign in",
     "desktop": "Desktop and launch",
     "quota": "Quota and alerts",
     "connection": "Authorization and connections",

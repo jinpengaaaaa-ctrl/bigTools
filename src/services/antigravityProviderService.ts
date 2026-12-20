@@ -39,8 +39,8 @@ export function saveProvider(id: string | undefined, profile: ProviderProfile, a
   });
 }
 
-export function fetchProviderModels(id: string | undefined, baseUrl: string, protocol: GatewayProtocol, apiKey: string) {
-  return invoke<string[]>('antigravity_provider_models', { id, baseUrl, protocol, apiKey: apiKey.trim() || undefined });
+export function fetchProviderModels(id: string | undefined, baseUrl: string, protocol: GatewayProtocol, apiKey: string, compatibleCatalog = false) {
+  return invoke<string[]>('antigravity_provider_models', { id, baseUrl, protocol, apiKey: apiKey.trim() || undefined, compatibleCatalog });
 }
 
 export const launchProvider = (id: string, enable: boolean) =>

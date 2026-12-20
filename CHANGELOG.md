@@ -1,5 +1,14 @@
 # big Tools changelog
 
+## [1.0.8] - 2026-12-20
+
+- The Antigravity provider editor shows the model count and supports searches such as `Gemini 4`. Higher numbered Gemini versions appear first. Existing cards keep their default model.
+- Model discovery follows catalog pagination. If the native catalog does not list a model, you can check the same provider's compatible catalog without changing the card's protocol.
+- Fixed the Antigravity sign-in dialog getting stuck while preparing the authorization link. This installer does not include a big Tools Google login registration. A fresh installation explains what is missing. Provider model discovery works with the provider's API key.
+- Windows x64 and ARM64 updates are available in this release. Existing x64 setup installations can use **Check for updates** in the sidebar.
+
+[Desktop source and license notices](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.8/NOTICE.md)
+
 ## [1.0.7] - 2026-12-20
 
 - Open Antigravity from its own sidebar entry to add accounts or API providers, choose a model, and launch the client. Custom providers default to the Gemini native protocol.

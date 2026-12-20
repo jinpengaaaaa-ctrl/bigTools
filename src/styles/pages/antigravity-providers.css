@@ -167,7 +167,8 @@
 .ag-provider-model-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
 .ag-provider-input-row .btn { height: 36px; padding: 0 10px; }
 .ag-provider-results, .ag-provider-selected { min-width: 0; max-height: 140px; overflow-y: auto; }
-.ag-provider-results { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ag-provider-results { display: grid; grid-template-columns: minmax(0, 1fr); max-height: clamp(160px, 30vh, 320px); scrollbar-gutter: stable; }
+.ag-catalog-lookup { justify-self: start; align-self: start; }
 .ag-provider-results button, .ag-provider-selected label span { overflow-wrap: anywhere; text-align: start; }
 .ag-provider-results svg { color: var(--ag-blue); flex: none; }
 .ag-provider-selected > div { justify-content: space-between; border-top: 1px solid var(--border-light); padding-block: 2px; }

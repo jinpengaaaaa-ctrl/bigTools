@@ -35,6 +35,7 @@ import { OverviewTabsHeader } from '../components/OverviewTabsHeader';
 import { AntigravityCommonSettings } from '../components/antigravity/AntigravityDesktopSettings';
 import { DiagnosticStatus, DiagnosticText } from '../components/DiagnosticDialog';
 import { AntigravityCliGuideBanner, AntigravityCliInstallModal } from '../components/antigravity/AntigravityCliInstallGuide';
+import { AntigravityOAuthClientSetting } from '../components/antigravity/AntigravityOAuthClientSetting';
 import { AntigravityTokenUsageSummary } from '../components/antigravity/AntigravityTokenUsageSummary';
 import { FileCorruptedModal } from '../components/FileCorruptedModal';
 import { AccountSelectionToolbar } from '../components/AccountSelectionToolbar';
@@ -126,6 +127,8 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
     handleImportFromFiles,
     handleOAuthComplete,
     handleOAuthStart,
+    oauthPrepareError,
+    retryOAuthPreparation,
     handleRefresh,
     handleRefreshAll,
     handleSaveAccountNote,
@@ -810,6 +813,16 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
                       </button>
                     ) : null}
                   </div>
+                  {oauthPrepareError ? <div className="oauth-link" role="status">
+                    {oauthPrepareError === 'AG_OAUTH_CLIENT_MISSING' ? <>
+                      <p>{t('antigravityGuide.publisherClientMissing')}</p>
+                      <details><summary>{t('antigravityGuide.ownClientOption')}</summary>
+                        <AntigravityOAuthClientSetting onReady={() => { void handleOAuthStart(null); }} />
+                      </details>
+                    </> : <p>{t('accounts.oauth.failed', { error: oauthPrepareError })}</p>}
+                    <button type="button" className="btn btn-secondary" onClick={retryOAuthPreparation}
+                      disabled={addStatus === 'loading'}>{t('common.retry')}</button>
+                  </div> : <>
                   <div className="oauth-link">
                     <label>{t('accounts.oauth.linkLabel')}</label>
                     <div className="oauth-link-row">
@@ -879,6 +892,7 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
                       <span>{oauthCallbackError}</span>
                     </div>
                   )}
+                  </>}
                 </div>
               )}
 

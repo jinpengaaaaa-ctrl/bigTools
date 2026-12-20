@@ -7,9 +7,7 @@ const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const DEFAULT_OAUTH_CLIENT_KEY: &str = "antigravity_enterprise";
 const TOKEN_REFRESH_SKEW_SECONDS: i64 = 900;
 pub const AICODE_SCOPE: &str = "https://www.googleapis.com/auth/aicode";
-// Match Antigravity-Manager's native OAuth UA and known-stable fallback.
-// Do not run version probes or remote discovery on the authorization path.
-const NATIVE_OAUTH_USER_AGENT: &str = "vscode/1.X.X (Antigravity/4.3.0)";
+const OAUTH_USER_AGENT: &str = concat!("bigTools/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct TokenResponse {
@@ -89,8 +87,12 @@ pub(crate) fn oauth_client_config(
 }
 
 /// 生成 OAuth 授权 URL
-pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> Result<String, String> {
+pub fn get_auth_url(redirect_uri: &str, state: &str, code_challenge: &str) -> Result<String, String> {
     let (client_id, _, _) = oauth_client_config(None)?;
+    Ok(authorization_url(client_id, redirect_uri, state, code_challenge))
+}
+
+fn authorization_url(client_id: &str, redirect_uri: &str, state: &str, code_challenge: &str) -> String {
     let scopes = vec![
         "openid",
         "https://www.googleapis.com/auth/cloud-platform",
@@ -103,26 +105,44 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> Result<String, S
     ]
     .join(" ");
 
-    let mut params = vec![
+    let params = vec![
         ("client_id", client_id),
         ("redirect_uri", redirect_uri),
         ("response_type", "code"),
         ("scope", &scopes),
         ("access_type", "offline"),
         ("prompt", "consent"),
-        ("include_granted_scopes", "true"),
+        ("state", state),
+        ("code_challenge_method", "S256"),
+        ("code_challenge", code_challenge),
     ];
 
-    if let Some(state) = state.filter(|value| !value.trim().is_empty()) {
-        params.push(("state", state));
-    }
-
     let url = url::Url::parse_with_params(AUTH_URL, &params).expect("无效的 Auth URL");
-    Ok(url.to_string())
+    url.to_string()
+}
+
+#[cfg(test)]
+mod browser_authorization_tests {
+    use super::*;
+
+    #[test]
+    fn login_url_uses_big_tools_registration_and_only_the_public_pkce_challenge() {
+        let (verifier, challenge) = super::super::antigravity_oauth_registration::pkce_pair().unwrap();
+        let local = "http://127.0.0.1:12345/oauth-callback";
+        let url = url::Url::parse(&authorization_url("fixture.apps.googleusercontent.com", local, "fixture-state", &challenge)).unwrap();
+        let fields: std::collections::HashMap<_, _> = url.query_pairs().collect();
+        assert_eq!(url.host_str(), Some("accounts.google.com"));
+        assert_eq!(fields["client_id"], "fixture.apps.googleusercontent.com");
+        assert_eq!(fields["redirect_uri"], local);
+        assert_eq!(fields["state"], "fixture-state");
+        assert_eq!(fields["code_challenge"], challenge);
+        assert_eq!(fields["code_challenge_method"], "S256");
+        assert!(!url.as_str().contains(&verifier) && !fields.contains_key("client_secret"));
+    }
 }
 
 /// 使用 Authorization Code 交换 Token
-pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenResponse, String> {
+pub async fn exchange_code(code: &str, redirect_uri: &str, verifier: &str) -> Result<TokenResponse, String> {
     crate::modules::logger::log_info(&format!("开始 Token 交换, redirect_uri: {}", redirect_uri));
     let client = crate::utils::http::create_platform_client_with_proxy("antigravity", 15, None)?;
     let (client_id, client_secret, client_key) = oauth_client_config(None)?;
@@ -131,13 +151,14 @@ pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenRespon
         ("client_id", client_id),
         ("client_secret", client_secret),
         ("code", code),
+        ("code_verifier", verifier),
         ("redirect_uri", redirect_uri),
         ("grant_type", "authorization_code"),
     ];
 
     let response = client
         .post(TOKEN_URL)
-        .header(reqwest::header::USER_AGENT, NATIVE_OAUTH_USER_AGENT)
+        .header(reqwest::header::USER_AGENT, OAUTH_USER_AGENT)
         .form(&params)
         .send()
         .await
@@ -224,7 +245,7 @@ async fn refresh_access_token_at(
     for attempt in 0..2 {
         let response = client
             .post(token_url)
-            .header(reqwest::header::USER_AGENT, NATIVE_OAUTH_USER_AGENT)
+            .header(reqwest::header::USER_AGENT, OAUTH_USER_AGENT)
             .form(&params)
             .send()
             .await

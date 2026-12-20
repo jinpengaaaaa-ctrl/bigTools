@@ -1,5 +1,10 @@
 {
   "agProvider": {
+    "returnedModels": "当前密钥在所选协议下返回了 {{count}} 个模型。",
+    "filterModels": "搜索模型 ID，例如 gemini-4",
+    "checkCompatible": "在同一供应商的兼容目录中查找",
+    "compatibleModels": "兼容目录共返回 {{count}} 个模型。下方只列出额外的 ID，是否支持 Gemini 原生调用请向供应商确认。",
+    "noRemainingModels": "没有其他匹配的模型。可调整搜索词，或手动添加供应商确认支持的 ID。",
     "details": "供应商详情",
     "providerNote": "供应商备注",
     "refresh": "刷新可用模型",
@@ -53,6 +58,7 @@
     "started": "已应用 {{name}}，已发送 Antigravity 启动请求。",
     "restored": "已恢复原配置，已发送 Antigravity 启动请求。",
     "errors": {
+      "AG_PROVIDER_PAGINATION": "供应商的分页未正常结束，无法确认已取得完整列表。请重试。",
       "path": "请在设置的 Antigravity 页面指定桌面端启动路径。",
       "launch": "配置已写入，启动失败。{{reason}}",
       "http": "获取模型失败（HTTP {{status}}），请检查地址、协议和密钥。",
@@ -11326,6 +11332,9 @@
     "disabled": "请先查看按钮提示和账号状态，确认此账号支持该操作。"
   },
   "antigravityGuide": {
+    "publisherClientMissing": "此版本尚未配置 big Tools 的 Google 登录。发布者完成配置后，只需点击「开始 OAuth 授权」即可在浏览器登录。",
+    "ownClientOption": "我已有专用的 Google 桌面客户端配置",
+    "chooseAndSignIn": "选择配置并在浏览器登录",
     "desktop": "桌面与启动",
     "quota": "配额与预警",
     "connection": "授权与连接",

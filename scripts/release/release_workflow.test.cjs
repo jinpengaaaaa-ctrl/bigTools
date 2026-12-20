@@ -27,6 +27,19 @@ function shellScripts(job) {
     .map((match) => match[1].replace(/^          /gm, "").replace(/\r/g, ""));
 }
 
+test("desktop test installers and published builds receive the same dedicated Google registration", () => {
+  for (const [job, next] of [
+    ["build-windows", "build-macos-aarch64"], ["build-macos-aarch64", "build-macos-x86_64"],
+    ["build-macos-x86_64", "build-macos-universal"], ["build-linux", "build-linux-cli"],
+  ]) {
+    const build = jobBody(job, next).split(/\r?\n      - /).find(step => /^name: .*Build .* app\r?\n/.test(step));
+    assert.ok(build, "missing desktop build in " + job);
+    for (const key of ["BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_ID", "BIGTOOLS_PUBLIC_GOOGLE_DESKTOP_SECRET"]) {
+      assert.ok(build.includes(key + ": ${{ secrets." + key + " }}"));
+    }
+  }
+});
+
 test("release remains draft until all assets, manifests, and checksums are ready", () => {
   const prepare = jobBody("prepare-release", "build-windows");
   const finalize = jobBody("finalize-legacy-latest", "publish-release");

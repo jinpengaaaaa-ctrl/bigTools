@@ -1,7 +1,7 @@
 use crate::modules::{
     account, antigravity_legacy_instance as desktop,
     antigravity_providers::{
-        gateway::{normalize_url, Profile, Protocol},
+        gateway::{google_key_only, normalize_url, Profile, Protocol},
         models, with_store, Catalog, RecycledProvider,
     },
     process,
@@ -75,14 +75,25 @@ pub async fn antigravity_provider_models(
     base_url: String,
     protocol: Protocol,
     api_key: Option<String>,
+    compatible_catalog: Option<bool>,
 ) -> Result<Vec<String>, String> {
     let base = normalize_url(&base_url)?;
+    let listing = if compatible_catalog == Some(true) {
+        if protocol != Protocol::Genai || google_key_only(protocol, &base) {
+            return Err("AG_PROVIDER_URL".into());
+        }
+        Protocol::Openai
+    } else {
+        protocol
+    };
     let endpoint = base.clone();
     let key = blocking(move || {
         with_store(|providers| providers.key_for(id, &endpoint, protocol, api_key.as_deref()))
     })
     .await?;
-    models::fetch(&base, protocol, &key).await
+    // Reuse a saved key only after validating its original address AND protocol.
+    // The optional catalog is on the same base URL and never changes the card's wire protocol.
+    models::fetch(&base, listing, &key).await
 }
 
 #[tauri::command]

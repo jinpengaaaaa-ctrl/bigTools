@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useEscCloseTopmost } from '../../hooks/useEscClose';
 import { useModalFocusTrap } from '../../hooks/useModalFocusTrap';
 import { CODEX_API_PROVIDER_PRESETS } from '../../utils/codexProviderPresets';
+import { providerModelRows } from '../../utils/antigravityProviderModelList';
 import {
   fetchProviderModels, providerError, type GatewayProtocol, type ProviderCard, type ProviderProfile,
 } from '../../services/antigravityProviderService';
@@ -53,12 +54,15 @@ export function AntigravityProviderEditor({ card, onClose, onSave }: Props) {
   const [input, setInput] = useState('');
   const [manualModel, setManualModel] = useState(false);
   const [results, setResults] = useState<string[] | null>(null);
+  const [compatible, setCompatible] = useState<string[] | null>(null);
+  const [offerCompatible, setOfferCompatible] = useState(false);
+  const [query, setQuery] = useState('');
   const [busy, setBusy] = useState<'fetch' | 'save' | null>(null);
   const [error, setError] = useState('');
   const root = endpointRoot(baseUrl);
   const canReuseKey = card && root === card.baseUrl && protocol === card.protocol;
   const suggested = preset?.baseUrl === root && preset.protocol === protocol ? preset.models : [];
-  const matches = (results ?? suggested).filter(id => !models.includes(id));
+  const rows = providerModelRows(results ?? suggested, compatible ?? [], models, query);
   const newId = protocol === 'genai' ? input.trim().replace(/^models\//, '') : input.trim();
   const contextFor = (id: string) => contexts.get(id) ?? (root === 'https://api.deepseek.com' && suggested.includes(id) ? '1048576' : '32768');
 
@@ -77,6 +81,9 @@ export function AntigravityProviderEditor({ card, onClose, onSave }: Props) {
 
   function resetDiscovery() {
     setResults(null);
+    setCompatible(null);
+    setOfferCompatible(false);
+    setQuery('');
     setError('');
   }
 
@@ -112,12 +119,21 @@ export function AntigravityProviderEditor({ card, onClose, onSave }: Props) {
     if (id === model) setModel(next[0] ?? '');
   }
 
-  async function discover() {
+  async function discover(lookupCompatible = false) {
     setBusy('fetch');
     setError('');
+    if (!lookupCompatible) resetDiscovery();
     try {
-      setResults(await fetchProviderModels(card?.id, baseUrl, protocol, apiKey));
+      const ids = await fetchProviderModels(card?.id, baseUrl, protocol, apiKey, lookupCompatible);
+      if (lookupCompatible) setCompatible(ids);
+      else {
+        setResults(ids);
+        setOfferCompatible(true);
+      }
     } catch (cause) {
+      if (!lookupCompatible && /^AG_PROVIDER_HTTP_(404|405|501)$/.test(String(cause).replace(/^Error:\s*/, ''))) {
+        setOfferCompatible(true);
+      }
       setError(providerError(t, cause));
     } finally {
       setBusy(null);
@@ -222,9 +238,28 @@ export function AntigravityProviderEditor({ card, onClose, onSave }: Props) {
                 aria-label={t('agProvider.addModel')} title={t('agProvider.addModel')}><CirclePlus size={17} /></button>
             </div>}
             {models.length === 0 && <p className="ag-provider-model-hint">{t('agProvider.autoModelsHint')}</p>}
-            {matches.length > 0 && <div className="ag-provider-results">
-              {matches.map(id => <button type="button" key={id} onClick={() => addModel(id)}><CirclePlus size={14} />{id}</button>)}
+            {results !== null && <p role="status" className="ag-provider-model-hint">
+              {t('agProvider.returnedModels', { count: results.length })}
+            </p>}
+            {(results !== null || compatible !== null || suggested.length > 0) &&
+              <input type="search" aria-label={t('agProvider.filterModels')} placeholder={t('agProvider.filterModels')}
+                value={query} onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); }} />}
+            {rows.primary.length > 0 && <div className="ag-provider-results">
+              {rows.primary.map(id => <button type="button" key={id} onClick={() => addModel(id)}><CirclePlus size={14} />{id}</button>)}
             </div>}
+            {compatible !== null && <><p className="ag-provider-model-hint" role="status">
+              {t('agProvider.compatibleModels', { count: compatible.length })}
+            </p>{rows.compatible.length > 0 && <div className="ag-provider-results">
+              {rows.compatible.map(id => <button type="button" key={id} onClick={() => addModel(id)}><CirclePlus size={14} />{id}</button>)}
+            </div>}</>}
+            {(results !== null || compatible !== null) && !rows.primary.length && !rows.compatible.length &&
+              <p className="ag-provider-model-hint" role="status">{t('agProvider.noRemainingModels')}</p>}
+            {offerCompatible && protocol === 'genai' && root !== 'https://generativelanguage.googleapis.com' &&
+              compatible === null && rows.primary.length === 0 &&
+              <button type="button" className="btn btn-secondary btn-sm ag-catalog-lookup" onClick={() => void discover(true)}>
+                {t('agProvider.checkCompatible')}
+              </button>}
             {models.length > 0 && <div className="ag-provider-selected" role="radiogroup" aria-label={t('agProvider.defaultModel')}>
               {models.map(id => <div key={id}>
                 <label><input type="radio" name="defaultModel" checked={model === id} onChange={() => setModel(id)} />

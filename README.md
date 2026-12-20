@@ -26,7 +26,7 @@
 
 ## 选择安装包
 
-v1.0.7 只发布 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载页](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.6) 选择对应文件。
+v1.0.8 提供 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载页](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.6) 选择对应文件。
 
 | 系统 | 推荐下载 |
 | --- | --- |
@@ -40,7 +40,7 @@ v1.0.7 只发布 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载
 
 1. 打开「Codex」，添加你有权使用的账号。查看用量后，可按项目管理会话、实例、分组、供应商和代理。
 2. 如需提供本地接口，打开「Codex API 服务」，选择成员和可用模型，设置密钥并启动服务。将页面中显示的地址及密钥填入客户端。请妥善保管密钥，只向可信客户端开放访问。
-3. 在「Antigravity」中可以添加中转供应商，填写请求地址和 API Key，再选择模型。自定义配置默认使用 Gemini 原生协议。账号 OAuth 登录可在 Antigravity 设置中配置自己的 Google 桌面客户端。
+3. 在「Antigravity」中可以添加中转供应商。填写请求地址和 API Key 后，可以按 ID 搜索该密钥列出的模型。自定义配置默认使用 Gemini 原生协议。发布者配置 Google 登录后，在「添加账号」中点击「开始 OAuth 授权」即可打开浏览器。维护者请参阅[配置 Antigravity 登录](docs/antigravity-google-login.md)。
 4. 桌面端会定期检查新版本，也可以从侧栏手动检查。点击更新后，应用会下载并校验签名，再调用对应平台的安装程序。系统权限确认仍需手动完成。使用系统包管理器安装的版本请按应用提示操作。
 
 ## 开发和发布
