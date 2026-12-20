@@ -1,10 +1,19 @@
 # big Tools 更新记录
 
+## [1.0.10] - 2026-12-20
+
+- 修复 Windows 构建时版本号不同步的问题。使用 v1.0.8 的用户可以直接更新到 v1.0.10。
+- 浏览器授权默认优先打开 Google Chrome。找不到 Chrome 时自动尝试系统默认浏览器，也可以手动指定浏览器。
+- Antigravity 添加账号时会显示授权按钮和配置状态。本版未内置 Google 桌面登录配置，全新安装后暂时无法通过 OAuth 添加账号卡。中转供应商仍可使用 API Key。
+- 提供 Windows x64 和 ARM64 安装程序，以及 x64 MSI 和便携压缩包。
+
+[桌面端源码与许可声明](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.10/NOTICE.md)
+
 ## [1.0.9] - 2026-12-20
 
 - 改进 Antigravity OAuth 浏览器授权流程和账号启动处理。
 - 增加 Windows 浏览器回退逻辑，并完善 Google 桌面 OAuth 配置提示。
-- 本版本标签会触发 Windows x64 和 ARM64 验证安装包构建。
+- 本版构建未完成，相关改动包含在 v1.0.10 中。
 
 ## [1.0.8] - 2026-12-20
 

@@ -26,7 +26,7 @@
 
 ## 选择安装包
 
-v1.0.8 提供 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载页](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.6) 选择对应文件。
+v1.0.10 提供 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载页](https://github.com/jinpengaaaaa-ctrl/bigTools/releases/tag/v1.0.6) 选择对应文件。
 
 | 系统 | 推荐下载 |
 | --- | --- |
@@ -47,7 +47,7 @@ v1.0.8 提供 Windows 安装包。macOS 和 Linux 用户请到 [v1.0.6 下载页
 
 桌面端位于 `main` 分支。准备好 Node.js、Rust 和对应系统的 Tauri 2 构建依赖后，运行 `npm ci` 和 `npm run tauri:dev`。`npm run build` 构建前端，`npm run tauri -- build` 构建桌面应用。
 
-新版本需同步调整 `package.json`、锁文件、Tauri 配置和双语更新日志。运行 `npm run sync-version`，核对 `Cargo.lock` 中的 `big-tools` 版本，提交后推送同版本的 `vX.Y.Z` 标签。GitHub Actions 将按平台打包，生成签名、校验和及更新清单。发布需要 `BIGTOOLS_UPDATER_KEY` 和 `BIGTOOLS_UPDATER_PASSWORD` 两个 Actions 密钥。请勿在仓库中存储私钥。
+准备新版本时，先更新 `package.json`、`package-lock.json` 和双语更新日志。运行 `npm run sync-version`，将版本号同步到 Tauri 配置、`src-tauri/Cargo.toml` 和根目录的 `Cargo.lock`。提交这些变更后推送同版本的 `vX.Y.Z` 标签。GitHub Actions 将按平台打包，生成签名、校验和及更新清单。发布需要 `BIGTOOLS_UPDATER_KEY` 和 `BIGTOOLS_UPDATER_PASSWORD` 两个 Actions 密钥。请勿在仓库中存储私钥。
 
 Windows x64 发布会复用 `main` 上的依赖缓存。Rust 依赖或构建配置变动后，`Windows release cache` 会自动检查缓存，完全匹配时跳过编译。更换工具链或缓存过期时，也可在 Actions 中选择 `main` 手动运行此工作流。它不读取签名密钥，也不发布软件。缓存缺失时，正式发布仍会正常编译和签名。
 

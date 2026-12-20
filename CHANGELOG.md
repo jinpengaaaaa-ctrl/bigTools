@@ -1,10 +1,19 @@
 # big Tools changelog
 
+## [1.0.10] - 2026-12-20
+
+- Fixed a version mismatch that blocked Windows packaging. Users on v1.0.8 can update directly to v1.0.10.
+- Browser sign-in now tries Google Chrome first and falls back to the system default when Chrome is unavailable. You can also choose a browser manually.
+- The Antigravity account dialog keeps the authorization button visible and explains missing configuration. This build does not include a Google desktop registration, so fresh installations cannot add account cards through OAuth. API key providers remain available.
+- Includes Windows x64 and ARM64 installers, an x64 MSI, and an x64 portable archive.
+
+[Desktop source and license notices](https://github.com/jinpengaaaaa-ctrl/bigTools/blob/v1.0.10/NOTICE.md)
+
 ## [1.0.9] - 2026-12-20
 
 - Improve the Antigravity OAuth browser authorization flow and account launch handling.
 - Add Windows browser fallback behavior and clearer Google desktop OAuth configuration guidance.
-- Windows x64 and ARM64 validation packages are built from this release tag.
+- This build did not complete. Its changes are included in v1.0.10.
 
 ## [1.0.8] - 2026-12-20
 

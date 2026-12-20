@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'fs';
 const PACKAGE_JSON_PATH = 'package.json';
 const TAURI_CONF_PATH = 'src-tauri/tauri.conf.json';
 const CARGO_TOML_PATH = 'src-tauri/Cargo.toml';
+const CARGO_LOCK_PATH = 'Cargo.lock';
 
 try {
   // 1. Read version from package.json
@@ -38,7 +39,24 @@ try {
       console.log(`${CARGO_TOML_PATH} is already up to date.`);
     }
   } else {
-    console.warn(`Could not find version key in ${CARGO_TOML_PATH}`);
+    throw new Error(`Could not find version key in ${CARGO_TOML_PATH}`);
+  }
+
+  // The bundled CLI uses cargo build --locked against the shared workspace.
+  // Only update the local app entry, leaving registry dependencies untouched.
+  const lock = readFileSync(CARGO_LOCK_PATH, 'utf-8');
+  const entries = lock.split(/(?=^\[\[package\]\]\r?$)/m);
+  const appEntries = entries.filter(entry =>
+    /^name = "big-tools"$/m.test(entry) && !/^source = /m.test(entry));
+  if (appEntries.length !== 1 || !/^version = "[^"\r\n]+"$/m.test(appEntries[0])) {
+    throw new Error(`Expected one local big-tools package with a version in ${CARGO_LOCK_PATH}`);
+  }
+  const app = appEntries[0];
+  const updated = app.replace(/^version = "[^"\r\n]+"$/m, () => `version = "${version}"`);
+  if (app !== updated) {
+    entries[entries.indexOf(app)] = updated;
+    writeFileSync(CARGO_LOCK_PATH, entries.join(''));
+    console.log(`Updated ${CARGO_LOCK_PATH} to ${version}`);
   }
 
   console.log('Version sync complete!');
