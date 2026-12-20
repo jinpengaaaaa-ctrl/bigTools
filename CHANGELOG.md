@@ -1,5 +1,11 @@
 # big Tools changelog
 
+## [1.0.9] - 2026-12-20
+
+- Improve the Antigravity OAuth browser authorization flow and account launch handling.
+- Add Windows browser fallback behavior and clearer Google desktop OAuth configuration guidance.
+- Windows x64 and ARM64 validation packages are built from this release tag.
+
 ## [1.0.8] - 2026-12-20
 
 - The Antigravity provider editor shows the model count and supports searches such as `Gemini 4`. Higher numbered Gemini versions appear first. Existing cards keep their default model.
