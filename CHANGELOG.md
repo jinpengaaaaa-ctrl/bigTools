@@ -1,5 +1,9 @@
 # big Tools changelog
 
+## [1.0.14] - 2026-12-21
+
+- Fix Rust visibility of `resolve_antigravity_launch_path` so the Windows release build compiles cleanly (includes all unified Google authorization and Windows background worker fixes from v1.0.13).
+
 ## [1.0.13] - 2026-12-21
 
 - Fix Windows background worker dispatch in `src-tauri/src/main.rs` so official `agy` CLI invocations (`agy login --no-browser`, quota refresh, token renewal, and plan tier sync) execute properly instead of exiting early.

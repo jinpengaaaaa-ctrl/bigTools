@@ -1,5 +1,9 @@
 # big Tools 更新记录
 
+## [1.0.14] - 2026-12-21
+
+- 修复 `resolve_antigravity_launch_path` 可见性导致的 Windows 编译失败问题，完整包含 v1.0.13 的统一「Google 授权」流程与 Windows 后台工作进程修复。
+
 ## [1.0.13] - 2026-12-21
 
 - 修复 Windows 入口缺少 `try_run_antigravity_background_worker` 分发导致的「官方 agy login 未返回授权链接」问题，确保后台静默调用官方 `agy` CLI 正常执行。
