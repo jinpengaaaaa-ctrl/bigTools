@@ -2868,7 +2868,7 @@ function MainApp() {
         </div>
       </aside>
       <div className="main-wrapper">
-        {showShopBanner && (page === 'codex' || page === 'codex-api-service') && <ShopBanner />}
+        {showShopBanner && (page === 'codex' || page === 'codex-api-service' || isAntigravityPage(page)) && <ShopBanner />}
         <Suspense fallback={suspenseFallback}>
             <Suspense fallback={page === 'codex' ? suspenseFallback : null}>
               <div

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, BellRing, ChartNoAxesCombined, PanelsTopLeft, UsersRound } from 'lucide-react';
 import { Page } from '../types/navigation';
 import { AccountPageHeader } from './platform/AccountPageHeader';
-import { AntigravityInstalledVersionBadge } from './AntigravityInstalledVersionBadge';
 import { PlatformId } from '../types/platform';
 import {
   findGroupByPlatform,
@@ -92,7 +91,7 @@ export function OverviewTabsHeader({
   ];
 
   return (
-    <AccountPageHeader guidePlatform="antigravity" onPrepareGuide={() => { if (active !== 'overview') onNavigate?.('overview'); }} onOpenManual={onOpenManual} version={<AntigravityInstalledVersionBadge />}>
+    <AccountPageHeader guidePlatform="antigravity" onPrepareGuide={() => { if (active !== 'overview') onNavigate?.('overview'); }} onOpenManual={onOpenManual}>
       <div className="page-tabs-leading">
         <PlatformGroupSwitcher
           currentPlatformId={currentPlatformId}

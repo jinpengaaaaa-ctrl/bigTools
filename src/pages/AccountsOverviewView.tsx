@@ -355,6 +355,7 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
           subtitle={t('overview.subtitle')}
         />
 
+        <div className="bigtools-overview-scroll">
         <AntigravityTokenUsageSummary
           onOpenDetail={() => onNavigate?.('antigravity-usage')}
         />
@@ -709,6 +710,7 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
         ) : (
           renderCompactView()
         )}
+        </div>
 
         <PaginationControls
           totalItems={pagination.totalItems}

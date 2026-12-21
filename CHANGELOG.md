@@ -1,5 +1,12 @@
 # big Tools changelog
 
+## [1.0.15] - 2026-12-21
+
+- Keep the top promo banner fixed when switching to Antigravity pages, matching Codex.
+- Remove the installed desktop version badge from the Antigravity header bar.
+- Match the Codex rounded card style for the Antigravity pagination footer and keep it pinned to the bottom of the window across all window sizes and zoom levels.
+- Build and publish installers for all platforms (Windows x64/ARM64, macOS Apple Silicon/Intel/Universal, Linux x64/ARM64, and Linux CLI).
+
 ## [1.0.14] - 2026-12-21
 
 - Fix Rust visibility of `resolve_antigravity_launch_path` so the Windows release build compiles cleanly (includes all unified Google authorization and Windows background worker fixes from v1.0.13).

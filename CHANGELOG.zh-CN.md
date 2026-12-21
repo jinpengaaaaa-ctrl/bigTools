@@ -1,5 +1,12 @@
 # big Tools 更新记录
 
+## [1.0.15] - 2026-12-21
+
+- 左侧切换到 Antigravity 时同步固定展示顶部横幅栏，与 Codex 页面保持一致。
+- 移除 Antigravity 顶部标题栏中的「桌面版 版本号」徽章。
+- Antigravity 底部分页栏统一改为 Codex 卡片样式，并在任意窗口大小与界面缩放比例下始终固定贴底。
+- 恢复全平台构建发布（Windows x64/ARM64、macOS Apple Silicon/Intel/Universal、Linux x64/ARM64 及 Linux CLI）。
+
 ## [1.0.14] - 2026-12-21
 
 - 修复 `resolve_antigravity_launch_path` 可见性导致的 Windows 编译失败问题，完整包含 v1.0.13 的统一「Google 授权」流程与 Windows 后台工作进程修复。

@@ -45,12 +45,14 @@
 .bigtools-shell:not(.app-container-windows) > .drag-region { height: 11px; }
 .bigtools-shell .app-page-keep-alive { min-width: 0; flex: none; }
 .bigtools-shell .app-page-keep-alive:not([hidden]):has(.bigtools-overview-scroll),
-.bigtools-shell .codex-accounts-page:has(> .bigtools-overview-scroll) {
+.bigtools-shell :is(.codex-accounts-page, .antigravity-overview):has(> .bigtools-overview-scroll) {
   display: flex; flex-direction: column; flex: 1 1 0; min-height: 0;
 }
-.bigtools-shell > .main-wrapper:has(> :not([hidden]) > .codex-accounts-page > .bigtools-overview-scroll) {
+.bigtools-shell > .main-wrapper:has(> :not([hidden]) > .codex-accounts-page > .bigtools-overview-scroll),
+.bigtools-shell > .main-wrapper:has(> .antigravity-overview > .bigtools-overview-scroll) {
   --overview-inset: clamp(10px, 1.2vw, 22px);
   padding-inline: var(--overview-inset); padding-bottom: var(--overview-inset);
+  overflow: hidden;
 }
 .bigtools-overview-scroll {
   display: flex; flex-direction: column; gap: 12px; flex: 1 1 0; min-height: 0;
@@ -58,12 +60,14 @@
   padding: 2px 2px 4px; margin-inline: -2px;
 }
 .bigtools-overview-scroll > * { flex-shrink: 0; }
-.bigtools-shell .codex-accounts-page > .pagination-container {
-  flex: none; margin: 0; padding: 12px;
+.bigtools-shell :is(.codex-accounts-page, .antigravity-overview) > .pagination-container {
+  flex: none; margin: 0; padding: 10px 14px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 15px; box-shadow: var(--shadow-sm);
 }
-.bigtools-shell .codex-accounts-page > .pagination-container::before { content: none; }
+.bigtools-shell :is(.codex-accounts-page, .antigravity-overview) > .pagination-container::before { content: none; }
 .bigtools-shell :is(.codex-accounts-page, .codex-api-service-page) { gap: 12px; }
-.bigtools-shell .bigtools-promo { position: relative; display: flex; flex-direction: column; align-items: center; max-width: 100%; margin: 0; }
+.bigtools-shell .bigtools-promo { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; max-width: 100%; margin: 0; }
 .bigtools-promo .global-promo-slot {
   cursor: pointer; max-width: 100%; padding: 4px 6px 4px 11px; gap: 9px;
   font: inherit; text-align: center; background: color-mix(in srgb, var(--bg-surface) 92%, #ffa33b);
