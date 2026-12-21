@@ -47,7 +47,7 @@ import { setAntigravityRuntimeTarget, type AntigravityLaunchClient } from '../ut
 import { useAccountStore } from '../stores/useAccountStore'
 import * as accountService from '../services/accountService'
 import { refreshAccountBatch } from '../utils/accountRefreshBatch'
-import { AntigravityPostSwitchLaunchError } from '../utils/antigravitySwitchError'
+import { AntigravityPostSwitchLaunchError, formatAntigravitySwitchError } from '../utils/antigravitySwitchError'
 import { Account } from '../types/account'
 import { Page } from '../types/navigation'
 import {
@@ -178,6 +178,7 @@ import {
   hasAntigravityAccountNoteDetails,
   hasAntigravityAccountNoteFormDetails,
   isPendingAntigravityAccount,
+  oauthNoteChanges,
   ANTIGRAVITY_CUSTOM_SORT_ACTIVE_KEY,
   readAntigravityCustomSortOrder,
   writeAntigravityCustomSortActive,
@@ -464,12 +465,10 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   >('idle')
   const [addMessage, setAddMessage] = useState('')
   const [oauthUrl, setOauthUrl] = useState('')
-  const [oauthPrepareError, setOauthPrepareError] = useState('')
-  const [oauthPrepareRetry, setOauthPrepareRetry] = useState(0)
+  const [oauthPrepareError, setOauthPrepareError] = useState<string | null>(null)
   const [oauthUrlCopied, setOauthUrlCopied] = useState(false)
   const [oauthCallbackInput, setOauthCallbackInput] = useState('')
   const [oauthCallbackSubmitting, setOauthCallbackSubmitting] = useState(false)
-  const [oauthCallbackError, setOauthCallbackError] = useState<string | null>(null)
   const [tokenInput, setTokenInput] = useState('')
   const [deleteConfirm, setDeleteConfirm] = useState<{
     ids: string[]
@@ -672,6 +671,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   const addTabRef = useRef(addTab)
   const oauthUrlRef = useRef(oauthUrl)
   const oauthAttemptRef = useRef<symbol | null>(null)
+  const oauthTargetRef = useRef(pendingOAuthAccount)
   const oauthAccountNoteFormRef = useRef(oauthAccountNoteForm)
   const addTargetGroupIdRef = useRef<string | null>(null)
   const colorPickerRef = useRef<HTMLDivElement>(null)
@@ -680,9 +680,10 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     showAddModalRef.current = showAddModal
     addTabRef.current = addTab
     oauthUrlRef.current = oauthUrl
+    oauthTargetRef.current = pendingOAuthAccount
     oauthAccountNoteFormRef.current = oauthAccountNoteForm
     addTargetGroupIdRef.current = addTargetGroupId
-  }, [showAddModal, addTab, oauthUrl, oauthAccountNoteForm, addTargetGroupId])
+  }, [showAddModal, addTab, oauthUrl, pendingOAuthAccount, oauthAccountNoteForm, addTargetGroupId])
 
   useEffect(() => {
     const handleFeatureUnlockChanged = (event: Event) => {
@@ -1348,7 +1349,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     setOauthUrlCopied(false)
     setOauthCallbackInput('')
     setOauthCallbackSubmitting(false)
-    setOauthCallbackError(null)
+    setOauthPrepareError(null)
   }, [])
 
   const runOAuthAdd = useCallback(async (authorize: () => Promise<Account>) => {
@@ -1357,7 +1358,6 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     oauthAttemptRef.current = attempt
     const targetGroupId = addTargetGroupIdRef.current
     setOauthCallbackSubmitting(false)
-    setOauthCallbackError(null)
     setAddStatus('loading')
     setAddMessage(t('accounts.oauth.authorizing'))
 
@@ -1395,16 +1395,10 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       setOauthUrlCopied(false)
       setOauthCallbackInput('')
       setOauthCallbackSubmitting(false)
-      if (reason === 'AG_OAUTH_CLIENT_MISSING' || reason === 'AG_CLI_REQUIRED') {
-        setOauthPrepareError(reason)
-        setAddStatus('idle')
-        setAddMessage('')
-        return
-      }
       setAddStatus('error')
-      setAddMessage(t('accounts.oauth.failed', {
-        error: reason.startsWith('AUTHORIZATION_BROWSER_') ? t(browserErrorKey(reason)) : rawError,
-      }))
+      setAddMessage(reason.startsWith('AUTHORIZATION_BROWSER_')
+        ? t(browserErrorKey(reason))
+        : formatAntigravitySwitchError(t, reason))
     }
   }, [antigravityRuntimeTarget, assignAccountsToAddTargetGroup, fetchAccounts, fetchCurrentAccount, resetAddModalState, t])
 
@@ -1436,15 +1430,23 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   const completeReceivedOAuth = useCallback(() => {
     if (!showAddModalRef.current || addTabRef.current !== 'oauth' || !oauthUrlRef.current) return
     void runOAuthAddRef.current(() => accountService.completeOAuthLogin(
-      buildAntigravityAccountNoteUpdate(oauthAccountNoteFormRef.current),
+      oauthNoteChanges(oauthAccountNoteFormRef.current, oauthTargetRef.current),
+      oauthTargetRef.current?.email,
     ))
   }, [])
+
+  const wasOAuthOpenRef = useRef(false)
 
   useEffect(() => {
     const stopUrl = subscribeTauriEvent<string>('oauth-url-generated', (event) => {
       if (!showAddModalRef.current || addTabRef.current !== 'oauth') return
-      setOauthPrepareError('')
-      setOauthUrl(String(event.payload || ''))
+      const nextUrl = String(event.payload || '')
+      if (!nextUrl) return
+      const isUnifiedUrl =
+        nextUrl.includes('antigravity.google%2Foauth-callback') ||
+        nextUrl.includes('antigravity.google/oauth-callback')
+      if (!isUnifiedUrl) return
+      setOauthUrl(nextUrl)
     })
     const stopCallback = subscribeTauriEvent('oauth-callback-received', completeReceivedOAuth)
 
@@ -1455,36 +1457,38 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   }, [completeReceivedOAuth])
 
   useEffect(() => {
-    if (!showAddModal || addTab !== 'oauth' || oauthUrl) {
-      setOauthPrepareError('')
-      return
-    }
-    let current = true
-    setOauthPrepareError('')
+    if (!showAddModal || addTab !== 'oauth' || oauthUrl || oauthPrepareError) return
+    let disposed = false
     accountService
       .prepareOAuthUrl()
       .then((url) => {
-        if (!current) {
-          if (!showAddModalRef.current || addTabRef.current !== 'oauth') void accountService.cancelOAuthLogin().catch(() => {})
-          return
-        }
+        if (disposed) return
         if (typeof url === 'string' && url.length > 0) {
           setOauthUrl(url)
-          setOauthCallbackError(null)
+          setOauthPrepareError(null)
         }
       })
       .catch((e) => {
-        if (current) setOauthPrepareError(String(e).replace(/^Error:\s*/, ''))
+        if (disposed) return
+        const code = String(e).replace(/^Error:\s*/, '').trim()
+        setOauthPrepareError(code)
       })
-    return () => { current = false }
-  }, [showAddModal, addTab, oauthUrl, oauthPrepareRetry])
+    return () => { disposed = true }
+  }, [showAddModal, addTab, oauthUrl, oauthPrepareError])
 
   useEffect(() => {
-    if (showAddModal && addTab === 'oauth') return
-    if (!oauthUrl) return
+    const isOAuthOpen = showAddModal && addTab === 'oauth'
+    if (isOAuthOpen) {
+      wasOAuthOpenRef.current = true
+      return
+    }
+    if (!wasOAuthOpenRef.current && !oauthUrl) return
+    wasOAuthOpenRef.current = false
     accountService.cancelOAuthLogin().catch(() => { })
-    setOauthUrl('')
-    setOauthUrlCopied(false)
+    if (oauthUrl) {
+      setOauthUrl('')
+      setOauthUrlCopied(false)
+    }
   }, [showAddModal, addTab, oauthUrl])
 
   useEffect(() => {
@@ -1670,6 +1674,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     setAddTargetGroupId(null)
     resetAddModalState()
     setOauthUrl('')
+    setOauthPrepareError(null)
     setPendingOAuthAccount(null)
     setPendingOAuthEmailInput('')
     setPendingOAuthEmailError(null)
@@ -1694,11 +1699,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   });
 
   const handleOAuthStart = (browserId: string | null) => runOAuthAdd(() => accountService.startOAuthLogin(
-    buildAntigravityAccountNoteUpdate(oauthAccountNoteForm), browserId,
-  ))
-
-  const handleOAuthComplete = () => runOAuthAdd(() => accountService.completeOAuthLogin(
-    buildAntigravityAccountNoteUpdate(oauthAccountNoteForm),
+    oauthNoteChanges(oauthAccountNoteForm, pendingOAuthAccount), browserId, pendingOAuthAccount?.email,
   ))
 
   const handleSavePendingOAuthAccount = async () => {
@@ -2047,16 +2048,17 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       window.setTimeout(() => setOauthUrlCopied(false), 1200)
     } catch (e) {
       console.error('复制失败:', e)
+      setAddStatus('error')
+      setAddMessage(t('common.shared.oauth.copyAuthFailed'))
     }
   }
 
   const handleSubmitOauthCallbackUrl = async () => {
     const callbackUrl = oauthCallbackInput.trim()
-    if (!callbackUrl) return
+    if (!oauthUrl || !callbackUrl || oauthCallbackSubmitting || addStatus === 'success') return
 
     const waiting = oauthAttemptRef.current
     setOauthCallbackSubmitting(true)
-    setOauthCallbackError(null)
     try {
       await accountService.submitOAuthCallbackUrl(callbackUrl)
       // The command also confirms receipt. runOAuthAdd deduplicates the event
@@ -2064,8 +2066,13 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       if (!waiting && oauthUrlRef.current === oauthUrl) completeReceivedOAuth()
     } catch (e) {
       if (oauthUrlRef.current !== oauthUrl) return
-      setOauthCallbackError(String(e).replace(/^Error:\s*/, ''))
+      setAddStatus('error')
+      setAddMessage(formatAntigravitySwitchError(t, e))
+      setOauthUrlCopied(false)
+      setOauthCallbackInput('')
       setOauthCallbackSubmitting(false)
+      oauthUrlRef.current = ''
+      setOauthUrl('')
     }
   }
 
@@ -3458,10 +3465,9 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     handleCustomSortDragStart,
     handleExport,
     handleImportFromFiles,
-    handleOAuthComplete,
     handleOAuthStart,
-    retryOAuthPreparation: () => setOauthPrepareRetry(n => n + 1),
     oauthPrepareError,
+    retryOAuthPrepare: () => setOauthPrepareError(null),
     handleRefresh,
     handleRefreshAll,
     handleRemoveFromGroup,
@@ -3488,7 +3494,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     moveCustomSortAccount,
     oauthAccountNoteForm,
     oauthAccountNoteMode,
-    oauthCallbackError,
+    dismissAddFailure: () => { setAddStatus('idle'); setAddMessage('') },
     oauthCallbackInput,
     oauthCallbackSubmitting,
     oauthUrl,

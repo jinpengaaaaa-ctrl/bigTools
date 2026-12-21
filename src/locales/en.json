@@ -879,7 +879,15 @@
         "devtoolsDesc": "Scan the QR code with WeChat and confirm sign-in to add the CodeBuddy CN account.",
         "accountSaved": "Account saved",
         "accountSaveFailed": "Could not save account",
-        "checkInApp": "Check the result in the app"
+        "checkInApp": "Check the result in the app",
+        "codeLabel": "Authorization code",
+        "confirmCode": "Confirm sign-in",
+        "codeRejected": "This code was rejected. Open the browser again and paste the new authorization code.",
+        "sessionTimeout": "Sign-in timed out. Open the browser to start again.",
+        "denied": "Google did not grant access. Try signing in again.",
+        "retryLogin": "Couldn’t finish signing in. Reopen the browser to try again.",
+        "copyAuthFailed": "Could not copy the sign-in link. Try again.",
+        "copyError": "Copy error message"
       },
       "refreshAll": "Refresh All",
       "refreshSuccess": "Refresh successful",
@@ -1070,7 +1078,8 @@
       "failed": "Could not complete the operation. The last known state is preserved; please retry.",
       "loginAttempt": "Unidentified login attempt",
       "removed": "Removed local account"
-    }
+    },
+    "operationFailedTitle": "Operation failed"
   },
   "floatingCard": {
     "selectPlatform": "Switch platform",
@@ -2778,7 +2787,8 @@
           "invalidPackage": "The official manifest or archive could not be validated. Please try again later.",
           "verifyFailed": "The downloaded agy binary could not start on this system. Existing files were kept intact.",
           "generic": "Failed to install agy: {{error}}"
-        }
+        },
+        "versionRequirements": "Quota v{{quota}}+ · Unified sign-in v{{login}}+"
       }
     },
     "desktopInstanceUsage": {
@@ -3027,7 +3037,19 @@
       "start": "Start OAuth authorization",
       "continue": "I've authorized, continue",
       "linkLabel": "Authorization link",
-      "generatingLink": "Generating authorization link..."
+      "generatingLink": "Generating authorization link...",
+      "modeUnified": "Google sign-in",
+      "openGoogle": "Sign in with Google",
+      "unifiedHint": "Sign in to Google in your browser and copy the code shown on the page.",
+      "unifiedCallbackPlaceholder": "Paste the code from Google",
+      "unifiedCliRequired": "Official agy CLI (v1.5.28+) is required for unified OAuth. Install or configure agy first.",
+      "unifiedCliOutdated": "The installed agy CLI is too old for unified OAuth. Please upgrade to v1.5.28+.",
+      "cliProbeTimeout": "agy version check timed out. Try again.",
+      "cliProbeInvalidVersion": "Could not read the agy version. Check the output of agy --version.",
+      "cliProbeFailed": "Could not run agy to check its version. Check the CLI path and try again.",
+      "updateClient": "Update {{client}} to {{version}} or later and try again.",
+      "versionUnknown": "Could not verify the client version. Check the installation path and try again.",
+      "authorizeNow": "Authorize now"
     },
     "token": {
       "desc": "Paste refresh_token or account JSON to import in bulk.",
@@ -3214,7 +3236,7 @@
     "antigravitySwitchBusy": "An Antigravity account switch is in progress. Try again shortly.",
     "antigravitySwitchPrepareTimeout": "Antigravity account preparation timed out. Please retry.",
     "antigravityWindowsCredentialStoreCapacity": "Windows Credential Manager may be full. In Control Panel, open User Accounts, then Credential Manager. Remove only Windows credentials you no longer use and retry.",
-    "antigravityUnifiedLoginUnavailable": "Couldn’t verify Antigravity’s unified sign-in. Sign in again in the desktop app, then retry the switch.",
+    "antigravityUnifiedLoginUnavailable": "Sign-in is unavailable. Reauthorize with the original Google account.",
     "antigravityWindowsCredentialTooLarge": "This credential exceeds the Windows limit of 2,560 bytes per entry.",
     "antigravitySwitchStateSaveFailed": "Client credentials switched, but saving local account state failed: {{error}}. Retry the switch.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 and later is not supported here. Choose an Antigravity version below 2.0.0, or use Antigravity IDE.",
@@ -3231,7 +3253,9 @@
     "actionRunning": "{{action}}...",
     "actionSuccess": "{{action}} succeeded",
     "actionFailed": "{{action}} failed: {{error}}",
-    "refreshFailed": "Refresh failed"
+    "refreshFailed": "Refresh failed",
+    "antigravityRenewalFailed": "The request failed. Check your connection and retry. Your saved login is unchanged.",
+    "antigravityInsufficientScope": "Required permissions are missing. Reauthorize with the original Google account."
   },
   "wakeup": {
     "networkNotice": "Running a wakeup task or test sends model requests to Google. This may trigger extra verification or temporary account restrictions.",

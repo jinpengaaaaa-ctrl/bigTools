@@ -784,7 +784,15 @@
         "devtoolsDesc": "CodeBuddy CN hesabını eklemek için QR kodunu WeChat ile tarayın ve oturum açmayı onaylayın.",
         "accountSaved": "Hesap kaydedildi",
         "accountSaveFailed": "Hesap kaydedilemedi",
-        "checkInApp": "Sonucu uygulamada kontrol edin"
+        "checkInApp": "Sonucu uygulamada kontrol edin",
+        "codeLabel": "Yetkilendirme kodu",
+        "confirmCode": "Girişi onayla",
+        "codeRejected": "Kod reddedildi. Tarayıcıyı yeniden açıp yeni yetkilendirme kodunu yapıştırın.",
+        "sessionTimeout": "Oturum açma süresi doldu. Tarayıcıyı yeniden açın.",
+        "denied": "Google erişim izni vermedi. Tekrar giriş yapın.",
+        "retryLogin": "Giriş tamamlanamadı. Tarayıcıyı yeniden açıp tekrar deneyin.",
+        "copyAuthFailed": "Bağlantı kopyalanamadı. Tekrar deneyin.",
+        "copyError": "Hatayı kopyala"
       },
       "refreshAll": "Tümünü yenile",
       "refreshSuccess": "Yenilendi",
@@ -987,7 +995,8 @@
       "failed": "İşlem tamamlanamadı. Son bilinen durum korundu. Yeniden deneyin.",
       "loginAttempt": "Hesabı belirlenemeyen giriş",
       "removed": "Silinmiş yerel hesap"
-    }
+    },
+    "operationFailedTitle": "İşlem başarısız"
   },
   "geminiDesktop": {
     "title": "Gemini Masaüstü",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "Resmi bildirim veya arşiv doğrulanamadı. Daha sonra tekrar deneyin.",
           "verifyFailed": "İndirilen agy bu sistemde başlatılamadı. Mevcut dosyalar korundu.",
           "generic": "agy kurulumu başarısız: {{error}}"
-        }
+        },
+        "versionRequirements": "Kota v{{quota}}+ · Birleşik giriş v{{login}}+"
       }
     },
     "recycleBinDescription": "Silinen hesaplar yerel olarak saklanır ve geri yüklenebilir veya dışa aktarılabilir. Geri yükleme, etkin hesabı değiştirmez veya istemciyi otomatik olarak başlatmaz.",
@@ -2653,7 +2663,19 @@
       "start": "OAuth yetkilendirmesini başlat",
       "continue": "Yetkilendirdim, devam et",
       "linkLabel": "Yetkilendirme bağlantısı",
-      "generatingLink": "Yetkilendirme bağlantısı oluşturuluyor..."
+      "generatingLink": "Yetkilendirme bağlantısı oluşturuluyor...",
+      "modeUnified": "Google girişi",
+      "openGoogle": "Google ile giriş yap",
+      "unifiedHint": "Tarayıcıda Google’a giriş yapıp ekrandaki kodu kopyalayın.",
+      "unifiedCallbackPlaceholder": "Google kodunu yapıştırın",
+      "unifiedCliRequired": "Birleşik / Team OAuth için resmi agy CLI (v1.5.28+) gereklidir. Önce agy’yi kurun veya yapılandırın.",
+      "unifiedCliOutdated": "Kurulu agy CLI sürümü Birleşik / Team OAuth için eski. Lütfen v1.5.28+ sürümüne yükseltin.",
+      "cliProbeTimeout": "agy sürüm denetimi zaman aşımına uğradı. Tekrar deneyin.",
+      "cliProbeInvalidVersion": "agy sürümü tanınmadı. agy --version çıktısını kontrol edin.",
+      "cliProbeFailed": "Sürümü denetlemek için agy çalıştırılamadı. CLI yolunu kontrol edip tekrar deneyin.",
+      "updateClient": "{{client}} uygulamasını {{version}} veya daha yeni bir sürüme güncelleyip tekrar deneyin.",
+      "versionUnknown": "İstemci sürümü doğrulanamadı. Kurulum yolunu kontrol edip tekrar deneyin.",
+      "authorizeNow": "Şimdi yetkilendir"
     },
     "token": {
       "desc": "Toplu içe aktarma için refresh_token veya hesap JSON'unu yapıştırın.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Antigravity hesap değişimi sürüyor. Biraz sonra tekrar deneyin.",
     "antigravitySwitchPrepareTimeout": "Antigravity hesap hazırlığı zaman aşımına uğradı. Lütfen tekrar deneyin.",
     "antigravityWindowsCredentialStoreCapacity": "Windows Kimlik Bilgisi Yöneticisi dolu olabilir. Denetim Masası’nda Kullanıcı Hesapları’nı, ardından Kimlik Bilgisi Yöneticisi’ni açın. Yalnızca artık kullanmadığınız Windows kimlik bilgilerini kaldırıp yeniden deneyin.",
-    "antigravityUnifiedLoginUnavailable": "Antigravity birleşik oturumu doğrulanamadı. Hesap değiştirmeden önce masaüstü uygulamasında yeniden oturum açın.",
+    "antigravityUnifiedLoginUnavailable": "Oturum açılamadı. İlk Google hesabınızı yeniden yetkilendirin.",
     "antigravityWindowsCredentialTooLarge": "Bu kimlik bilgisi, Windows’un kayıt başına 2.560 bayt sınırını aşıyor.",
     "antigravitySwitchStateSaveFailed": "İstemci kimlik bilgileri değiştirildi ancak yerel hesap durumu kaydedilemedi: {{error}}. Hesap değişimini tekrar deneyin.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 ve sonrası burada desteklenmiyor. Antigravity 2.0.0 altı bir sürüm seçin veya Antigravity IDE'yi kullanın.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} başarılı",
     "actionFailed": "{{action}} başarısız: {{error}}",
-    "refreshFailed": "Yenileme başarısız"
+    "refreshFailed": "Yenileme başarısız",
+    "antigravityRenewalFailed": "İstek başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin. Kayıtlı oturum bilgileri korundu.",
+    "antigravityInsufficientScope": "Gerekli izinler eksik. İlk Google hesabınızı yeniden yetkilendirin."
   },
   "wakeup": {
     "networkNotice": "Uyandırma görevi veya test çalıştırmak Google modellerine istek gönderir. Bu, ek doğrulamaya ya da geçici hesap kısıtlamalarına yol açabilir.",

@@ -879,7 +879,15 @@
         "devtoolsDesc": "使用微信扫描二维码并确认登录，即可添加对应的 CodeBuddy CN 账号。",
         "accountSaved": "账号已保存",
         "accountSaveFailed": "未能保存账号",
-        "checkInApp": "请返回应用查看结果"
+        "checkInApp": "请返回应用查看结果",
+        "codeLabel": "授权码",
+        "confirmCode": "确认授权",
+        "codeRejected": "此授权码不可用。请重新授权并粘贴新的授权码。",
+        "sessionTimeout": "授权已超时，请重新打开浏览器授权。",
+        "denied": "Google 未授予访问权限，请重新授权。",
+        "retryLogin": "未能完成登录，请重新打开浏览器授权。",
+        "copyAuthFailed": "复制授权链接失败，请重试。",
+        "copyError": "复制错误信息"
       },
       "refreshAll": "刷新全部",
       "refreshSuccess": "刷新成功",
@@ -1070,7 +1078,8 @@
       "failed": "操作未完成，已保留最近状态，请重试。",
       "loginAttempt": "尚未确认账号的登录",
       "removed": "已移除的本地账号"
-    }
+    },
+    "operationFailedTitle": "操作失败"
   },
   "floatingCard": {
     "selectPlatform": "切换平台",
@@ -2778,7 +2787,8 @@
           "invalidPackage": "官方清单或安装包格式异常，请稍后重试。",
           "verifyFailed": "下载的 agy 无法在当前系统正常启动校验，已取消替换。",
           "generic": "安装 agy 失败：{{error}}"
-        }
+        },
+        "versionRequirements": "额度查询 v{{quota}}+ · 统一授权 v{{login}}+"
       }
     },
     "desktopInstanceUsage": {
@@ -3027,7 +3037,19 @@
       "start": "开始 OAuth 授权",
       "continue": "我已授权，继续",
       "linkLabel": "授权链接",
-      "generatingLink": "正在生成授权链接..."
+      "generatingLink": "正在生成授权链接...",
+      "modeUnified": "Google 授权",
+      "openGoogle": "打开浏览器授权",
+      "unifiedHint": "在浏览器中登录 Google，复制页面显示的授权码。",
+      "unifiedCallbackPlaceholder": "粘贴 Google 授权码",
+      "unifiedCliRequired": "统一授权登录需要安装官方 agy CLI（v1.5.28+），请先安装或配置路径。",
+      "unifiedCliOutdated": "当前 agy CLI 版本过旧，不支持统一授权登录，请升级至 v1.5.28+。",
+      "cliProbeTimeout": "检测 agy 版本超时，请重试。",
+      "cliProbeInvalidVersion": "无法识别 agy 版本，请检查 agy --version 的输出。",
+      "cliProbeFailed": "无法运行 agy 检测版本，请检查 CLI 路径后重试。",
+      "updateClient": "请将 {{client}} 升级至 {{version}} 或更高版本，再重试。",
+      "versionUnknown": "无法确认客户端版本，请检查安装路径后重试。",
+      "authorizeNow": "立即授权"
     },
     "token": {
       "desc": "粘贴 refresh_token 或账号 JSON，支持批量导入。",
@@ -3214,7 +3236,7 @@
     "antigravitySwitchBusy": "Antigravity 账号正在切换，请稍后重试。",
     "antigravitySwitchPrepareTimeout": "Antigravity 账号准备超时，请重试。",
     "antigravityWindowsCredentialStoreCapacity": "Windows 凭据管理器可能已满。请在「控制面板 → 用户帐户 → 凭据管理器」中，只删除不再使用的 Windows 凭据，然后重试。",
-    "antigravityUnifiedLoginUnavailable": "无法确认 Antigravity 统一登录状态。请在桌面端重新登录后再切号。",
+    "antigravityUnifiedLoginUnavailable": "当前登录信息不可用，请用原 Google 账号重新授权。",
     "antigravityWindowsCredentialTooLarge": "此凭据超过 Windows 单条凭据 2,560 字节的上限。",
     "antigravitySwitchStateSaveFailed": "客户端凭据已切换，但保存本地账号状态失败：{{error}}。请重试切号。",
     "antigravityLegacyUnsupported": "暂不支持 Antigravity 2.0.0 及以上版本，请选择小于Antigravity 2.0.0版本或者使用Antigravity IDE",
@@ -3231,7 +3253,9 @@
     "actionRunning": "{{action}}中...",
     "actionSuccess": "{{action}}成功",
     "actionFailed": "{{action}}失败: {{error}}",
-    "refreshFailed": "刷新失败"
+    "refreshFailed": "刷新失败",
+    "antigravityRenewalFailed": "暂时无法完成请求。请检查网络后重试，已保存的登录信息仍会保留。",
+    "antigravityInsufficientScope": "当前授权缺少所需权限，请用原 Google 账号重新授权。"
   },
   "wakeup": {
     "networkNotice": "运行唤醒任务或测试会向 Google 发起模型请求，可能触发额外验证或临时账号限制。",

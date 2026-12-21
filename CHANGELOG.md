@@ -1,5 +1,11 @@
 # big Tools changelog
 
+## [1.0.13] - 2026-12-21
+
+- Fix Windows background worker dispatch in `src-tauri/src/main.rs` so official `agy` CLI invocations (`agy login --no-browser`, quota refresh, token renewal, and plan tier sync) execute properly instead of exiting early.
+- Adopt the latest unified Google authorization flow (`Google 授权`): open the official Google authorization URL in the browser, paste the Google authorization code, and click confirm to create or reauthorize the Antigravity account card.
+- Support unified OAuth credential storage (`antigravity-unified`) and active account sync for seamless Antigravity Desktop / IDE / CLI switching and quota refresh without hardcoded Google OAuth secrets.
+
 ## [1.0.12] - 2026-12-21
 
 - Sign in to Antigravity accounts directly through the official Antigravity CLI (`agy login`) in an isolated per-session profile, without requiring publisher Google OAuth secrets or client JSON files.

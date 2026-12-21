@@ -866,6 +866,7 @@ pub fn run() {
             commands::account::update_account_tags,
             commands::account::update_account_notes,
             commands::account::update_account_note,
+            commands::account::reconcile_antigravity_active_account,
             commands::antigravity_cli_install::antigravity_cli_install_status,
             commands::antigravity_cli_install::antigravity_cli_install_start,
             commands::antigravity_cli_install::antigravity_cli_install_cancel,

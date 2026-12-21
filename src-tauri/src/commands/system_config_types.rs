@@ -1198,6 +1198,9 @@ fn antigravity_ide_version_uses_shared_credentials(version: &str) -> Option<bool
     Some((major, minor) >= (2, 6))
 }
 
+#[path = "antigravity_client_version.rs"]
+pub(crate) mod antigravity_client_version;
+
 pub(crate) fn antigravity_desktop_version_at(root: &Path) -> Option<String> {
     #[cfg(target_os = "macos")]
     return read_antigravity_macos_bundle_metadata(root).map(|info| info.version);

@@ -789,7 +789,15 @@
         "devtoolsDesc": "Scannez le code QR avec WeChat et confirmez la connexion pour ajouter le compte CodeBuddy CN.",
         "accountSaved": "Compte enregistré",
         "accountSaveFailed": "Impossible d’enregistrer le compte",
-        "checkInApp": "Vérifiez le résultat dans l’application"
+        "checkInApp": "Vérifiez le résultat dans l’application",
+        "codeLabel": "Code d’autorisation",
+        "confirmCode": "Confirmer la connexion",
+        "codeRejected": "Ce code a été refusé. Rouvrez le navigateur et collez le nouveau code.",
+        "sessionTimeout": "Le délai de connexion a expiré. Rouvrez le navigateur pour recommencer.",
+        "denied": "Google n’a pas accordé l’accès. Réessayez de vous connecter.",
+        "retryLogin": "Connexion impossible. Rouvrez le navigateur pour réessayer.",
+        "copyAuthFailed": "Impossible de copier le lien. Réessayez.",
+        "copyError": "Copier l’erreur"
       },
       "refreshAll": "Tout rafraîchir",
       "refreshSuccess": "Actualisé",
@@ -987,7 +995,8 @@
       "failed": "L’opération a échoué. Le dernier état connu est conservé. Réessayez.",
       "loginAttempt": "Connexion sans compte identifié",
       "removed": "Compte local supprimé"
-    }
+    },
+    "operationFailedTitle": "Échec de l’opération"
   },
   "geminiDesktop": {
     "title": "Gemini pour ordinateur",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "Le manifeste ou l’archive officielle est invalide. Réessayez plus tard.",
           "verifyFailed": "Le binaire agy téléchargé n’a pas pu démarrer. Les fichiers existants ont été conservés.",
           "generic": "Échec de l’installation de agy : {{error}}"
-        }
+        },
+        "versionRequirements": "Quota v{{quota}}+ · Connexion unifiée v{{login}}+"
       }
     },
     "recycleBinDescription": "Les comptes supprimés sont conservés localement et peuvent être restaurés ou exportés. La restauration ne change pas le compte actif et ne lance pas le client automatiquement.",
@@ -2653,7 +2663,19 @@
       "start": "Démarrer l'autorisation OAuth",
       "continue": "J'ai autorisé, continuer",
       "linkLabel": "Lien d'autorisation",
-      "generatingLink": "Génération du lien d'autorisation..."
+      "generatingLink": "Génération du lien d'autorisation...",
+      "modeUnified": "Accès Google",
+      "openGoogle": "Se connecter avec Google",
+      "unifiedHint": "Connectez-vous à Google dans le navigateur et copiez le code affiché.",
+      "unifiedCallbackPlaceholder": "Collez le code de Google",
+      "unifiedCliRequired": "OAuth unifié / Team nécessite la CLI officielle agy (v1.5.28+). Veuillez d’abord l’installer ou la configurer.",
+      "unifiedCliOutdated": "La CLI agy installée est trop ancienne pour OAuth unifié / Team. Veuillez passer à v1.5.28+.",
+      "cliProbeTimeout": "La vérification de la version d’agy a expiré. Réessayez.",
+      "cliProbeInvalidVersion": "Version d’agy non reconnue. Vérifiez la sortie de agy --version.",
+      "cliProbeFailed": "Impossible de lancer agy pour vérifier sa version. Vérifiez le chemin de la CLI et réessayez.",
+      "updateClient": "Mettez {{client}} à jour vers la version {{version}} ou ultérieure, puis réessayez.",
+      "versionUnknown": "Impossible de vérifier la version du client. Vérifiez le chemin d’installation et réessayez.",
+      "authorizeNow": "Autoriser"
     },
     "token": {
       "desc": "Collez refresh_token ou un JSON de comptes pour importer en lot.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Un changement de compte Antigravity est en cours. Réessayez dans un instant.",
     "antigravitySwitchPrepareTimeout": "La préparation du compte Antigravity a expiré. Réessayez.",
     "antigravityWindowsCredentialStoreCapacity": "Le Gestionnaire d’identification Windows est peut-être plein. Dans le Panneau de configuration, ouvrez Comptes d’utilisateurs, puis Gestionnaire d’identification. Supprimez uniquement les identifiants Windows inutilisés et réessayez.",
-    "antigravityUnifiedLoginUnavailable": "Impossible de vérifier la connexion unifiée à Antigravity. Reconnectez-vous à l’application de bureau avant de changer de compte.",
+    "antigravityUnifiedLoginUnavailable": "Connexion impossible. Autorisez à nouveau le compte Google initial.",
     "antigravityWindowsCredentialTooLarge": "Cet identifiant dépasse la limite Windows de 2 560 octets par entrée.",
     "antigravitySwitchStateSaveFailed": "Les identifiants du client ont changé, mais l’état local du compte n’a pas pu être enregistré : {{error}}. Réessayez le changement.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 et versions ultérieures ne sont pas pris en charge ici. Choisissez une version d’Antigravity antérieure à 2.0.0 ou utilisez Antigravity IDE.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} réussi",
     "actionFailed": "{{action}} a échoué : {{error}}",
-    "refreshFailed": "Échec de l’actualisation"
+    "refreshFailed": "Échec de l’actualisation",
+    "antigravityRenewalFailed": "Échec de la requête. Vérifiez la connexion et réessayez. Les données de connexion sont conservées.",
+    "antigravityInsufficientScope": "Des autorisations sont manquantes. Autorisez à nouveau le compte Google initial."
   },
   "wakeup": {
     "networkNotice": "Une tâche de réveil ou un test envoie des requêtes aux modèles de Google. Cela peut entraîner une vérification supplémentaire ou une restriction temporaire du compte.",

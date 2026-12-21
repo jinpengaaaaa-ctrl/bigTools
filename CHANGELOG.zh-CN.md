@@ -1,5 +1,11 @@
 # big Tools 更新记录
 
+## [1.0.13] - 2026-12-21
+
+- 修复 Windows 入口缺少 `try_run_antigravity_background_worker` 分发导致的「官方 agy login 未返回授权链接」问题，确保后台静默调用官方 `agy` CLI 正常执行。
+- 同步最新 Antigravity 统一「Google 授权」流程：点击「打开浏览器授权」后在浏览器完成登录，复制页面显示的授权码粘贴到输入框并点击「确认授权」即可自动生成账号卡片。
+- 完整支持统一授权凭据存储（`antigravity-unified`）、令牌自动续期、配额刷新与桌面端 / IDE / CLI 切号启动，同时保留自定义供应商功能，无需配置任何第三方 OAuth 密钥。
+
 ## [1.0.12] - 2026-12-21
 
 - Antigravity 添加账号现通过独立隔离环境调用官方 `agy login` 生成 Google 授权链接并创建账号卡片，无需配置发布者 Google OAuth 密钥或导入客户端 JSON。

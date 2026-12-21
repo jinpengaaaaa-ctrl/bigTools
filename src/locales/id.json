@@ -796,7 +796,15 @@
         "devtoolsDesc": "Pindai kode QR dengan WeChat dan konfirmasi proses masuk untuk menambahkan akun CodeBuddy CN.",
         "accountSaved": "Akun tersimpan",
         "accountSaveFailed": "Gagal menyimpan akun",
-        "checkInApp": "Periksa hasilnya di aplikasi"
+        "checkInApp": "Periksa hasilnya di aplikasi",
+        "codeLabel": "Kode otorisasi",
+        "confirmCode": "Konfirmasi masuk",
+        "codeRejected": "Kode ditolak. Buka kembali peramban dan tempel kode otorisasi baru.",
+        "sessionTimeout": "Waktu masuk habis. Buka kembali peramban untuk memulai lagi.",
+        "denied": "Google tidak memberikan akses. Coba masuk lagi.",
+        "retryLogin": "Tidak dapat masuk. Buka kembali peramban dan coba lagi.",
+        "copyAuthFailed": "Gagal menyalin tautan. Coba lagi.",
+        "copyError": "Salin pesan kesalahan"
       },
       "refreshAll": "Segarkan Semua",
       "refreshSuccess": "Berhasil diperbarui",
@@ -987,7 +995,8 @@
       "failed": "Operasi tidak dapat diselesaikan. Status terakhir disimpan. Coba lagi.",
       "loginAttempt": "Percobaan masuk tanpa akun teridentifikasi",
       "removed": "Akun lokal dihapus"
-    }
+    },
+    "operationFailedTitle": "Operasi gagal"
   },
   "floatingCard": {
     "selectPlatform": "Ganti platform",
@@ -2497,7 +2506,8 @@
           "invalidPackage": "Manifes atau paket resmi tidak valid. Coba lagi nanti.",
           "verifyFailed": "Biner agy yang diunduh gagal dijalankan di sistem ini. Berkas lama tetap dipertahankan.",
           "generic": "Gagal memasang agy: {{error}}"
-        }
+        },
+        "versionRequirements": "Kuota v{{quota}}+ · Login terpadu v{{login}}+"
       }
     },
     "recycleBinDescription": "Akun yang dihapus disimpan secara lokal dan dapat dipulihkan atau diekspor. Pemulihan tidak otomatis mengganti akun aktif atau menjalankan klien.",
@@ -2736,7 +2746,19 @@
       "start": "Mulai otorisasi OAuth",
       "continue": "Saya sudah mengotorisasi, lanjutkan",
       "linkLabel": "Tautan otorisasi",
-      "generatingLink": "Membuat tautan otorisasi..."
+      "generatingLink": "Membuat tautan otorisasi...",
+      "modeUnified": "Masuk Google",
+      "openGoogle": "Masuk dengan Google",
+      "unifiedHint": "Masuk ke Google di peramban dan salin kode yang muncul.",
+      "unifiedCallbackPlaceholder": "Tempel kode dari Google",
+      "unifiedCliRequired": "OAuth Terpadu / Team memerlukan CLI resmi agy (v1.5.28+). Instal atau atur jalurnya terlebih dahulu.",
+      "unifiedCliOutdated": "Versi agy CLI yang terpasang terlalu lama untuk OAuth Terpadu / Team. Harap tingkatkan ke v1.5.28+.",
+      "cliProbeTimeout": "Waktu pemeriksaan versi agy habis. Coba lagi.",
+      "cliProbeInvalidVersion": "Versi agy tidak dikenali. Periksa keluaran agy --version.",
+      "cliProbeFailed": "Tidak dapat menjalankan agy untuk memeriksa versinya. Periksa jalur CLI dan coba lagi.",
+      "updateClient": "Perbarui {{client}} ke versi {{version}} atau yang lebih baru, lalu coba lagi.",
+      "versionUnknown": "Versi klien tidak dapat diverifikasi. Periksa lokasi instalasi lalu coba lagi.",
+      "authorizeNow": "Izinkan sekarang"
     },
     "token": {
       "desc": "Tempel refresh_token atau JSON akun untuk diimpor secara massal.",
@@ -2931,7 +2953,7 @@
     "antigravitySwitchBusy": "Pergantian akun Antigravity sedang berlangsung. Coba lagi sebentar lagi.",
     "antigravitySwitchPrepareTimeout": "Persiapan akun Antigravity kehabisan waktu. Silakan coba lagi.",
     "antigravityWindowsCredentialStoreCapacity": "Pengelola Kredensial Windows mungkin penuh. Di Panel Kontrol, buka Akun Pengguna lalu Pengelola Kredensial. Hapus hanya kredensial Windows yang tidak lagi digunakan, lalu coba lagi.",
-    "antigravityUnifiedLoginUnavailable": "Login terpadu Antigravity tidak dapat diverifikasi. Masuk lagi di aplikasi desktop sebelum beralih akun.",
+    "antigravityUnifiedLoginUnavailable": "Tidak dapat masuk. Beri izin lagi dengan akun Google semula.",
     "antigravityWindowsCredentialTooLarge": "Kredensial ini melampaui batas Windows sebesar 2.560 byte per entri.",
     "antigravitySwitchStateSaveFailed": "Kredensial klien telah diganti, tetapi status akun lokal gagal disimpan: {{error}}. Coba ganti akun lagi.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 dan yang lebih baru tidak didukung di sini. Pilih versi Antigravity di bawah 2.0.0, atau gunakan Antigravity IDE.",
@@ -2948,7 +2970,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} berhasil",
     "actionFailed": "{{action}} gagal: {{error}}",
-    "refreshFailed": "Gagal menyegarkan"
+    "refreshFailed": "Gagal menyegarkan",
+    "antigravityRenewalFailed": "Permintaan gagal. Periksa koneksi lalu coba lagi. Data masuk tersimpan tidak berubah.",
+    "antigravityInsufficientScope": "Izin yang diperlukan belum lengkap. Beri izin lagi dengan akun Google semula."
   },
   "wakeup": {
     "networkNotice": "Menjalankan tugas aktivasi atau pengujian mengirim permintaan ke model Google. Hal ini dapat memicu verifikasi tambahan atau pembatasan akun sementara.",

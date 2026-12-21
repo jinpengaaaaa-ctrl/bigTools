@@ -872,7 +872,15 @@
         "devtoolsDesc": "使用 WeChat 掃描 QR 碼並確認登入，即可新增對應的 CodeBuddy CN 帳號。",
         "accountSaved": "帳號已儲存",
         "accountSaveFailed": "無法儲存帳號",
-        "checkInApp": "請回到應用程式查看結果"
+        "checkInApp": "請回到應用程式查看結果",
+        "codeLabel": "授權碼",
+        "confirmCode": "確認授權",
+        "codeRejected": "此授權碼無法使用。請重新授權並貼上新的授權碼。",
+        "sessionTimeout": "授權逾時，請重新開啟瀏覽器授權。",
+        "denied": "Google 未授予存取權，請重新授權。",
+        "retryLogin": "無法完成登入，請重新開啟瀏覽器授權。",
+        "copyAuthFailed": "無法複製授權連結，請重試。",
+        "copyError": "複製錯誤訊息"
       },
       "refreshAll": "全部刷新",
       "refreshSuccess": "重新整理成功",
@@ -1070,7 +1078,8 @@
       "failed": "操作未完成，已保留最近狀態，請重試。",
       "loginAttempt": "尚未確認帳號的登入",
       "removed": "已移除的本機帳號"
-    }
+    },
+    "operationFailedTitle": "操作失敗"
   },
   "geminiDesktop": {
     "title": "Gemini 桌面版",
@@ -2533,7 +2542,8 @@
           "invalidPackage": "官方清單或安裝套件格式異常，請稍後再試。",
           "verifyFailed": "下載的 agy 無法在目前系統正常啟動驗證，已取消替換。",
           "generic": "安裝 agy 失敗：{{error}}"
-        }
+        },
+        "versionRequirements": "額度查詢 v{{quota}}+ · 統一授權 v{{login}}+"
       }
     },
     "recycleBinDescription": "刪除的帳號保留在本機，可還原或匯出。還原帳號時不會自動切換帳號或啟動用戶端。",
@@ -2736,7 +2746,19 @@
       "start": "開始 OAuth 授權",
       "continue": "我已授權，繼續",
       "linkLabel": "授權連結",
-      "generatingLink": "正在生成授權連結..."
+      "generatingLink": "正在生成授權連結...",
+      "modeUnified": "Google 授權",
+      "openGoogle": "開啟瀏覽器授權",
+      "unifiedHint": "在瀏覽器登入 Google，複製頁面顯示的授權碼。",
+      "unifiedCallbackPlaceholder": "貼上 Google 授權碼",
+      "unifiedCliRequired": "統一授權 登入需要安裝官方 agy CLI（v1.5.28+），請先安裝或設定路徑。",
+      "unifiedCliOutdated": "目前 agy CLI 版本過舊，不支援統一授權 登入，請升級至 v1.5.28+。",
+      "cliProbeTimeout": "偵測 agy 版本逾時，請重試。",
+      "cliProbeInvalidVersion": "無法辨識 agy 版本，請檢查 agy --version 的輸出。",
+      "cliProbeFailed": "無法執行 agy 偵測版本，請檢查 CLI 路徑後重試。",
+      "updateClient": "請將 {{client}} 升級至 {{version}} 或更新版本後再試。",
+      "versionUnknown": "無法確認用戶端版本，請檢查安裝路徑後再試。",
+      "authorizeNow": "立即授權"
     },
     "token": {
       "desc": "貼上 refresh_token 或帳號 JSON，支援批量匯入。",
@@ -2969,7 +2991,7 @@
     "antigravitySwitchBusy": "Antigravity 帳號正在切換，請稍後重試。",
     "antigravitySwitchPrepareTimeout": "Antigravity 帳號準備逾時，請重試。",
     "antigravityWindowsCredentialStoreCapacity": "Windows 認證管理員可能已滿。請在「控制台 → 使用者帳戶 → 認證管理員」中，只移除不再使用的 Windows 認證，再試一次。",
-    "antigravityUnifiedLoginUnavailable": "無法確認 Antigravity 統一登入狀態。請在桌面版重新登入後再切換帳號。",
+    "antigravityUnifiedLoginUnavailable": "目前的登入資訊無法使用，請用原 Google 帳戶重新授權。",
     "antigravityWindowsCredentialTooLarge": "此認證超過 Windows 單筆認證 2,560 位元組的上限。",
     "antigravitySwitchStateSaveFailed": "用戶端憑據已切換，但儲存本機帳號狀態失敗：{{error}}。請重試切換帳號。",
     "antigravityLegacyUnsupported": "暫不支援 Antigravity 2.0.0 及以上版本，請選擇小於 Antigravity 2.0.0 的版本，或使用 Antigravity IDE",
@@ -2986,7 +3008,9 @@
     "actionRunning": "{{action}}中...",
     "actionSuccess": "{{action}}成功",
     "actionFailed": "{{action}}失敗: {{error}}",
-    "refreshFailed": "重新整理失敗"
+    "refreshFailed": "重新整理失敗",
+    "antigravityRenewalFailed": "暫時無法完成要求。請檢查網路後重試，已儲存的登入資訊仍會保留。",
+    "antigravityInsufficientScope": "目前的授權缺少必要權限，請用原 Google 帳戶重新授權。"
   },
   "wakeup": {
     "networkNotice": "執行喚醒工作或測試會向 Google 傳送模型請求，可能觸發額外驗證或暫時限制帳戶。",

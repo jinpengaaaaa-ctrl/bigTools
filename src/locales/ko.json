@@ -789,7 +789,15 @@
         "devtoolsDesc": "WeChat으로 QR 코드를 스캔하고 로그인을 확인하면 CodeBuddy CN 계정이 추가됩니다.",
         "accountSaved": "계정이 저장되었습니다",
         "accountSaveFailed": "계정을 저장하지 못했습니다",
-        "checkInApp": "앱에서 결과를 확인하세요"
+        "checkInApp": "앱에서 결과를 확인하세요",
+        "codeLabel": "인증 코드",
+        "confirmCode": "인증 확인",
+        "codeRejected": "이 인증 코드는 사용할 수 없습니다. 브라우저를 다시 열고 새 인증 코드를 붙여넣으세요.",
+        "sessionTimeout": "인증 시간이 초과되었습니다. 브라우저를 다시 여세요.",
+        "denied": "Google 액세스 권한을 받지 못했습니다. 다시 로그인하세요.",
+        "retryLogin": "로그인을 완료할 수 없습니다. 브라우저를 다시 열고 시도하세요.",
+        "copyAuthFailed": "링크를 복사하지 못했습니다. 다시 시도하세요.",
+        "copyError": "오류 메시지 복사"
       },
       "refreshAll": "전체 새로고침",
       "refreshSuccess": "새로고침 완료",
@@ -987,7 +995,8 @@
       "failed": "작업을 완료하지 못했습니다. 마지막 상태를 유지합니다. 다시 시도하세요.",
       "loginAttempt": "계정 미확인 로그인",
       "removed": "삭제된 로컬 계정"
-    }
+    },
+    "operationFailedTitle": "작업 실패"
   },
   "geminiDesktop": {
     "title": "Gemini 데스크톱",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "공식 매니페스트 또는 패키지 형식이 올바르지 않습니다.",
           "verifyFailed": "다운로드한 agy 실행 검증에 실패하여 기존 파일을 유지했습니다.",
           "generic": "agy 설치 실패: {{error}}"
-        }
+        },
+        "versionRequirements": "할당량 조회 v{{quota}} 이상 · 통합 인증 v{{login}} 이상"
       }
     },
     "recycleBinDescription": "삭제된 계정은 로컬에 보관되며 복원하거나 내보낼 수 있습니다. 복원 시 활성 계정이 바뀌거나 클라이언트가 자동으로 실행되지 않습니다.",
@@ -2653,7 +2663,19 @@
       "start": "OAuth 인증 시작",
       "continue": "인증 완료, 계속",
       "linkLabel": "인증 링크",
-      "generatingLink": "인증 링크 생성 중..."
+      "generatingLink": "인증 링크 생성 중...",
+      "modeUnified": "Google 인증",
+      "openGoogle": "Google로 로그인",
+      "unifiedHint": "브라우저에서 Google에 로그인하고 표시된 코드를 복사하세요.",
+      "unifiedCallbackPlaceholder": "Google 인증 코드 붙여넣기",
+      "unifiedCliRequired": "통합 인증 / Team OAuth에는 공식 agy CLI(v1.5.28+)가 필요합니다. 먼저 설치하거나 경로를 지정하세요.",
+      "unifiedCliOutdated": "설치된 agy CLI 버전이 너무 낮습니다. v1.5.28+로 업그레이드하세요.",
+      "cliProbeTimeout": "agy 버전 확인 시간이 초과되었습니다. 다시 시도하세요.",
+      "cliProbeInvalidVersion": "agy 버전을 확인할 수 없습니다. agy --version 출력을 확인하세요.",
+      "cliProbeFailed": "버전을 확인하기 위해 agy를 실행할 수 없습니다. CLI 경로를 확인하고 다시 시도하세요.",
+      "updateClient": "{{client}}을(를) {{version}} 이상으로 업데이트한 후 다시 시도하세요.",
+      "versionUnknown": "클라이언트 버전을 확인할 수 없습니다. 설치 경로를 확인한 후 다시 시도하세요.",
+      "authorizeNow": "지금 인증"
     },
     "token": {
       "desc": "refresh_token 또는 계정 JSON을 붙여넣어 일괄 가져오기.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Antigravity 계정을 전환 중입니다. 잠시 후 다시 시도하세요.",
     "antigravitySwitchPrepareTimeout": "Antigravity 계정 준비 시간이 초과되었습니다. 다시 시도하세요.",
     "antigravityWindowsCredentialStoreCapacity": "Windows 자격 증명 관리자가 가득 찼을 수 있습니다. 제어판의 사용자 계정에서 자격 증명 관리자를 열고, 더 이상 쓰지 않는 Windows 자격 증명만 제거한 뒤 다시 시도하세요.",
-    "antigravityUnifiedLoginUnavailable": "Antigravity 통합 로그인을 확인할 수 없습니다. 데스크톱 앱에 다시 로그인한 후 계정을 전환하세요.",
+    "antigravityUnifiedLoginUnavailable": "로그인 정보를 사용할 수 없습니다. 기존 Google 계정으로 다시 인증하세요.",
     "antigravityWindowsCredentialTooLarge": "이 자격 증명은 Windows의 항목당 한도인 2,560바이트를 초과합니다.",
     "antigravitySwitchStateSaveFailed": "클라이언트 인증 정보는 전환되었지만 로컬 계정 상태를 저장하지 못했습니다: {{error}}. 계정 전환을 다시 시도하세요.",
     "antigravityLegacyUnsupported": "여기서는 Antigravity 2.0.0 이상을 지원하지 않습니다. Antigravity 2.0.0 미만 버전을 선택하거나 Antigravity IDE를 사용하세요.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}} 중...",
     "actionSuccess": "{{action}} 성공",
     "actionFailed": "{{action}} 실패: {{error}}",
-    "refreshFailed": "새로고침 실패"
+    "refreshFailed": "새로고침 실패",
+    "antigravityRenewalFailed": "요청에 실패했습니다. 연결을 확인하고 다시 시도하세요. 저장된 로그인 정보는 유지됩니다.",
+    "antigravityInsufficientScope": "필요한 권한이 없습니다. 기존 Google 계정으로 다시 인증하세요."
   },
   "wakeup": {
     "networkNotice": "깨우기 작업이나 테스트를 실행하면 Google에 모델 요청을 보냅니다. 추가 인증을 요구하거나 계정이 일시적으로 제한될 수 있습니다.",

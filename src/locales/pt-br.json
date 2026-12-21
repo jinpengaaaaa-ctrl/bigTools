@@ -789,7 +789,15 @@
         "devtoolsDesc": "Escaneie o código QR no WeChat e confirme o login para adicionar a conta do CodeBuddy CN.",
         "accountSaved": "Conta salva",
         "accountSaveFailed": "Não foi possível salvar a conta",
-        "checkInApp": "Confira o resultado no aplicativo"
+        "checkInApp": "Confira o resultado no aplicativo",
+        "codeLabel": "Código de autorização",
+        "confirmCode": "Confirmar acesso",
+        "codeRejected": "Código recusado. Abra o navegador novamente e cole o novo código de autorização.",
+        "sessionTimeout": "O tempo de login esgotou. Abra o navegador novamente.",
+        "denied": "O Google não concedeu acesso. Tente entrar novamente.",
+        "retryLogin": "Não foi possível entrar. Abra o navegador novamente e tente mais uma vez.",
+        "copyAuthFailed": "Não foi possível copiar o link. Tente novamente.",
+        "copyError": "Copiar erro"
       },
       "refreshAll": "Atualizar tudo",
       "refreshSuccess": "Atualizado",
@@ -987,7 +995,8 @@
       "failed": "Não foi possível concluir a operação. O último estado foi preservado. Tente novamente.",
       "loginAttempt": "Login sem conta identificada",
       "removed": "Conta local removida"
-    }
+    },
+    "operationFailedTitle": "Falha na operação"
   },
   "geminiDesktop": {
     "title": "Gemini para computador",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "Manifesto ou pacote oficial inválido. Tente novamente mais tarde.",
           "verifyFailed": "O agy baixado não iniciou neste sistema. Os arquivos existentes foram mantidos.",
           "generic": "Falha ao instalar o agy: {{error}}"
-        }
+        },
+        "versionRequirements": "Cota v{{quota}}+ · Login unificado v{{login}}+"
       }
     },
     "recycleBinDescription": "As contas excluídas são mantidas localmente e podem ser restauradas ou exportadas. A restauração não troca a conta ativa nem inicia o cliente automaticamente.",
@@ -2653,7 +2663,19 @@
       "start": "Iniciar autorização OAuth",
       "continue": "Já autorizei, continuar",
       "linkLabel": "Link de autorização",
-      "generatingLink": "Gerando link de autorização..."
+      "generatingLink": "Gerando link de autorização...",
+      "modeUnified": "Entrar Google",
+      "openGoogle": "Entrar com Google",
+      "unifiedHint": "Entre no Google pelo navegador e copie o código exibido na página.",
+      "unifiedCallbackPlaceholder": "Cole o código do Google",
+      "unifiedCliRequired": "OAuth unificado / Team exige a CLI oficial agy (v1.5.28+). Instale ou configure o caminho primeiro.",
+      "unifiedCliOutdated": "A CLI agy instalada é antiga demais para OAuth unificado / Team. Atualize para v1.5.28+.",
+      "cliProbeTimeout": "Tempo esgotado ao verificar a versão do agy. Tente novamente.",
+      "cliProbeInvalidVersion": "Versão do agy não reconhecida. Verifique a saída de agy --version.",
+      "cliProbeFailed": "Não foi possível executar o agy para verificar a versão. Confira o caminho da CLI e tente novamente.",
+      "updateClient": "Atualize {{client}} para a versão {{version}} ou posterior e tente novamente.",
+      "versionUnknown": "Não foi possível verificar a versão do cliente. Confira o caminho de instalação e tente novamente.",
+      "authorizeNow": "Autorizar agora"
     },
     "token": {
       "desc": "Cole refresh_token ou JSON de contas para importar em lote.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Uma troca de conta do Antigravity está em andamento. Tente novamente em instantes.",
     "antigravitySwitchPrepareTimeout": "A preparação da conta do Antigravity excedeu o tempo limite. Tente novamente.",
     "antigravityWindowsCredentialStoreCapacity": "O Gerenciador de Credenciais do Windows pode estar cheio. No Painel de Controle, abra Contas de Usuário e depois o Gerenciador de Credenciais. Remova apenas credenciais do Windows que você não usa mais e tente novamente.",
-    "antigravityUnifiedLoginUnavailable": "Não foi possível verificar o login unificado do Antigravity. Entre novamente no aplicativo para desktop antes de trocar de conta.",
+    "antigravityUnifiedLoginUnavailable": "Não foi possível entrar. Autorize novamente a conta Google original.",
     "antigravityWindowsCredentialTooLarge": "Esta credencial excede o limite do Windows de 2.560 bytes por entrada.",
     "antigravitySwitchStateSaveFailed": "As credenciais do cliente foram trocadas, mas não foi possível salvar o estado local da conta: {{error}}. Tente trocar novamente.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 e versões posteriores não são compatíveis aqui. Escolha uma versão do Antigravity anterior a 2.0.0 ou use Antigravity IDE.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} concluído",
     "actionFailed": "{{action}} falhou: {{error}}",
-    "refreshFailed": "Falha ao atualizar"
+    "refreshFailed": "Falha ao atualizar",
+    "antigravityRenewalFailed": "A solicitação falhou. Verifique a conexão e tente novamente. Os dados de login salvos foram mantidos.",
+    "antigravityInsufficientScope": "Faltam permissões necessárias. Autorize novamente a conta Google original."
   },
   "wakeup": {
     "networkNotice": "Executar uma tarefa de despertar ou um teste envia solicitações aos modelos do Google. Isso pode resultar em verificações adicionais ou restrições temporárias na conta.",

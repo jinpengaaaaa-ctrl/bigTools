@@ -42,6 +42,7 @@ test('the Antigravity browser action stays visible and enables only when a real 
   const action = loadHookModule(new URL('../../src/components/authorization/ExternalAuthorizationAction.tsx', import.meta.url), {
     'react-i18next': translations,
     './AuthorizationBrowserButton': { AuthorizationBrowserButton: 'browser-button' },
+    '../DiagnosticDialog': { OperationErrorDialog: 'error-dialog' },
     '../ModalErrorMessage': { ModalErrorMessage: 'error-message', useModalErrorState: () => ({ clear: noop, report: assert.fail }) },
     '../../hooks/useAuthorizationBrowserPreference': { useAuthorizationBrowserPreference: () => ({ browser: null }) },
     '../../services/authorizationBrowserService': {},

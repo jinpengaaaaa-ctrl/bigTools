@@ -789,7 +789,15 @@
         "devtoolsDesc": "Scanne den QR-Code mit WeChat und bestätige die Anmeldung, um das CodeBuddy-CN-Konto hinzuzufügen.",
         "accountSaved": "Konto gespeichert",
         "accountSaveFailed": "Konto konnte nicht gespeichert werden",
-        "checkInApp": "Ergebnis in der App prüfen"
+        "checkInApp": "Ergebnis in der App prüfen",
+        "codeLabel": "Autorisierungscode",
+        "confirmCode": "Anmeldung bestätigen",
+        "codeRejected": "Dieser Code wurde abgelehnt. Öffne den Browser erneut und füge den neuen Code ein.",
+        "sessionTimeout": "Zeitüberschreitung bei der Anmeldung. Öffne den Browser erneut.",
+        "denied": "Google hat den Zugriff nicht gewährt. Melde dich erneut an.",
+        "retryLogin": "Anmeldung fehlgeschlagen. Öffne den Browser und versuche es erneut.",
+        "copyAuthFailed": "Link konnte nicht kopiert werden. Versuche es erneut.",
+        "copyError": "Fehler kopieren"
       },
       "refreshAll": "Alle aktualisieren",
       "refreshSuccess": "Aktualisiert",
@@ -987,7 +995,8 @@
       "failed": "Vorgang fehlgeschlagen. Der letzte bekannte Zustand bleibt erhalten. Bitte erneut versuchen.",
       "loginAttempt": "Anmeldung ohne Kontozuordnung",
       "removed": "Entferntes lokales Konto"
-    }
+    },
+    "operationFailedTitle": "Vorgang fehlgeschlagen"
   },
   "geminiDesktop": {
     "title": "Gemini-Desktop-App",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "Offizielles Manifest oder Archiv ungültig. Bitte später erneut versuchen.",
           "verifyFailed": "Heruntergeladenes agy konnte nicht gestartet werden. Bestehende Dateien blieben erhalten.",
           "generic": "agy-Installation fehlgeschlagen: {{error}}"
-        }
+        },
+        "versionRequirements": "Kontingent ab v{{quota}} · Einheitliche Anmeldung ab v{{login}}"
       }
     },
     "recycleBinDescription": "Gelöschte Konten bleiben lokal gespeichert und können wiederhergestellt oder exportiert werden. Die Wiederherstellung wechselt das aktive Konto und startet den Client nicht automatisch.",
@@ -2653,7 +2663,19 @@
       "start": "OAuth-Autorisierung starten",
       "continue": "Ich habe autorisiert, weiter",
       "linkLabel": "Autorisierungslink",
-      "generatingLink": "Autorisierungslink wird erstellt..."
+      "generatingLink": "Autorisierungslink wird erstellt...",
+      "modeUnified": "Google-Login",
+      "openGoogle": "Mit Google anmelden",
+      "unifiedHint": "Melde dich im Browser bei Google an und kopiere den angezeigten Code.",
+      "unifiedCallbackPlaceholder": "Code von Google einfügen",
+      "unifiedCliRequired": "Für einheitliches / Team-OAuth ist die offizielle agy-CLI (v1.5.28+) erforderlich. Installieren oder konfigurieren Sie agy zuerst.",
+      "unifiedCliOutdated": "Die installierte agy-CLI ist für einheitliches / Team-OAuth veraltet. Bitte auf v1.5.28+ aktualisieren.",
+      "cliProbeTimeout": "Zeitüberschreitung bei der Versionsprüfung von agy. Bitte erneut versuchen.",
+      "cliProbeInvalidVersion": "Die agy-Version ist nicht erkennbar. Bitte die Ausgabe von agy --version prüfen.",
+      "cliProbeFailed": "agy konnte zur Versionsprüfung nicht ausgeführt werden. CLI-Pfad prüfen und erneut versuchen.",
+      "updateClient": "Aktualisiere {{client}} auf Version {{version}} oder höher und versuche es erneut.",
+      "versionUnknown": "Die Clientversion konnte nicht ermittelt werden. Prüfe den Installationspfad und versuche es erneut.",
+      "authorizeNow": "Jetzt autorisieren"
     },
     "token": {
       "desc": "refresh_token oder Konto-JSON einfügen, um gesammelt zu importieren.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Ein Antigravity-Kontowechsel läuft. Versuchen Sie es gleich erneut.",
     "antigravitySwitchPrepareTimeout": "Zeitlimit bei der Vorbereitung des Antigravity-Kontos erreicht. Bitte erneut versuchen.",
     "antigravityWindowsCredentialStoreCapacity": "Die Windows-Anmeldeinformationsverwaltung ist möglicherweise voll. Öffne in der Systemsteuerung unter Benutzerkonten die Anmeldeinformationsverwaltung. Entferne nur nicht mehr benötigte Windows-Anmeldeinformationen und versuche es erneut.",
-    "antigravityUnifiedLoginUnavailable": "Die einheitliche Anmeldung bei Antigravity konnte nicht bestätigt werden. Melde dich vor dem Kontowechsel erneut in der Desktop-App an.",
+    "antigravityUnifiedLoginUnavailable": "Anmeldung nicht verfügbar. Autorisiere das ursprüngliche Google-Konto erneut.",
     "antigravityWindowsCredentialTooLarge": "Diese Anmeldeinformation überschreitet das Windows-Limit von 2.560 Byte pro Eintrag.",
     "antigravitySwitchStateSaveFailed": "Die Zugangsdaten des Clients wurden gewechselt, aber der lokale Kontostatus konnte nicht gespeichert werden: {{error}}. Wiederholen Sie den Kontowechsel.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 und neuer wird hier nicht unterstützt. Wählen Sie eine Antigravity-Version unter 2.0.0 oder verwenden Sie Antigravity IDE.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} erfolgreich",
     "actionFailed": "{{action}} fehlgeschlagen: {{error}}",
-    "refreshFailed": "Aktualisierung fehlgeschlagen"
+    "refreshFailed": "Aktualisierung fehlgeschlagen",
+    "antigravityRenewalFailed": "Anfrage fehlgeschlagen. Prüfe die Verbindung und versuche es erneut. Die gespeicherte Anmeldung bleibt erhalten.",
+    "antigravityInsufficientScope": "Erforderliche Berechtigungen fehlen. Autorisiere das ursprüngliche Google-Konto erneut."
   },
   "wakeup": {
     "networkNotice": "Weckaufgaben und Tests senden Modellanfragen an Google. Das kann zusätzliche Prüfungen oder vorübergehende Kontoeinschränkungen auslösen.",

@@ -784,7 +784,15 @@
         "devtoolsDesc": "Quét mã QR bằng WeChat và xác nhận đăng nhập để thêm tài khoản CodeBuddy CN.",
         "accountSaved": "Đã lưu tài khoản",
         "accountSaveFailed": "Không thể lưu tài khoản",
-        "checkInApp": "Kiểm tra kết quả trong ứng dụng"
+        "checkInApp": "Kiểm tra kết quả trong ứng dụng",
+        "codeLabel": "Mã ủy quyền",
+        "confirmCode": "Xác nhận đăng nhập",
+        "codeRejected": "Mã này bị từ chối. Hãy mở lại trình duyệt và dán mã ủy quyền mới.",
+        "sessionTimeout": "Đã hết thời gian đăng nhập. Hãy mở lại trình duyệt.",
+        "denied": "Google chưa cấp quyền truy cập. Hãy thử đăng nhập lại.",
+        "retryLogin": "Không thể đăng nhập. Hãy mở lại trình duyệt và thử lại.",
+        "copyAuthFailed": "Không thể sao chép liên kết. Vui lòng thử lại.",
+        "copyError": "Sao chép lỗi"
       },
       "refreshAll": "Làm mới tất cả",
       "refreshSuccess": "Đã làm mới",
@@ -987,7 +995,8 @@
       "failed": "Không thể hoàn tất thao tác. Trạng thái gần nhất được giữ lại. Vui lòng thử lại.",
       "loginAttempt": "Lần đăng nhập chưa xác định tài khoản",
       "removed": "Tài khoản cục bộ đã xóa"
-    }
+    },
+    "operationFailedTitle": "Thao tác thất bại"
   },
   "geminiDesktop": {
     "title": "Gemini cho máy tính",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "Dữ liệu phiên bản hoặc gói tải về không hợp lệ. Vui lòng thử lại sau.",
           "verifyFailed": "Tệp agy tải về không thể khởi chạy trên máy này. Đã giữ nguyên tệp cũ.",
           "generic": "Cài đặt agy thất bại: {{error}}"
-        }
+        },
+        "versionRequirements": "Hạn mức v{{quota}}+ · Đăng nhập hợp nhất v{{login}}+"
       }
     },
     "recycleBinDescription": "Các tài khoản đã xóa được lưu cục bộ và có thể khôi phục hoặc xuất. Khi khôi phục, ứng dụng không tự chuyển tài khoản đang dùng hoặc khởi chạy trình khách.",
@@ -2653,7 +2663,19 @@
       "start": "Bắt đầu xác thực OAuth",
       "continue": "Tôi đã xác thực, tiếp tục",
       "linkLabel": "Liên kết xác thực",
-      "generatingLink": "Đang tạo liên kết xác thực..."
+      "generatingLink": "Đang tạo liên kết xác thực...",
+      "modeUnified": "Qua Google",
+      "openGoogle": "Đăng nhập bằng Google",
+      "unifiedHint": "Đăng nhập Google trong trình duyệt rồi sao chép mã hiển thị trên trang.",
+      "unifiedCallbackPlaceholder": "Dán mã từ Google",
+      "unifiedCliRequired": "OAuth Hợp nhất / Team cần agy CLI chính thức (v1.5.28+). Vui lòng cài đặt hoặc cấu hình trước.",
+      "unifiedCliOutdated": "Phiên bản agy CLI hiện tại quá cũ cho OAuth Hợp nhất / Team. Vui lòng nâng cấp lên v1.5.28+.",
+      "cliProbeTimeout": "Hết thời gian kiểm tra phiên bản agy. Hãy thử lại.",
+      "cliProbeInvalidVersion": "Không nhận dạng được phiên bản agy. Hãy kiểm tra kết quả của agy --version.",
+      "cliProbeFailed": "Không thể chạy agy để kiểm tra phiên bản. Hãy kiểm tra đường dẫn CLI rồi thử lại.",
+      "updateClient": "Cập nhật {{client}} lên phiên bản {{version}} trở lên rồi thử lại.",
+      "versionUnknown": "Không thể xác minh phiên bản ứng dụng. Hãy kiểm tra đường dẫn cài đặt rồi thử lại.",
+      "authorizeNow": "Cấp quyền ngay"
     },
     "token": {
       "desc": "Dán refresh_token hoặc JSON tài khoản để nhập hàng loạt.",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Đang chuyển tài khoản Antigravity. Vui lòng thử lại sau ít phút.",
     "antigravitySwitchPrepareTimeout": "Quá trình chuẩn bị tài khoản Antigravity đã hết thời gian. Vui lòng thử lại.",
     "antigravityWindowsCredentialStoreCapacity": "Trình quản lý thông tin xác thực Windows có thể đã đầy. Trong Bảng điều khiển, mở Tài khoản người dùng rồi mở Trình quản lý thông tin xác thực. Chỉ xóa thông tin xác thực Windows không còn dùng và thử lại.",
-    "antigravityUnifiedLoginUnavailable": "Không thể xác minh đăng nhập hợp nhất của Antigravity. Hãy đăng nhập lại trên ứng dụng máy tính rồi thử đổi tài khoản.",
+    "antigravityUnifiedLoginUnavailable": "Không thể đăng nhập. Hãy cấp lại quyền bằng tài khoản Google ban đầu.",
     "antigravityWindowsCredentialTooLarge": "Thông tin xác thực này vượt giới hạn 2.560 byte mỗi mục của Windows.",
     "antigravitySwitchStateSaveFailed": "Thông tin xác thực của ứng dụng khách đã được chuyển, nhưng không lưu được trạng thái tài khoản cục bộ: {{error}}. Hãy thử chuyển lại.",
     "antigravityLegacyUnsupported": "Antigravity 2.0.0 trở lên không được hỗ trợ tại đây. Hãy chọn phiên bản Antigravity thấp hơn 2.0.0 hoặc dùng Antigravity IDE.",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}...​",
     "actionSuccess": "{{action}} thành công",
     "actionFailed": "{{action}} thất bại: {{error}}",
-    "refreshFailed": "Làm mới thất bại"
+    "refreshFailed": "Làm mới thất bại",
+    "antigravityRenewalFailed": "Yêu cầu thất bại. Hãy kiểm tra kết nối và thử lại. Thông tin đăng nhập đã lưu vẫn được giữ nguyên.",
+    "antigravityInsufficientScope": "Thiếu quyền cần thiết. Hãy cấp lại quyền bằng tài khoản Google ban đầu."
   },
   "wakeup": {
     "networkNotice": "Chạy tác vụ đánh thức hoặc kiểm thử sẽ gửi yêu cầu đến mô hình của Google. Việc này có thể dẫn đến xác minh bổ sung hoặc hạn chế tài khoản tạm thời.",

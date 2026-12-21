@@ -789,7 +789,15 @@
         "devtoolsDesc": "WeChat で QR コードを読み取り、ログインを確認すると CodeBuddy CN アカウントが追加されます。",
         "accountSaved": "アカウントを保存しました",
         "accountSaveFailed": "アカウントを保存できませんでした",
-        "checkInApp": "アプリで結果を確認してください"
+        "checkInApp": "アプリで結果を確認してください",
+        "codeLabel": "認証コード",
+        "confirmCode": "認証を確定",
+        "codeRejected": "この認証コードは使えません。ブラウザを開き直し、新しい認証コードを貼り付けてください。",
+        "sessionTimeout": "認証がタイムアウトしました。ブラウザを開き直してください。",
+        "denied": "Google のアクセス許可が得られませんでした。もう一度ログインしてください。",
+        "retryLogin": "ログインできませんでした。ブラウザを開き直してお試しください。",
+        "copyAuthFailed": "リンクをコピーできません。もう一度お試しください。",
+        "copyError": "エラーをコピー"
       },
       "refreshAll": "すべて更新",
       "refreshSuccess": "更新しました",
@@ -987,7 +995,8 @@
       "failed": "操作を完了できませんでした。直近の状態を保持しています。再試行してください。",
       "loginAttempt": "アカウント未確認の認証",
       "removed": "削除済みローカルアカウント"
-    }
+    },
+    "operationFailedTitle": "操作に失敗しました"
   },
   "geminiDesktop": {
     "title": "Gemini デスクトップ版",
@@ -2450,7 +2459,8 @@
           "invalidPackage": "公式マニフェストまたはアーカイブの検証に失敗しました。",
           "verifyFailed": "取得した agy の起動検証に失敗したため、既存ファイルを維持しました。",
           "generic": "agy の導入に失敗しました: {{error}}"
-        }
+        },
+        "versionRequirements": "使用枠の確認 v{{quota}} 以降 · 統合認証 v{{login}} 以降"
       }
     },
     "recycleBinDescription": "削除したアカウントはローカルに保存され、復元やエクスポートができます。復元しても、アカウントの切り替えやクライアントの起動は自動で行われません。",
@@ -2653,7 +2663,19 @@
       "start": "OAuth 認証を開始",
       "continue": "認証済み、続行",
       "linkLabel": "認証リンク",
-      "generatingLink": "認証リンクを生成中..."
+      "generatingLink": "認証リンクを生成中...",
+      "modeUnified": "Google 認証",
+      "openGoogle": "Google でログイン",
+      "unifiedHint": "ブラウザで Google にログインし、表示されたコードをコピーしてください。",
+      "unifiedCallbackPlaceholder": "Google の認証コードを貼り付け",
+      "unifiedCliRequired": "統合認証 / Team OAuth には公式 agy CLI（v1.5.28+）が必要です。先にインストールまたは設定してください。",
+      "unifiedCliOutdated": "インストール済みの agy CLI が古いため、v1.5.28+ に更新してください。",
+      "cliProbeTimeout": "agy のバージョン確認がタイムアウトしました。再試行してください。",
+      "cliProbeInvalidVersion": "agy のバージョンを判別できません。agy --version の出力を確認してください。",
+      "cliProbeFailed": "バージョン確認のために agy を実行できません。CLI のパスを確認して再試行してください。",
+      "updateClient": "{{client}} を {{version}} 以降に更新してから再試行してください。",
+      "versionUnknown": "クライアントのバージョンを確認できません。インストール先を確認して再試行してください。",
+      "authorizeNow": "今すぐ認証"
     },
     "token": {
       "desc": "refresh_token またはアカウント JSON を貼り付けて一括インポートできます。",
@@ -2884,7 +2906,7 @@
     "antigravitySwitchBusy": "Antigravity のアカウントを切り替え中です。しばらくしてから再試行してください。",
     "antigravitySwitchPrepareTimeout": "Antigravity アカウントの準備がタイムアウトしました。再試行してください。",
     "antigravityWindowsCredentialStoreCapacity": "Windows 資格情報マネージャーの容量が不足している可能性があります。コントロール パネルの「ユーザー アカウント」から「資格情報マネージャー」を開き、不要な Windows 資格情報だけを削除して再試行してください。",
-    "antigravityUnifiedLoginUnavailable": "Antigravity の統合ログインを確認できません。デスクトップアプリに再ログインしてからアカウントを切り替えてください。",
+    "antigravityUnifiedLoginUnavailable": "ログイン情報を利用できません。元の Google アカウントで再認証してください。",
     "antigravityWindowsCredentialTooLarge": "この資格情報は Windows の 1 件あたりの上限（2,560 バイト）を超えています。",
     "antigravitySwitchStateSaveFailed": "クライアントの認証情報は切り替わりましたが、ローカルのアカウント状態を保存できませんでした：{{error}}。切り替えを再試行してください。",
     "antigravityLegacyUnsupported": "ここでは Antigravity 2.0.0 以降はサポートしていません。Antigravity 2.0.0 未満のバージョンを選ぶか、Antigravity IDE を使用してください。",
@@ -2901,7 +2923,9 @@
     "actionRunning": "{{action}}中...",
     "actionSuccess": "{{action}}成功",
     "actionFailed": "{{action}}失敗: {{error}}",
-    "refreshFailed": "更新に失敗しました"
+    "refreshFailed": "更新に失敗しました",
+    "antigravityRenewalFailed": "リクエストに失敗しました。接続を確認して再試行してください。保存済みのログイン情報は保持されます。",
+    "antigravityInsufficientScope": "必要な権限がありません。元の Google アカウントで再認証してください。"
   },
   "wakeup": {
     "networkNotice": "ウェイクアップタスクやテストを実行すると、Google にモデルリクエストが送信されます。追加の確認や一時的なアカウント制限が発生する場合があります。",
