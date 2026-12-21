@@ -7,7 +7,7 @@
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
@@ -274,7 +274,7 @@ fn read_cli_token_from_home(home: &Path) -> Result<CliLoginTokens, String> {
 
     if email_hint.is_none() {
         let log_path = cli_dir.join("cli.log");
-        if let Ok(mut file) = File::open(log_path) {
+        if let Ok(file) = File::open(log_path) {
             let mut log_bytes = Vec::new();
             if file.take(FILE_LIMIT).read_to_end(&mut log_bytes).is_ok() {
                 if let Some(identity) = parse_identity(&String::from_utf8_lossy(&log_bytes)) {

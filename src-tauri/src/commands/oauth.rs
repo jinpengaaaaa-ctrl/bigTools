@@ -54,7 +54,7 @@ async fn resolve_oauth_user_info(
 
 async fn save_oauth_account(
     app: &AppHandle,
-    mut token_res: modules::oauth::TokenResponse,
+    token_res: modules::oauth::TokenResponse,
     note_update: modules::account::AccountNoteUpdate,
 ) -> Result<models::Account, String> {
     save_oauth_account_with_hints(app, token_res, None, None, note_update).await

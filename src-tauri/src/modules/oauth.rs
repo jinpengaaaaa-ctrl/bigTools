@@ -9,7 +9,7 @@ const TOKEN_REFRESH_SKEW_SECONDS: i64 = 900;
 pub const AICODE_SCOPE: &str = "https://www.googleapis.com/auth/aicode";
 const OAUTH_USER_AGENT: &str = concat!("bigTools/", env!("CARGO_PKG_VERSION"));
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct TokenResponse {
     pub access_token: String,
     pub expires_in: i64,

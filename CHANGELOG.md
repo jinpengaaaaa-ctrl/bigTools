@@ -1,6 +1,6 @@
 # big Tools changelog
 
-## [1.0.11] - 2026-12-21
+## [1.0.12] - 2026-12-21
 
 - Sign in to Antigravity accounts directly through the official Antigravity CLI (`agy login`) in an isolated per-session profile, without requiring publisher Google OAuth secrets or client JSON files.
 - Offer one-click installation of the official `agy` CLI inside the OAuth dialog if it is not yet installed, then prepare the Google authorization link automatically.
