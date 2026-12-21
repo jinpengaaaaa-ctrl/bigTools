@@ -1395,7 +1395,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
       setOauthUrlCopied(false)
       setOauthCallbackInput('')
       setOauthCallbackSubmitting(false)
-      if (reason === 'AG_OAUTH_CLIENT_MISSING') {
+      if (reason === 'AG_OAUTH_CLIENT_MISSING' || reason === 'AG_CLI_REQUIRED') {
         setOauthPrepareError(reason)
         setAddStatus('idle')
         setAddMessage('')

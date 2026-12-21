@@ -11334,6 +11334,7 @@
   },
   "antigravityGuide": {
     "publisherClientMissing": "This build has no Google sign-in configuration for big Tools. You cannot add an account through the browser until the publisher enables it. You do not need to supply a file.",
+    "cliOAuthRequired": "Official Antigravity CLI (agy) is required to generate the Google sign-in link. Click below to install it automatically and continue sign-in.",
     "desktop": "Desktop and launch",
     "quota": "Quota and alerts",
     "connection": "Authorization and connections",

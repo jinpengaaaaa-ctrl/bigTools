@@ -1,5 +1,11 @@
 # big Tools changelog
 
+## [1.0.11] - 2026-12-21
+
+- Sign in to Antigravity accounts directly through the official Antigravity CLI (`agy login`) in an isolated per-session profile, without requiring publisher Google OAuth secrets or client JSON files.
+- Offer one-click installation of the official `agy` CLI inside the OAuth dialog if it is not yet installed, then prepare the Google authorization link automatically.
+- Renew CLI-backed account tokens and refresh Gemini/Claude quotas seamlessly through the official `agy` CLI.
+
 ## [1.0.10] - 2026-12-20
 
 - Fixed a version mismatch that blocked Windows packaging. Users on v1.0.8 can update directly to v1.0.10.

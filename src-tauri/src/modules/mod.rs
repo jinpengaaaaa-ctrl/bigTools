@@ -223,6 +223,7 @@ pub mod logger;
 pub mod macos_native_menu;
 pub mod main_window_state;
 pub(crate) mod mfa_vault_store;
+pub(crate) mod antigravity_cli_oauth;
 pub(crate) mod antigravity_oauth_registration;
 pub mod oauth;
 pub mod oauth_pending_state;

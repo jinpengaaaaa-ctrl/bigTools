@@ -20,9 +20,51 @@ fn oauth_account_token(
     .with_granted_scopes(token_res.scope)
 }
 
+async fn resolve_oauth_user_info(
+    token_res: &modules::oauth::TokenResponse,
+    email_hint: Option<String>,
+    name_hint: Option<String>,
+) -> Result<modules::oauth::UserInfo, String> {
+    if let Some(id_token) = token_res.id_token.as_deref() {
+        if let Some(mut info) = modules::antigravity_cli_oauth::user_info_from_id_token(id_token) {
+            if info.name.is_none() {
+                info.name = name_hint.clone();
+            }
+            return Ok(info);
+        }
+    }
+    match modules::oauth::get_user_info(&token_res.access_token).await {
+        Ok(info) => Ok(info),
+        Err(error) => {
+            if let Some(email) = email_hint.filter(|e| e.contains('@')) {
+                Ok(modules::oauth::UserInfo {
+                    id: None,
+                    email,
+                    name: name_hint,
+                    given_name: None,
+                    family_name: None,
+                    picture: None,
+                })
+            } else {
+                Err(error)
+            }
+        }
+    }
+}
+
 async fn save_oauth_account(
     app: &AppHandle,
     mut token_res: modules::oauth::TokenResponse,
+    note_update: modules::account::AccountNoteUpdate,
+) -> Result<models::Account, String> {
+    save_oauth_account_with_hints(app, token_res, None, None, note_update).await
+}
+
+async fn save_oauth_account_with_hints(
+    app: &AppHandle,
+    mut token_res: modules::oauth::TokenResponse,
+    email_hint: Option<String>,
+    name_hint: Option<String>,
     note_update: modules::account::AccountNoteUpdate,
 ) -> Result<models::Account, String> {
     modules::logger::log_info("已收到令牌响应，检查 refresh_token...");
@@ -40,7 +82,7 @@ async fn save_oauth_account(
     })?;
 
     modules::logger::log_info("获取用户信息...");
-    let user_info = modules::oauth::get_user_info(&token_res.access_token)
+    let user_info = resolve_oauth_user_info(&token_res, email_hint, name_hint)
         .await
         .map_err(|e| {
             modules::logger::log_error(&format!("获取用户信息失败: {}", e));
@@ -89,6 +131,32 @@ pub async fn start_oauth_login(
     aux_email: Option<String>,
 ) -> Result<models::Account, String> {
     modules::logger::log_info("开始 OAuth 授权流程...");
+    let note_update = modules::account::AccountNoteUpdate {
+        note,
+        two_factor_secret,
+        account_password,
+        phone_number,
+        mail_url,
+        aux_email,
+    };
+
+    if !modules::oauth::has_registered_oauth_client() {
+        let cli_tokens =
+            modules::antigravity_cli_oauth::start_oauth_flow(app_handle.clone(), browser_id)
+                .await
+                .map_err(|e| {
+                    modules::logger::log_error(&format!("官方 Antigravity CLI 登录失败: {}", e));
+                    e
+                })?;
+        return save_oauth_account_with_hints(
+            &app_handle,
+            cli_tokens.token_res,
+            cli_tokens.email_hint,
+            cli_tokens.name_hint,
+            note_update,
+        )
+        .await;
+    }
 
     let (callback, redirect_uri) =
         modules::oauth_server::start_oauth_flow(app_handle.clone(), browser_id)
@@ -100,18 +168,7 @@ pub async fn start_oauth_login(
 
     callback
         .exchange_and_save(&redirect_uri, |token_res| {
-            save_oauth_account(
-                &app_handle,
-                token_res,
-                modules::account::AccountNoteUpdate {
-                    note,
-                    two_factor_secret,
-                    account_password,
-                    phone_number,
-                    mail_url,
-                    aux_email,
-                },
-            )
+            save_oauth_account(&app_handle, token_res, note_update)
         })
         .await
 }
@@ -127,6 +184,31 @@ pub async fn complete_oauth_login(
     aux_email: Option<String>,
 ) -> Result<models::Account, String> {
     modules::logger::log_info("完成 OAuth 授权流程...");
+    let note_update = modules::account::AccountNoteUpdate {
+        note,
+        two_factor_secret,
+        account_password,
+        phone_number,
+        mail_url,
+        aux_email,
+    };
+
+    if !modules::oauth::has_registered_oauth_client() {
+        let cli_tokens = modules::antigravity_cli_oauth::complete_oauth_flow(app_handle.clone())
+            .await
+            .map_err(|e| {
+                modules::logger::log_error(&format!("官方 Antigravity CLI 登录失败: {}", e));
+                e
+            })?;
+        return save_oauth_account_with_hints(
+            &app_handle,
+            cli_tokens.token_res,
+            cli_tokens.email_hint,
+            cli_tokens.name_hint,
+            note_update,
+        )
+        .await;
+    }
 
     let (callback, redirect_uri) = modules::oauth_server::complete_oauth_flow(app_handle.clone())
         .await
@@ -137,24 +219,16 @@ pub async fn complete_oauth_login(
 
     callback
         .exchange_and_save(&redirect_uri, |token_res| {
-            save_oauth_account(
-                &app_handle,
-                token_res,
-                modules::account::AccountNoteUpdate {
-                    note,
-                    two_factor_secret,
-                    account_password,
-                    phone_number,
-                    mail_url,
-                    aux_email,
-                },
-            )
+            save_oauth_account(&app_handle, token_res, note_update)
         })
         .await
 }
 
 #[tauri::command]
 pub async fn prepare_oauth_url(app_handle: AppHandle) -> Result<String, String> {
+    if !modules::oauth::has_registered_oauth_client() {
+        return modules::antigravity_cli_oauth::prepare_oauth_url(app_handle).await;
+    }
     modules::oauth_server::prepare_oauth_url(app_handle).await
 }
 
@@ -163,11 +237,19 @@ pub async fn submit_oauth_callback_url(
     app_handle: AppHandle,
     callback_url: String,
 ) -> Result<(), String> {
+    if !modules::oauth::has_registered_oauth_client() {
+        return modules::antigravity_cli_oauth::submit_oauth_callback_url(
+            app_handle,
+            callback_url.as_str(),
+        )
+        .await;
+    }
     modules::oauth_server::submit_oauth_callback_url(app_handle, callback_url.as_str()).await
 }
 
 #[tauri::command]
 pub async fn cancel_oauth_login() -> Result<(), String> {
+    modules::antigravity_cli_oauth::cancel_oauth_flow();
     modules::oauth_server::cancel_oauth_flow();
     Ok(())
 }

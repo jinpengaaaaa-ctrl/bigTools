@@ -68,7 +68,9 @@ fn normalize_oauth_client_key(value: &str) -> String {
 
 fn resolve_oauth_client_key(preferred: Option<&str>) -> Result<String, String> {
     match preferred.map(normalize_oauth_client_key) {
-        Some(key) if key == DEFAULT_OAUTH_CLIENT_KEY => Ok(key),
+        Some(key) if key == DEFAULT_OAUTH_CLIENT_KEY || key == "agy_cli" => {
+            Ok(DEFAULT_OAUTH_CLIENT_KEY.to_string())
+        }
         Some(key) if key.is_empty() => Ok(DEFAULT_OAUTH_CLIENT_KEY.to_string()),
         Some(key) => Err(format!(
             "未知 OAuth client: {}，当前版本仅支持 {}",
@@ -76,6 +78,10 @@ fn resolve_oauth_client_key(preferred: Option<&str>) -> Result<String, String> {
         )),
         None => Ok(DEFAULT_OAUTH_CLIENT_KEY.to_string()),
     }
+}
+
+pub(crate) fn has_registered_oauth_client() -> bool {
+    registered_oauth_client().is_ok()
 }
 
 pub(crate) fn oauth_client_config(
@@ -207,6 +213,12 @@ pub async fn refresh_access_token_with_http_client(
     oauth_client_key: Option<&str>,
     client: &reqwest::Client,
 ) -> Result<TokenResponse, String> {
+    if oauth_client_key.is_some_and(|k| k.trim().eq_ignore_ascii_case("agy_cli"))
+        || !has_registered_oauth_client()
+    {
+        return super::antigravity_cli_oauth::refresh_token_via_official_cli(refresh_token, None)
+            .await;
+    }
     refresh_access_token_at(client, TOKEN_URL, refresh_token, oauth_client_key).await
 }
 
@@ -224,6 +236,15 @@ pub async fn refresh_access_token_with_client_and_proxy(
     oauth_client_key: Option<&str>,
     egress_proxy_url: Option<&str>,
 ) -> Result<TokenResponse, String> {
+    if oauth_client_key.is_some_and(|k| k.trim().eq_ignore_ascii_case("agy_cli"))
+        || !has_registered_oauth_client()
+    {
+        return super::antigravity_cli_oauth::refresh_token_via_official_cli(
+            refresh_token,
+            egress_proxy_url,
+        )
+        .await;
+    }
     let client = crate::utils::http::create_platform_client_with_proxy("antigravity", 15, egress_proxy_url)?;
     refresh_access_token_at(&client, TOKEN_URL, refresh_token, oauth_client_key).await
 }

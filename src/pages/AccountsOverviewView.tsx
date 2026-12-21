@@ -9,7 +9,7 @@ import { EmptyGuide } from '../components/account-guide/AccountGuide';
 import { AntigravityOAuthBrowserControls } from '../components/antigravity/AntigravityOAuthBrowserControls';
 import { AccountOverviewToolbar } from '../components/AccountOverviewToolbar';
 import { ResponsiveDisclosure } from '../components/ResponsiveDisclosure';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccountRecycleBinButton, AccountRecycleBinModal } from '../components/AccountRecycleBinModal';
 import { AccountRecycleJob } from '../components/AccountRecycleJob';
 import { useAccountStore } from '../stores/useAccountStore';
@@ -34,7 +34,8 @@ import { ANTIGRAVITY_RESET_SORT_PREFIX } from '../utils/antigravityAccountSort';
 import { OverviewTabsHeader } from '../components/OverviewTabsHeader';
 import { AntigravityCommonSettings } from '../components/antigravity/AntigravityDesktopSettings';
 import { DiagnosticStatus, DiagnosticText } from '../components/DiagnosticDialog';
-import { AntigravityCliGuideBanner, AntigravityCliInstallModal } from '../components/antigravity/AntigravityCliInstallGuide';
+import { AntigravityCliGuideBanner, AntigravityCliInstallModal, useAntigravityCliInstallState } from '../components/antigravity/AntigravityCliInstallGuide';
+import { formatInstallBytes } from '../services/antigravityCliInstallService';
 import { AntigravityTokenUsageSummary } from '../components/antigravity/AntigravityTokenUsageSummary';
 import { FileCorruptedModal } from '../components/FileCorruptedModal';
 import { AccountSelectionToolbar } from '../components/AccountSelectionToolbar';
@@ -279,6 +280,27 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
       ));
   const groupedProviders = groupByTag || viewMode !== 'grid';
   const [cliSetupModalOpen, setCliSetupModalOpen] = useState(false);
+  const cliInstall = useAntigravityCliInstallState(true);
+  const prevCliReadyRef = useRef(Boolean(cliInstall.status?.ready));
+  useEffect(() => {
+    const nowReady = Boolean(cliInstall.status?.ready);
+    if (!prevCliReadyRef.current && nowReady && oauthPrepareError === 'AG_CLI_REQUIRED') {
+      retryOAuthPreparation();
+    }
+    prevCliReadyRef.current = nowReady;
+  }, [cliInstall.status?.ready, oauthPrepareError, retryOAuthPreparation]);
+  const cliProgressText =
+    cliInstall.status?.phase === 'downloading'
+      ? cliInstall.status.totalBytes && cliInstall.status.totalBytes > 0
+        ? `${t('accounts.agyQuota.install.installingShort', '安装中...')} ${Math.round(
+            (cliInstall.status.receivedBytes / cliInstall.status.totalBytes) * 100,
+          )}% (${formatInstallBytes(cliInstall.status.receivedBytes)}/${formatInstallBytes(
+            cliInstall.status.totalBytes,
+          )})`
+        : `${t('accounts.agyQuota.install.installingShort', '安装中...')} ${formatInstallBytes(
+            cliInstall.status.receivedBytes,
+          )}`
+      : undefined;
   const [copiedErrorModalKey, setCopiedErrorModalKey] = useState<string | null>(null);
   const handleCopyErrorModalText = (key: string, text: string) => {
     if (!text.trim()) return;
@@ -818,6 +840,9 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
                     copied={oauthUrlCopied}
                     error={oauthPrepareError}
                     loading={addStatus === 'loading'}
+                    cliInstalling={cliInstall.busy}
+                    cliProgressText={cliProgressText}
+                    onInstallCli={() => { void cliInstall.start(); }}
                     onOpen={handleOAuthStart}
                     onComplete={handleOAuthComplete}
                     onCopy={handleCopyOauthUrl}

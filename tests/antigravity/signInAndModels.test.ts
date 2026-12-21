@@ -73,6 +73,15 @@ test('the Antigravity browser action stays visible and enables only when a real 
   assert.equal(missing.submit.props.disabled, true);
   assert.ok(label(missing.tree).includes('antigravityGuide.publisherClientMissing'));
   assert.equal([...elements(missing.tree)].some(el => el.type === 'input' || el.type === 'details' || label(el) === 'common.retry'), false);
+  let installClicks = 0;
+  const cliTree = view.render(() => view.exports.AntigravityOAuthBrowserControls({
+    url: '', error: 'AG_CLI_REQUIRED', copied: false, loading: false,
+    onInstallCli: () => { installClicks++; },
+    onOpen: () => pending.promise, onComplete: noop, onCopy: noop, onRetry: () => { retryCount++; },
+  }));
+  assert.ok(label(cliTree).includes('antigravityGuide.cliOAuthRequired'));
+  find(cliTree, el => el.type === 'button' && label(el).includes('accounts.agyQuota.install.installAction')).props.onClick!();
+  assert.equal(installClicks, 1);
   const retryable = render('temporary fixture error', '');
   find(retryable.tree, el => el.type === 'button' && label(el) === 'common.retry').props.onClick!();
   assert.equal(retryCount, 1);

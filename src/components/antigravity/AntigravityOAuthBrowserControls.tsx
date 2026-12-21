@@ -1,4 +1,4 @@
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, Download, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ExternalAuthorizationAction } from '../authorization/ExternalAuthorizationAction';
 
@@ -8,6 +8,9 @@ interface Props {
   error: string;
   copied: boolean;
   loading: boolean;
+  cliInstalling?: boolean;
+  cliProgressText?: string;
+  onInstallCli?: () => void;
   onOpen: (browserId: string | null) => Promise<void>;
   onComplete: () => void;
   onCopy: () => void;
@@ -15,16 +18,63 @@ interface Props {
 }
 
 export function AntigravityOAuthBrowserControls({
-  accountId, url, error, copied, loading, onOpen, onComplete, onCopy, onRetry,
+  accountId,
+  url,
+  error,
+  copied,
+  loading,
+  cliInstalling = false,
+  cliProgressText,
+  onInstallCli,
+  onOpen,
+  onComplete,
+  onCopy,
+  onRetry,
 }: Props) {
   const { t } = useTranslation();
   const clientMissing = error === 'AG_OAUTH_CLIENT_MISSING';
-  const unavailable = loading || Boolean(error) || !url;
+  const cliRequired = error === 'AG_CLI_REQUIRED';
+  const unavailable = loading || cliInstalling || Boolean(error) || !url;
   return <>
     {error ? <div className="oauth-link" role="status">
-      <p>{clientMissing ? t('antigravityGuide.publisherClientMissing') :
-        t('accounts.oauth.failed', { error })}</p>
-      {!clientMissing && <button type="button" className="btn btn-secondary" onClick={onRetry}
+      <p>
+        {clientMissing
+          ? t('antigravityGuide.publisherClientMissing')
+          : cliRequired
+            ? t(
+                'antigravityGuide.cliOAuthRequired',
+                '需要安装官方 Antigravity CLI (agy) 以生成 Google 授权链接。点击下方按钮一键安装，安装完成后将自动准备授权。',
+              )
+            : t('accounts.oauth.failed', { error })}
+      </p>
+      {cliRequired && onInstallCli && (
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onInstallCli}
+            disabled={loading || cliInstalling}
+          >
+            {cliInstalling ? (
+              <RefreshCw size={16} className="loading-spinner" />
+            ) : (
+              <Download size={16} />
+            )}{' '}
+            {cliInstalling
+              ? cliProgressText || t('accounts.agyQuota.install.installingShort', '安装中...')
+              : t('accounts.agyQuota.install.installAction', '一键安装官方 agy')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onRetry}
+            disabled={loading || cliInstalling}
+          >
+            {t('common.retry')}
+          </button>
+        </div>
+      )}
+      {!clientMissing && !cliRequired && <button type="button" className="btn btn-secondary" onClick={onRetry}
         disabled={loading}>{t('common.retry')}</button>}
     </div> :
     <div className="oauth-link">

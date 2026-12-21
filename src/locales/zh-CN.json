@@ -11334,6 +11334,7 @@
   },
   "antigravityGuide": {
     "publisherClientMissing": "此版本缺少 big Tools 的 Google 登录配置，暂时无法通过浏览器添加账号。这项配置由发布者负责，你无需提供文件。",
+    "cliOAuthRequired": "需要安装官方 Antigravity CLI (agy) 以生成 Google 授权链接。点击下方按钮一键安装，安装完成后将自动准备授权。",
     "desktop": "桌面与启动",
     "quota": "配额与预警",
     "connection": "授权与连接",
