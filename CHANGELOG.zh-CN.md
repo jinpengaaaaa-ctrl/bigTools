@@ -1,5 +1,12 @@
 # big Tools 更新记录
 
+## [1.0.16] - 2026-12-21
+
+- 修复先使用 API 供应商卡片启动 Antigravity 后，再切换其他 Google 账号卡片启动时未切回对应账号的问题：切回账号或启动绑定默认实例时自动恢复 `~/.gemini/config/config.json` 退出 API 网关模式，并确保完整重启桌面端以加载目标账号凭据。
+- 修复 macOS Universal DMG 打包阶段 `hdiutil detach` 偶发 `Resource busy` 导致构建失败的问题：调整 Finder 布局后主动关闭窗口、刷新磁盘缓冲并增加卸载重试退避。
+- 移除 Antigravity「选择客户端」弹窗中「仅切号会更新登录凭据…」与「缺少新版桌面端权限…」两行提示文案。
+- 全平台构建发布（Windows x64/ARM64、macOS Apple Silicon/Intel/Universal、Linux x64/ARM64 及 Linux CLI）。
+
 ## [1.0.15] - 2026-12-21
 
 - 左侧切换到 Antigravity 时同步固定展示顶部横幅栏，与 Codex 页面保持一致。

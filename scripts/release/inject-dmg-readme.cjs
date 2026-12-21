@@ -161,6 +161,7 @@ function buildFinderScript({ volumeName, appName, readmeName }) {
     '\t\t\tclose',
     '\t\t\topen',
     '\t\t\tdelay 2',
+    '\t\t\tclose',
     '\t\tend tell',
     '\t\tdelay 2',
     '\t\treturn "ok"',
@@ -188,6 +189,19 @@ function applyFinderLayout({ volumeName, appName, readmeName, workDir }) {
   // the first attempt right after mounting needs a bit more time.
   sleep(5000);
   run('/usr/bin/osascript', [scriptPath]);
+}
+
+function releaseVolumeForDetach(volumeName) {
+  spawnSync(
+    '/usr/bin/osascript',
+    [
+      '-e',
+      `tell application "Finder" to try\nclose container window of disk "${volumeName}"\nend try`,
+    ],
+    { stdio: 'pipe', encoding: 'utf8', timeout: 15_000 }
+  );
+  spawnSync('sync', [], { stdio: 'pipe', encoding: 'utf8', timeout: 15_000 });
+  sleep(2000);
 }
 
 function buildDmg({
@@ -251,7 +265,18 @@ function buildDmg({
     fs.rmSync(path.join(mountPoint, '.fseventsd'), { recursive: true, force: true });
     run('chmod', ['-Rf', 'go-w', mountPoint]);
   } finally {
-    mounts.detach(mounted);
+    releaseVolumeForDetach(volumeName);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        mounts.detach(mounted);
+        break;
+      } catch (error) {
+        if (attempt === 2) throw error;
+        log(`detach attempt ${attempt + 1} busy, waiting before retry`);
+        releaseVolumeForDetach(volumeName);
+        sleep(3000 * (attempt + 1));
+      }
+    }
   }
 
   run('hdiutil', ['convert', tempImagePath, '-format', 'UDZO', '-o', outputPath]);

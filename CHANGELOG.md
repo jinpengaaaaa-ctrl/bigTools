@@ -1,5 +1,12 @@
 # big Tools changelog
 
+## [1.0.16] - 2026-12-21
+
+- Fix Antigravity account switching after launching an API provider card: automatically restore `~/.gemini/config/config.json` (disabling the API gateway) and force a full desktop restart when switching back to a Google account card or launching a bound default instance.
+- Fix macOS Universal DMG packaging (`hdiutil detach` `Resource busy`) by closing the Finder DMG layout window, flushing disk writes, and increasing detach retry backoff.
+- Remove the redundant desktop switch and sign-in scope hint paragraphs from the Antigravity client launch dialog.
+- Build and publish installers for all platforms (Windows x64/ARM64, macOS Apple Silicon/Intel/Universal, Linux x64/ARM64, and Linux CLI).
+
 ## [1.0.15] - 2026-12-21
 
 - Keep the top promo banner fixed when switching to Antigravity pages, matching Codex.

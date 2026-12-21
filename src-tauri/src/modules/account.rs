@@ -3060,11 +3060,20 @@ pub(crate) async fn ensure_antigravity_proxy_no_restart_switch(target_id: &str) 
     Ok(())
 }
 
-// The running client cannot inherit a different launch proxy. An explicit
-// switch-and-launch keeps its normal restart path when the exit changes.
+// The running client cannot inherit a different launch proxy or leave an active
+// API provider gateway without restarting. An explicit switch-and-launch keeps
+// its normal restart path when the exit or gateway mode changes.
 pub(crate) async fn prefer_service_reload(target_id: &str) -> Result<bool, String> {
-    Ok(modules::config::get_user_config().antigravity_dual_switch_no_restart_enabled
-        && !switch_requires_proxy_restart(target_id).await?)
+    if !modules::config::get_user_config().antigravity_dual_switch_no_restart_enabled {
+        return Ok(false);
+    }
+    if tokio::task::spawn_blocking(modules::antigravity_providers::is_configured)
+        .await
+        .map_err(|error| error.to_string())??
+    {
+        return Ok(false);
+    }
+    Ok(!switch_requires_proxy_restart(target_id).await?)
 }
 
 /// 本地切号（不关闭/不重启 Antigravity IDE）
@@ -3127,6 +3136,7 @@ pub(crate) fn commit_switched_account(account_id: &str) -> Result<Account, Strin
         return Err(format!("找不到账号 ID: {account_id}"));
     }
     let mut account = load_account(account_id)?;
+    modules::antigravity_providers::restore_for_account()?;
     account.update_last_used();
     account.last_switched_at = Some(account.last_used);
     save_account(&account)?;

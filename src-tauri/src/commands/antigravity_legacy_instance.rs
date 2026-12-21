@@ -339,6 +339,7 @@ pub async fn antigravity_legacy_start_instance(
                 &default_dir,
                 account_id,
             )?;
+            modules::antigravity_providers::restore_for_account()?;
         }
         let pid = modules::process::start_antigravity_legacy_with_args_proxy(
             "",

@@ -55,7 +55,7 @@ function createDmgMounts({ spawn = spawnSync, pause = (ms) => {
         return;
       } catch (error) {
         lastError = error;
-        if (attempt < 2) pause(250 * (attempt + 1));
+        if (attempt < 2) pause(2000 * (attempt + 1));
       }
     }
     throw new Error(`Unable to unmount ${record.mountPoint}; temporary files retained. ${lastError.message}`);
